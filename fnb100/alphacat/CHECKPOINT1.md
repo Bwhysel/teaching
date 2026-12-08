@@ -10,11 +10,12 @@ Status: waiting for Brett. Nothing past this checkpoint has been built.
 - Course terms (Dec 8): **"holding period return" and "annualized return"** in Level 1. Use the correct finance term and define it in plain words the first time it appears: alpha and benchmark (opening line 9), leverage (line 11).
 - Rival name: **Max**, ungendered (Dec 8). On-screen lines use the name; "they/their" only where it reads clearly.
 - Chain name: **MegaDose** (Dec 8). Check against real businesses before Checkpoint 2.
+- Boroughs: **all five** (Dec 8). Brooklyn: bodega, 1 sneaker resale, 2 catering. Bronx: 3 credit union, 7 leasing office. Queens: 8 rent-to-own, 13 family kitchen table. Staten Island: 4 bank branch. Manhattan: 5, 6, 9, 10, 11, 12, 14. The map art is redrawn to match in Checkpoint 2. Neighborhood details still need research before those levels are built.
 - Partner: **Ms. Chen** (Dec 8).
 - Firm name: **Empire Alpha Partners** (Dec 8). Check against real firms before Checkpoint 2.
 - Results-page line: **no grade words** (Dec 8): "Your score counts every piece you cleared, whether or not you got the job."
 
-Names in **[brackets]** are placeholders until Brett picks them (brief Section 15). Every on-screen line in this file is at most 15 words. I checked that by script.
+Every on-screen line in this file is at most 15 words. I checked that by script.
 
 ---
 
@@ -151,9 +152,9 @@ Note: the rival's expected alpha is fixed at $0 (decided Dec 8). Their whole lea
 ## Part C. Things I need you to decide or check (one at a time when you reply)
 
 1. **Rival story gap: decided (Dec 8).** Fix 2: the firm hires only above the bar. Below it, no one is hired, and the chain finds another lender. Written into B3 to B5.
-2. **Placeholder names.** I need the rival, the chain, the firm and the partner. I have not checked any name against real businesses. Please pick names, and I will check them before Checkpoint 2.
+2. **Names: decided (Dec 8).** Max (rival), MegaDose (chain), Empire Alpha Partners (firm), Ms. Chen (partner). I will check MegaDose and Empire Alpha Partners against real businesses before Checkpoint 2.
 3. **Results-page wording: decided (Dec 8).** No grade words, so it follows the spec: "Your score counts every piece you cleared, whether or not you got the job."
 4. **Course terms: decided (Dec 8).** Level 1 uses "holding period return" and "annualized return." The course uses "index fund" but not "alpha," "benchmark," or "leverage." Rule from Brett: use the correct finance term and define it the first time. Alpha and benchmark are defined in opening line 9, leverage in line 11. All three are listed in the build report as terms the course does not use.
 5. **Your uploaded `GAME_DESIGN_SYSTEM.md` is older** (Nov 22) than the repo copy (Nov 26). I followed the repo copy.
-6. **Borough balance (a push-back, not needed for the slice).** The brief puts 5 of the 14 locations in Brooklyn and none in Queens or Staten Island. Many BMCC students live in Queens and the Bronx. You could move one or two Brooklyn locations (for example, the kitchen table or the rent-to-own store) to Queens. The samples above put rent-to-own in Queens to show the idea.
+6. **Boroughs: decided (Dec 8).** All five boroughs (see Decisions). Level 1 stays in Brooklyn.
 7. **For later (Level 9 research):** the Fed's rate-setting committee meets in Washington, not at the New York Fed. A "Conference room at the Fed" in Manhattan would need checking or rewording. This does not affect the slice.
