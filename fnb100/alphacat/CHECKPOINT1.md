@@ -6,6 +6,7 @@ Status: waiting for Brett. Nothing past this checkpoint has been built.
 - Art direction: **B, renamed "Sticker City"** (Dec 8). Brett felt "Paper Route" was an outdated name; the look is unchanged.
 - Build approach: **split** (Dec 8). Opus 5.5 builds the mechanics, spreadsheet, saving and tests; Fable 5.2 does one focused pass on art, writing and game feel.
 - Game length: **2 pieces per location** (Dec 8), 28 pieces total, about 40 to 50 minutes. Maximum expected alpha becomes $560 (28 x $20); the hiring bar at 50% becomes $280. Rival milestones rescale [DEFAULT: 4, 10, 20, 28 pieces]. Which piece each location drops is decided level by level.
+- Premise: **the new hire writes the memo on MegaDose's loan request**; the investment committee votes on it (Dec 8). Max has a grudge (Mango spilled coffee on Max's suit) and says the memo will make things up to get the bodega torn down. In the reveal, Ms. Chen shows Max's draft memo used made-up numbers. The story now adds an honesty theme to luck vs. skill.
 - Level 1 setting: **Brooklyn e-bike repair shop** (Dec 8), replacing the sneaker resale shop. The student buys used delivery e-bikes, repairs them and resells them: holding period return and annualized return. Must verify before building: NYC has required e-bikes and batteries sold in the city to meet the UL safety standards since 2023 (my memory, not yet checked), so every bike in the scenario is a certified model.
 - Rival story gap: **no hire below the bar** (Dec 8). The rival's expected alpha is $0; below the bar, neither finalist is hired and the chain finds another lender.
 - Score meaning: **final mastery** (Dec 8). Unlimited retries with fresh numbers; credit carries over. Scores are expected to bunch near the top. This holds even if the game becomes a required summative final.
@@ -49,7 +50,7 @@ File: `map-sample-B-sticker-city.html` / `.png`
 
 Format: each line is one tap. "Visual" lines are not shown as text. Each beat with variants picks one at random, and avoids repeating the last one the player saw.
 
-### B1. Opening cutscene (about 75 seconds; "Skip" button always visible after the first view)
+### B1. Opening cutscene (about 85 seconds; "Skip" button always visible after the first view)
 
 | # | Visual | Speaker | Line |
 |---|---|---|---|
@@ -57,8 +58,8 @@ Format: each line is one tap. "Visual" lines are not shown as text. Each beat wi
 | 2 | Mango on the counter pushes a pen off the edge. | Mango (smug) | Quiet night. My favorite kind. |
 | 3 | Close-up: a notice taped to the door. "DEMOLITION. Future home of MegaDose." | Mango (startled) | Demolition? They want a drugstore where my counter is? |
 | 4 | Your phone buzzes on the counter. Email card from Empire Alpha Partners: "Final interview: Junior Portfolio Manager." | Mango | Hey. That's you. You're a finalist. |
-| 5 | Glass lobby, high floor. Ms. Chen, a partner, stands at the window. | Ms. Chen | Whoever gets this job decides where our money goes. |
-| 6 | Ms. Chen gestures at a screen: two cards, MegaDose and a small shop. | Ms. Chen | That includes a loan for a drugstore chain, or a corner store. |
+| 5 | Glass lobby, high floor. Ms. Chen, a partner, stands at the window. | Ms. Chen | The new hire's first assignment: a memo on one loan request. |
+| 6 | Ms. Chen gestures at a screen: a MegaDose card over a photo of Mango's block. | Ms. Chen | MegaDose wants a loan to buy a Brooklyn block. Your memo guides our vote. |
 | 7 | Two portfolio cards appear, each "$10,000." | Ms. Chen | Each finalist gets a $10,000 practice portfolio. |
 | 8 | A map of the city unfolds behind her with 14 dots. | Ms. Chen | Visit 14 businesses. Make the calls a portfolio manager makes. |
 | 9 | Two lines on a chart: "Benchmark (index fund)" and "You." The gap between them glows. | Ms. Chen | We judge you on alpha: your return above the benchmark, an index fund. |
@@ -66,12 +67,15 @@ Format: each line is one tap. "Visual" lines are not shown as text. Each beat wi
 | 11 | The elevator opens. Max: tall, slick hair, sharp suit, sunglasses indoors, phone out. | Max | Relax. I borrowed $40,000 extra. It's called leverage. |
 | 12 | Max taps their card: $10,000 becomes $50,000. | Max | Bigger bets, bigger returns. That's the whole job. |
 | 13 | Mango, unimpressed, on your shoulder. | Mango (unimpressed) | Bigger losses too. Max skipped that part. |
-| 14 | Max glances at the small shop card. | Max | That corner store? My client wants that block. Nothing personal. |
-| 15 | Back at the bodega. Mango jumps onto the map. | Mango (smug) | I know every corner of this city. Always right, never free. |
-| 16 | The map screen. Pin 1 glows. | Caption | Tap a pin to start. |
+| 14 | Max sees the photo and freezes. A flashback: Mango knocks a coffee onto Max's suit. | Max | That bodega? That cat ruined my best suit. |
+| 15 | Mango, on your shoulder, licks a paw. | Mango (unimpressed) | One coffee. Three years ago. Let it go. |
+| 16 | Max smirks at the photo. | Max | My memo will say whatever gets it torn down. |
+| 17 | — | Mango (startled) | That's not analysis. That's making things up. |
+| 18 | Back at the bodega. Mango jumps onto the map. | Mango (smug) | I know every corner of this city. Always right, never free. |
+| 19 | The map screen. Pin 1 glows. | Caption | Tap a pin to start. |
 
 Notes:
-- Line 15 is the spec's front-page "Mango can help" line, worded for a paid adviser ("Always right, never free").
+- Line 18 is the spec's front-page "Mango can help" line, worded for a paid adviser ("Always right, never free").
 - Line 9 defines alpha and benchmark the first time they appear. After that, the game uses "alpha" and "benchmark" without redefining them.
 - Line 11 defines leverage by example ("borrowed $40,000 extra"). That is the only definition the student needs before the rival scenes.
 
@@ -106,6 +110,7 @@ In the full game this beat moves to the milestone triggers (4, 10, 20, 28 pieces
 | 2 | The bars turn into expected alpha. Max's bar drops to zero. | Ms. Chen | Now we remove the luck. This is expected alpha: skill only. |
 | 3 | Max stands up. | Max (startled) | That was strategy, not luck! |
 | 4 | — | Ms. Chen | Strategy you can't repeat is luck. Your skill: zero dollars. |
+| 4b | Ms. Chen slides a paper across the table: Max's draft memo, with red circles. | Ms. Chen | We also checked your draft memo. The numbers were made up. |
 | 5 | A dashed line appears across the chart, labeled "Hiring bar: $280." | Ms. Chen | We hire only above this line. No exceptions. |
 | 6 | Max sits down slowly and takes off their sunglasses. | Ms. Chen | Max, you're not ready. You're out. |
 
@@ -114,7 +119,7 @@ In the full game this beat moves to the milestone triggers (4, 10, 20, 28 pieces
 | # | Visual | Speaker | Line |
 |---|---|---|---|
 | 7 | Your bar rises past the dashed line. Confetti made of tiny receipts. | Ms. Chen | Your skill earned $[X]. You cleared the bar. The job is yours. |
-| 8 | The two cards again: MegaDose and Mango's bodega. The student taps one. | Ms. Chen | Your first call. Where does our money go? |
+| 8 | Two cards: "Fund MegaDose" and "Lend to Mango's." The student taps one. | Ms. Chen | Your first memo. Which loan should we make? |
 | 9 | If the student taps MegaDose: | Mango (unimpressed) | Really? Try again. I'm watching you. |
 | 10 | Morning. The bodega has a new awning, a bigger window, and neighbors outside. | Mango (proud) | New awning. New freezer. Same cat. |
 | 11 | Mango naps in the sun on a new stool. | Mango (proud) | You did the math. I did the attitude. |
@@ -126,12 +131,12 @@ In the full game this beat moves to the milestone triggers (4, 10, 20, 28 pieces
 |---|---|---|---|
 | 7 | Your bar stops below the dashed line. The gap is labeled "$[gap]." | Ms. Chen | Your skill earned $[X]. Close, but not over the bar yet. |
 | 8 | — | Ms. Chen | We're not hiring anyone this round. |
-| 9 | Max's phone buzzes. Max smirks at the screen. | Max | My client found another lender. The drugstore goes ahead anyway. |
+| 9 | Max's phone buzzes. Max smirks at the screen. | Max | MegaDose found another lender. The drugstore goes ahead anyway. |
 | 10 | Mango, on your shoulder. | Mango (unimpressed) | Max didn't win. Max just didn't lose alone. |
 | 11 | Dawn. A crane at the bodega. The awning comes down. A MegaDose banner goes up. | — | — |
 | 12 | Mango on the curb beside a cardboard box. | Mango | Well. I always wanted to see Queens. |
 | 13 | Mango turns to face you. A gold card fades in. | Card | Not over. Go back and clear more pieces. |
-| 14 | — | Mango (smug) | Your credit stays. Clear the bar and the firm funds us. |
+| 14 | — | Mango (smug) | Your credit stays. Clear the bar and you write that memo. |
 | 15 | Two buttons: "Back to the map" and "Write your reflection." | — | — |
 
 Note: the rival's expected alpha is fixed at $0 (decided Dec 8). Their whole lead was leverage and luck. It never affects the student's grade or ending.
