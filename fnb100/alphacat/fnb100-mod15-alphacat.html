@@ -1,0 +1,1299 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Alpha Cat</title>
+<style>
+:root {
+  --paper: #f4ecdc; --card: #fffaf0; --ink: #1f1a17; --ink2: #4a413a;
+  --orange: #e8661c; --orange-text: #a8440a; --teal: #1f8a8a; --purple: #6b4fa0; --gold: #d1a21a;
+  --peach: #ffd9a8; --blue: #d7e4f2; --green: #2f7d3e; --red: #b3261e; --water: #cfe3e8;
+  --safe-t: env(safe-area-inset-top, 0px); --safe-b: env(safe-area-inset-bottom, 0px);
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { height: 100%; background: var(--paper); overflow: hidden; }
+body {
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; color: var(--ink);
+  -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; -webkit-tap-highlight-color: transparent;
+}
+input, textarea { -webkit-user-select: text; user-select: text; -webkit-touch-callout: default; font: inherit; }
+button { font: inherit; color: inherit; cursor: pointer; touch-action: manipulation; }
+button:focus-visible, [tabindex]:focus-visible, textarea:focus-visible, input:focus-visible { outline: 3px solid var(--purple); outline-offset: 2px; }
+.app { position: fixed; inset: 0; max-width: 1280px; margin: 0 auto; }
+.screen { position: absolute; inset: 0; display: none; flex-direction: column; padding-top: var(--safe-t); padding-bottom: var(--safe-b); }
+.screen.on { display: flex; }
+.btn { min-height: 44px; min-width: 44px; padding: 8px 16px; border: 2.5px solid var(--ink); border-radius: 8px; background: var(--card);
+  box-shadow: 3px 3px 0 var(--ink); font-weight: 800; font-size: 16px; }
+.btn:active { transform: translate(2px, 2px); box-shadow: 1px 1px 0 var(--ink); }
+.btn.primary { background: var(--orange); color: #fff; text-shadow: 0 1px 0 rgba(0,0,0,.35); }
+.btn.big { min-height: 54px; font-size: 18px; padding: 10px 24px; }
+.btn[disabled] { opacity: .5; cursor: default; }
+.ghost { min-height: 44px; min-width: 44px; background: none; border: none; font-weight: 700; text-decoration: underline; padding: 8px 10px; }
+.dots-bg { background-image: radial-gradient(rgba(31,26,23,.11) .9px, transparent 1px); background-size: 6px 6px; }
+
+/* Title */
+#title { align-items: center; justify-content: center; gap: 14px; text-align: center; padding: 24px; }
+#title h1 { font-size: 52px; font-weight: 900; letter-spacing: -1px; line-height: 1; }
+#title h1 span { color: var(--orange-text); }
+#title .tag { font-size: 18px; font-weight: 700; max-width: 22em; }
+#title .help { font-size: 15px; color: var(--ink2); }
+#title .row { display: flex; gap: 10px; flex-wrap: wrap; justify-content: center; }
+
+/* Status bar */
+.bar { display: flex; gap: 6px; align-items: center; padding: 8px; flex: none; }
+.stub { flex: 1; min-height: 46px; padding: 3px 8px; background: var(--card); border: 2.5px solid var(--ink); border-radius: 6px; box-shadow: 3px 3px 0 var(--ink);
+  display: flex; flex-direction: column; justify-content: center; min-width: 0; }
+.stub small { font-size: 10px; font-weight: 800; letter-spacing: .08em; white-space: nowrap; }
+.stub b { font-size: 15px; font-weight: 800; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.stub.you { background: var(--peach); } .stub.rival { background: var(--blue); } .stub.luck { flex: .85; }
+.iconbtn { width: 44px; height: 46px; flex: none; border: 2.5px solid var(--ink); border-radius: 6px; background: var(--card); box-shadow: 3px 3px 0 var(--ink); font-size: 18px; }
+
+/* Map */
+#map .mapwrap { flex: 1; position: relative; min-height: 0; }
+#map .mapwrap > svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+#map .panel { flex: none; display: flex; gap: 8px; align-items: center; padding: 6px 10px 10px; }
+.bubble { flex: 1; background: var(--card); border: 2.5px solid var(--ink); border-radius: 14px; padding: 8px 12px; font-size: 15px; font-weight: 600; line-height: 1.3;
+  box-shadow: 3px 3px 0 var(--ink); position: relative; }
+.bubble.left:before { content: ''; position: absolute; left: -12px; bottom: 14px; border: 10px solid transparent; border-right-color: var(--ink); border-left: 0; }
+.bubble.left:after { content: ''; position: absolute; left: -7px; bottom: 16px; border: 8px solid transparent; border-right-color: var(--card); border-left: 0; }
+.mango-face { flex: none; width: 64px; height: 64px; }
+.mango-face svg, #titleArt svg, .mangobtn svg { display: block; width: 100%; height: 100%; }
+#map .finish { position: absolute; right: 10px; bottom: 8px; }
+#map .count { position: absolute; left: 10px; bottom: 12px; font-size: 13px; font-weight: 800; background: var(--card); border: 2px solid var(--ink); border-radius: 6px; padding: 4px 8px; }
+.pin:focus { outline: none; } .pin:focus-visible .ring { stroke: var(--purple); stroke-width: 4; }
+
+/* Cutscene */
+#cut { background: var(--ink); }
+#cut .stage { flex: 1; position: relative; min-height: 0; border: none; background: var(--paper); width: 100%; display: block; text-align: left; padding: 0; }
+#cut .stage svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+#cut .dlg { flex: none; min-height: 150px; background: var(--card); border-top: 3px solid var(--ink); padding: 12px 16px 14px; display: flex; flex-direction: column; gap: 6px; }
+#cut .who { font-size: 13px; font-weight: 900; letter-spacing: .1em; text-transform: uppercase; color: var(--orange-text); }
+#cut .line { font-size: 20px; font-weight: 700; line-height: 1.3; min-height: 52px; }
+#cut .dlg .row { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-top: auto; }
+#cut .hint { font-size: 13px; color: var(--ink2); }
+#cut .skip { position: absolute; top: calc(8px + var(--safe-t)); right: 8px; z-index: 3; }
+#cut .choices { display: flex; gap: 10px; flex-wrap: wrap; }
+
+/* Level */
+#level .lv { flex: 1; display: flex; flex-direction: column; min-height: 0; gap: 6px; padding: 0 8px 8px; }
+#level .lv-left, #level .lv-right { display: flex; flex-direction: column; gap: 6px; min-height: 0; }
+#level .lv-right { flex: 1; }
+.scene { position: relative; height: 100px; width: 100%; border: 2.5px solid var(--ink); border-radius: 8px; overflow: hidden; background: #e7f1ee; flex: none; }
+.scene svg.bg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.tray { display: flex; gap: 6px; flex: none; }
+.chip { position: relative; flex: 1; min-width: 0; min-height: 44px; padding: 3px 4px; border: 2.5px solid var(--ink); border-radius: 6px; background: var(--peach); box-shadow: 2px 2px 0 var(--ink);
+  font-weight: 900; font-size: 15px; line-height: 1.05; transform: rotate(var(--r, -2deg)); text-align: center; white-space: nowrap; }
+.chip small { display: block; font-size: 10px; font-weight: 800; letter-spacing: .05em; }
+.chip.armed { background: var(--gold); outline: 3px dashed var(--ink); outline-offset: 2px; }
+.prompt { position: absolute; left: 6px; top: 6px; right: 58px; background: var(--card); border: 2px solid var(--ink); border-radius: 10px; padding: 5px 9px; font-size: 14px; font-weight: 700; line-height: 1.25; }
+.prompt .info { display: inline-flex; align-items: center; justify-content: center; width: 44px; height: 44px; margin: -14px -6px -14px 0; border: none; background: none; font-size: 16px; vertical-align: middle; }
+.mangobtn { position: absolute; right: 4px; top: 4px; width: 54px; height: 64px; border: none; background: none; padding: 0; }
+.mangobtn .price { position: absolute; bottom: -2px; left: 50%; transform: translateX(-50%); background: var(--ink); color: var(--card); font-size: 11px; font-weight: 800; padding: 1px 5px; border-radius: 4px; white-space: nowrap; }
+.mbubble { position: absolute; left: 6px; right: 58px; bottom: 6px; background: var(--card); border: 2px solid var(--ink); border-radius: 10px; padding: 5px 9px; font-size: 13.5px; font-weight: 700; line-height: 1.25; z-index: 2; box-shadow: 2px 2px 0 var(--ink); }
+.mbubble .acts { display: flex; gap: 6px; margin-top: 4px; }
+.mbubble .acts .btn { min-height: 40px; padding: 4px 10px; font-size: 14px; }
+.wrongviz { position: absolute; inset: 0; background: rgba(255,250,240,.97); display: flex; align-items: center; justify-content: center; gap: 8px; font-weight: 800; font-size: 13px; padding: 4px 8px; z-index: 3; }
+.wrongviz .wv-text { display: flex; flex-direction: column; align-items: flex-start; gap: 3px; min-width: 0; }
+.wrongviz .eq { font-size: 13px; }
+@media (min-width: 820px) { .wrongviz { flex-direction: column; font-size: 16px; } .wrongviz .wv-text { align-items: center; } .wrongviz .eq { font-size: 16px; } }
+.wrongviz .eq { font-variant-numeric: tabular-nums; background: var(--peach); border: 2px solid var(--ink); border-radius: 6px; padding: 2px 8px; }
+.answer-row { display: flex; gap: 6px; align-items: stretch; flex: none; }
+.answer { flex: 1; min-height: 46px; border: 2.5px solid var(--ink); border-radius: 6px; background: var(--card); display: flex; flex-direction: column; justify-content: center; padding: 2px 8px; min-width: 0; }
+.answer small { font-size: 10px; font-weight: 800; letter-spacing: .06em; }
+.answer b { font-size: 17px; font-variant-numeric: tabular-nums; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.checks { font-size: 12px; font-weight: 800; align-self: center; white-space: nowrap; }
+.fbar { display: flex; align-items: center; gap: 6px; border: 2px solid var(--ink); border-radius: 6px; background: var(--card); min-height: 36px; padding: 2px 8px; font-variant-numeric: tabular-nums; flex: none; }
+.fbar .nm { font-weight: 900; min-width: 26px; }
+.fbar .tx { flex: 1; font-size: 16px; white-space: nowrap; overflow-x: auto; font-family: ui-monospace, 'SF Mono', Menlo, Consolas, monospace; }
+.fbar .tx.editing:after { content: '|'; animation: blink 1s steps(1) infinite; }
+@keyframes blink { 50% { opacity: 0; } }
+.gridwrap { flex: 1; min-height: 112px; overflow-y: auto; border: 2px solid var(--ink); border-radius: 6px; background: var(--card); }
+table.sheet { border-collapse: collapse; width: 100%; table-layout: fixed; }
+table.sheet th { position: sticky; top: 0; background: #ebe2cf; font-size: 12px; height: 22px; border-right: 1px solid #b9ad97; border-bottom: 1.5px solid var(--ink); z-index: 1; }
+table.sheet th.rh, table.sheet td.rh { width: 28px; background: #ebe2cf; font-size: 12px; text-align: center; font-weight: 700; border-right: 1.5px solid var(--ink); }
+table.sheet td { border-right: 1px solid #cfc4ae; border-bottom: 1px solid #cfc4ae; padding: 0; }
+table.sheet td button { width: 100%; height: 44px; border: none; background: none; text-align: right; padding: 0 6px; font-size: 15px; font-variant-numeric: tabular-nums; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-family: ui-monospace, 'SF Mono', Menlo, Consolas, monospace; }
+table.sheet td button.active { outline: 3px solid var(--teal); outline-offset: -3px; background: #e6f4f2; }
+table.sheet td button.err { color: var(--red); font-weight: 700; }
+.keypad { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; flex: none; }
+.keypad button { min-height: 44px; border: 2px solid var(--ink); border-radius: 6px; background: var(--card); font-weight: 800; font-size: 17px; padding: 0; box-shadow: 1.5px 1.5px 0 var(--ink); }
+.keypad button.op { background: #ebe2cf; } .keypad button.go { background: var(--teal); color: #fff; } .keypad button.fx { background: var(--blue); }
+.keypad button.w2 { grid-column: span 2; } .keypad button.w3 { grid-column: span 3; }
+.fxlist { display: grid; grid-template-columns: repeat(5, 1fr); gap: 4px; }
+.fxlist button { min-height: 44px; border: 2px solid var(--ink); border-radius: 6px; background: var(--blue); font-weight: 800; font-size: 14px; }
+.sheetmsg { font-size: 12.5px; font-weight: 700; color: var(--red); min-height: 0; }
+
+@media (min-width: 820px) {
+  #level .lv { flex-direction: row; gap: 14px; padding: 0 14px 14px; }
+  #level .lv-left { flex: 1.1; } #level .lv-right { flex: 1; max-width: 520px; }
+  .scene { height: 230px; } .prompt { font-size: 17px; } .chip { font-size: 17px; }
+}
+
+/* Overlays */
+.overlay { position: absolute; inset: 0; background: rgba(31,26,23,.55); display: none; align-items: center; justify-content: center; padding: 16px; z-index: 20; }
+.overlay.on { display: flex; }
+.card { background: var(--card); border: 3px solid var(--ink); border-radius: 12px; box-shadow: 5px 5px 0 var(--ink); padding: 16px; width: min(420px, 100%); max-height: 100%; overflow-y: auto; display: flex; flex-direction: column; gap: 10px; }
+.card h2 { font-size: 22px; font-weight: 900; }
+.card .row { display: flex; gap: 8px; flex-wrap: wrap; justify-content: flex-end; }
+.posrow { display: flex; justify-content: space-between; align-items: center; border: 2px solid var(--ink); border-radius: 8px; padding: 8px 10px; background: #fff; font-weight: 700; font-variant-numeric: tabular-nums; }
+.posrow .luckv { font-size: 13px; }
+.toast { position: absolute; left: 50%; bottom: calc(18px + var(--safe-b)); transform: translateX(-50%); background: var(--ink); color: var(--card); padding: 10px 14px; border-radius: 8px; font-weight: 700; font-size: 15px; z-index: 30; max-width: 90%; text-align: center; display: none; }
+.toast.on { display: block; }
+.coin { position: fixed; width: 18px; height: 18px; border-radius: 50%; background: var(--gold); border: 2px solid var(--ink); z-index: 40; pointer-events: none; }
+.float { position: fixed; z-index: 40; font-weight: 900; font-size: 18px; color: var(--green); pointer-events: none; text-shadow: 0 1px 0 #fff; }
+.shake { animation: shake .35s; }
+@keyframes shake { 20% { transform: translateX(-6px); } 40% { transform: translateX(6px); } 60% { transform: translateX(-4px); } 80% { transform: translateX(3px); } }
+
+/* Reflection and results */
+#reflect, #results { overflow-y: auto; }
+.page { width: min(560px, 100%); margin: 0 auto; padding: 16px; display: flex; flex-direction: column; gap: 12px; }
+.page h2 { font-size: 26px; font-weight: 900; }
+.page p { font-size: 16px; line-height: 1.4; }
+textarea { width: 100%; min-height: 150px; border: 2.5px solid var(--ink); border-radius: 8px; padding: 10px; font-size: 16px; line-height: 1.4; background: #fff; resize: vertical; }
+.name { width: 100%; min-height: 46px; border: 2.5px solid var(--ink); border-radius: 8px; padding: 8px 10px; font-size: 17px; background: #fff; }
+.receipt { background: #fff; border: 2.5px solid var(--ink); border-radius: 10px; padding: 14px; display: flex; flex-direction: column; gap: 8px; box-shadow: 4px 4px 0 var(--ink); }
+.receipt .score { font-size: 30px; font-weight: 900; font-variant-numeric: tabular-nums; }
+.receipt .kv { display: flex; justify-content: space-between; gap: 10px; font-size: 15px; border-bottom: 1px dashed #b9ad97; padding-bottom: 4px; font-variant-numeric: tabular-nums; }
+.receipt .kv b { text-align: right; }
+.tiles { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; }
+.tile { border: 2px solid var(--ink); border-radius: 5px; text-align: center; font-size: 12px; font-weight: 800; padding: 3px 0; background: #efe6d4; }
+.tile.done { background: var(--peach); }
+.refl { white-space: pre-wrap; font-size: 15px; line-height: 1.4; background: #faf6ee; border-left: 4px solid var(--teal); padding: 6px 10px; -webkit-user-select: text; user-select: text; }
+.preview-tag { background: var(--purple); color: #fff; font-weight: 900; text-align: center; padding: 4px; border-radius: 6px; }
+@media (orientation: landscape) and (max-height: 500px) {
+  #map { overflow-y: auto; } #map .mapwrap { flex: none; height: 476px; } #map .panel { display: none; }
+}
+@media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
+</style>
+</head>
+<body>
+<div class="app" id="app">
+
+  <!-- TITLE -->
+  <section class="screen dots-bg" id="title" aria-label="Start">
+    <div id="titleArt" aria-hidden="true"></div>
+    <h1>Alpha <span>Cat</span></h1>
+    <p class="tag">Win the job. Save the bodega.</p>
+    <p class="help">Mango can help. Always right, never free.</p>
+    <div class="row">
+      <button class="btn primary big" id="btnStart">Start</button>
+    </div>
+    <div class="row">
+      <button class="ghost" id="btnIntro">Watch the intro</button>
+      <button class="ghost" id="btnSound0" aria-pressed="false">Sound: off</button>
+    </div>
+  </section>
+
+  <!-- CUTSCENE -->
+  <section class="screen" id="cut" aria-label="Story scene">
+    <button class="btn skip" id="btnSkip">Skip</button>
+    <button class="stage" id="stage" aria-label="Continue"></button>
+    <div class="dlg">
+      <div class="who" id="who"></div>
+      <div class="line" id="line" aria-live="polite"></div>
+      <div class="choices" id="choices"></div>
+      <div class="row"><span class="hint" id="cutHint">Tap to continue</span><button class="btn" id="btnNext">Next ▸</button></div>
+    </div>
+  </section>
+
+  <!-- MAP -->
+  <section class="screen dots-bg" id="map" aria-label="City map">
+    <div class="bar" role="status" aria-label="Portfolios">
+      <div class="stub you"><small>YOU</small><b class="vYou">$10,000</b></div>
+      <div class="stub rival"><small>🕶 MAX</small><b class="vMax">$10,000</b></div>
+      <div class="stub luck"><small>🎲 LUCK</small><b class="vLuck">±$0</b></div>
+      <button class="iconbtn" id="btnMenu" aria-label="Menu">☰</button>
+    </div>
+    <div class="mapwrap" id="mapwrap">
+      <div class="count" id="pieceCount">0 / 28 pieces</div>
+      <button class="btn finish" id="btnFinish">🏪 Finish at Mango's</button>
+    </div>
+    <div class="panel">
+      <div class="mango-face" id="mapMango" aria-hidden="true"></div>
+      <div class="bubble left" id="mapLine" aria-live="polite">Map's yours. Pick a stop. I'll be right here, judging.</div>
+    </div>
+  </section>
+
+  <!-- LEVEL -->
+  <section class="screen dots-bg" id="level" aria-label="Level">
+    <div class="bar" role="status" aria-label="Portfolios">
+      <button class="iconbtn" id="btnBack" aria-label="Back to map">◀</button>
+      <div class="stub you"><small>YOU</small><b class="vYou">$10,000</b></div>
+      <div class="stub rival"><small>🕶 MAX</small><b class="vMax">$10,000</b></div>
+      <div class="stub luck"><small>🎲 LUCK</small><b class="vLuck">±$0</b></div>
+    </div>
+    <div class="lv">
+      <div class="lv-left">
+        <div class="scene" id="scene"></div>
+        <div class="tray" id="tray" role="group" aria-label="Numbers you can use"></div>
+        <div class="answer-row">
+          <div class="answer"><small><span id="ansLabel">ANSWER</span> · <span id="checksLeft" aria-live="polite"></span></small><b id="ansVal">—</b></div>
+          <button class="btn" id="btnSend" aria-label="Send the selected cell to the answer">Send ↑</button>
+          <button class="btn primary" id="btnCheck">Check</button>
+        </div>
+      </div>
+      <div class="lv-right">
+        <div class="fbar"><span class="nm" id="fName">A1</span><span class="tx" id="fText" aria-live="polite"></span></div>
+        <div class="gridwrap" id="gridwrap"></div>
+        <div class="sheetmsg" id="sheetMsg" aria-live="polite"></div>
+        <div class="keypad" id="keypad"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- REFLECTION -->
+  <section class="screen dots-bg" id="reflect" aria-label="Reflection">
+    <div class="page">
+      <h2>Your reflection</h2>
+      <p id="reflPrompt">In 2 to 3 sentences: describe a moment in the game when a good result was not the same as a good decision. What would you do differently with real money?</p>
+      <label for="reflText" class="sr" style="font-weight:800">Your answer</label>
+      <textarea id="reflText" placeholder="Write 2 to 3 sentences."></textarea>
+      <div id="reflCount" style="font-weight:700;font-size:14px" aria-live="polite">0 of 2 sentences</div>
+      <button class="btn primary big" id="btnReflDone" disabled>See my results</button>
+    </div>
+  </section>
+
+  <!-- RESULTS -->
+  <section class="screen dots-bg" id="results" aria-label="Results">
+    <div class="page" id="resultsPage"></div>
+  </section>
+
+  <div class="overlay" id="ovl" role="dialog" aria-modal="true"><div class="card" id="ovlCard"></div></div>
+  <div class="toast" id="toast" role="status"></div>
+</div>
+
+<script>
+'use strict';
+/* =====================================================================
+   TUNABLE NUMBERS (teacher settings). Change values here only.
+   ===================================================================== */
+const C = {
+  START_VALUE: 10000,      // each finalist's practice portfolio
+  POSITION: 200,           // dollars put into each cleared piece's active position
+  ALPHA: 0.10,             // expected alpha on a position (+10% over the benchmark)
+  PIECE_ALPHA: 20,         // = POSITION x ALPHA: expected alpha per cleared piece (the graded unit)
+  PIECES_TOTAL: 28,        // 14 locations x 2 pieces
+  NOISE_SD: 0.40,          // luck: std. dev. of a position's random result, as a share of the position
+  BENCH_RETURN: 0,         // benchmark return per level (kept flat in the slice)
+  HINT_COST: 50,           // portfolio dollars per Mango hint
+  HINT_ALPHA_SHARE: 0.05,  // each hint removes 5% of that piece's expected alpha ($1)
+  HINTS_PER_PIECE: 2,      // distinct hints Mango sells per piece
+  BAR_SHARE: 0.50,         // hiring bar = 50% of maximum expected alpha
+  CHECKS: 2,               // checks per piece per attempt
+  TOL_ABS: 0.0006,         // answer tolerance (as a decimal: 0.06 percentage points)
+  TOL_REL: 0.025,          // extra tolerance for annualized answers: 2.5% of the answer (years rounded to 2 decimals)
+  RIVAL_START: 10000,
+  RIVAL_AFTER_L1: 11900,   // Max's realized value after the first interruption ("I made $1,900 today")
+  RIVAL_ALPHA: 0,          // Max's expected alpha in the reveal
+  MILESTONES: [4, 10, 20, 28], // full game: Max interrupts at these piece counts
+  LUCK_SWING: 40,          // |luck| at or above this picks Max's "luck" lines
+  STORE_KEY: 'alphacat-fnb100-v1'
+};
+C.MAX_ALPHA = C.PIECES_TOTAL * C.PIECE_ALPHA;
+C.BAR = Math.round(C.MAX_ALPHA * C.BAR_SHARE);
+
+const LOCS = [
+  { n: 1, t: 'E-bike repair shop', x: 300, y: 318, open: true },
+  { n: 2, t: 'Catering company', x: 206, y: 424 }, { n: 3, t: 'Credit union', x: 222, y: 48 },
+  { n: 4, t: 'Bank branch', x: 64, y: 442 }, { n: 5, t: 'Bank headquarters', x: 150, y: 92 },
+  { n: 6, t: 'Financial aid office', x: 112, y: 170 }, { n: 7, t: 'Leasing office', x: 312, y: 52 },
+  { n: 8, t: 'Rent-to-own store', x: 296, y: 148 }, { n: 9, t: 'The Fed', x: 116, y: 236 },
+  { n: 10, t: 'Bond desk', x: 132, y: 294 }, { n: 11, t: 'City budget office', x: 186, y: 196 },
+  { n: 12, t: 'Stock exchange', x: 184, y: 258 }, { n: 13, t: 'Family kitchen table', x: 306, y: 226 },
+  { n: 14, t: 'Investment club', x: 172, y: 140 }
+];
+const BODEGA = { x: 236, y: 352 };
+
+/* =====================================================================
+   RANDOM NUMBERS AND LEVEL 1 GENERATOR
+   ===================================================================== */
+function mulberry32(a) { return function () { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+function gauss(r) { let u = 0, v = 0; while (u === 0) u = r(); while (v === 0) v = r(); return Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * v); }
+const MONTHS = [3, 4, 5, 6, 7, 8, 9, 10, 14, 15, 16, 18, 20, 21];
+const DISTRACT = [{ k: 'BATTERY', v: 48, u: 'V' }, { k: 'TOP SPEED', v: 20, u: 'mph' }, { k: 'BIKE NO.', v: 27, u: '' }, { k: 'WHEELS', v: 26, u: 'in' }];
+function genL1(seed) {
+  const r = mulberry32(seed);
+  let out = null;
+  for (let k = 0; k < 500; k++) {
+    const paid = 10 * Math.round((400 + r() * 800) / 10);
+    const sold = 10 * Math.round(paid * (1.12 + r() * 0.5) / 10);
+    const months = MONTHS[Math.floor(r() * MONTHS.length)];
+    const hpr = (sold - paid) / paid;
+    const ann = Math.pow(1 + hpr, 12 / months) - 1;
+    const d = DISTRACT[Math.floor(r() * DISTRACT.length)];
+    out = { seed, paid, sold, months, hpr, ann, d };
+    if (hpr < 0.1 || ann > 2.5) continue;
+    if (Math.abs((sold - paid) / sold - hpr) < 0.02) continue;            // dividing by sale price must be clearly wrong
+    if (Math.abs(hpr * 12 / months - ann) < 0.07 * ann + 0.002) continue; // simple (non-compound) annualizing must be clearly wrong
+    if (Math.abs(d.v / 100 - hpr) < 0.01 || Math.abs(d.v / 100 - ann) < 0.03 * ann + 0.01) continue; // the distractor must not look like an answer
+    break;
+  }
+  out.noise = [gauss(r) * C.NOISE_SD, gauss(r) * C.NOISE_SD];
+  out.sig = out.paid + '-' + out.sold + '-' + out.months;
+  return out;
+}
+function answerFor(data, piece) { return piece === 'a' ? data.hpr : data.ann; }
+function isCorrect(v, ans, piece) {
+  if (typeof v !== 'number' || !isFinite(v)) return false;
+  const tol = Math.max(C.TOL_ABS, piece === 'b' ? C.TOL_REL * Math.abs(ans) : 0);
+  return Math.abs(v - ans) <= tol || Math.abs(v / 100 - ans) <= tol; // accept 0.4 or 40 (meaning 40%)
+}
+
+/* =====================================================================
+   MINI SPREADSHEET ENGINE (Excel syntax and sign conventions)
+   ===================================================================== */
+const COLS = 'ABCD', NROWS = 8;
+class XErr { constructor(c) { this.c = c; } toString() { return this.c; } }
+class Syntax extends Error {}
+const isErr = v => v instanceof XErr;
+function tokenize(s) {
+  const t = []; let i = 0;
+  while (i < s.length) {
+    const ch = s[i];
+    if (/\s/.test(ch)) { i++; continue; }
+    if (/[0-9.]/.test(ch)) {
+      const m = s.slice(i).match(/^(\d+\.?\d*|\.\d+)([eE][+-]?\d+)?/);
+      if (!m) throw new Syntax('number'); t.push({ k: 'num', v: parseFloat(m[0]) }); i += m[0].length; continue;
+    }
+    if (/[A-Za-z_$]/.test(ch)) {
+      const m = s.slice(i).match(/^\$?[A-Za-z_][A-Za-z0-9_.]*(\$?[0-9]+)?/);
+      const w = m[0].replace(/\$/g, '').toUpperCase(); i += m[0].length;
+      t.push(/^[A-Z]{1,3}[0-9]+$/.test(w) ? { k: 'ref', v: w } : { k: 'id', v: w }); continue;
+    }
+    if ('+-*/^%(),:'.includes(ch)) { t.push({ k: 'op', v: ch }); i++; continue; }
+    throw new Syntax('char');
+  }
+  return t;
+}
+function parseFormula(src) {
+  const t = tokenize(src); let p = 0;
+  const peek = () => t[p], isOp = v => t[p] && t[p].k === 'op' && t[p].v === v;
+  const eat = v => { if (!isOp(v)) throw new Syntax('expected ' + v); p++; };
+  function expr() { let n = term(); while (isOp('+') || isOp('-')) { const o = t[p++].v; n = { k: 'bin', o, a: n, b: term() }; } return n; }
+  function term() { let n = power(); while (isOp('*') || isOp('/')) { const o = t[p++].v; n = { k: 'bin', o, a: n, b: power() }; } return n; }
+  function power() { let n = postfix(); while (isOp('^')) { p++; n = { k: 'bin', o: '^', a: n, b: postfix() }; } return n; }
+  function postfix() { let n = unary(); while (isOp('%')) { p++; n = { k: 'pct', a: n }; } return n; }
+  function unary() { if (isOp('-')) { p++; return { k: 'neg', a: unary() }; } if (isOp('+')) { p++; return unary(); } return primary(); }
+  function primary() {
+    const x = peek(); if (!x) throw new Syntax('end');
+    if (x.k === 'num') { p++; return { k: 'num', v: x.v }; }
+    if (x.k === 'ref') { p++; if (isOp(':')) { p++; const y = peek(); if (!y || y.k !== 'ref') throw new Syntax('range'); p++; return { k: 'range', a: x.v, b: y.v }; } return { k: 'ref', v: x.v }; }
+    if (x.k === 'id') {
+      p++; if (!isOp('(')) return { k: 'name', v: x.v };
+      p++; const args = [];
+      if (!isOp(')')) { args.push(expr()); while (isOp(',')) { p++; args.push(expr()); } }
+      eat(')'); return { k: 'fn', f: x.v, args };
+    }
+    if (isOp('(')) { p++; const n = expr(); eat(')'); return n; }
+    throw new Syntax('unexpected');
+  }
+  const n = expr(); if (p < t.length) throw new Syntax('extra'); return n;
+}
+function refOk(r) { const m = /^([A-Z]+)([0-9]+)$/.exec(r); return m && m[1].length === 1 && COLS.includes(m[1]) && +m[2] >= 1 && +m[2] <= NROWS; }
+function parseLiteral(raw) {
+  const s = String(raw).trim(); if (s === '') return null;
+  const c = s.replace(/[$,]/g, '');
+  if (/^[+-]?(\d+\.?\d*|\.\d+)([eE][+-]?\d+)?%$/.test(c)) return parseFloat(c) / 100;
+  if (/^[+-]?(\d+\.?\d*|\.\d+)([eE][+-]?\d+)?$/.test(c)) return parseFloat(c);
+  return s; // text
+}
+function makeSheet(cells) {
+  const ctx = { cells: cells || {}, circ: false };
+  ctx.value = function (ref, stack) {
+    stack = stack || new Set();
+    if (!refOk(ref)) return new XErr('#REF!');
+    const raw = ctx.cells[ref];
+    if (raw == null || raw === '') return null;
+    if (String(raw)[0] !== '=') return parseLiteral(raw);
+    if (stack.has(ref)) { ctx.circ = true; return 0; } // Excel shows 0 and warns about circular references
+    stack.add(ref);
+    let v; try { v = evalNode(parseFormula(String(raw).slice(1)), ctx, stack); } catch (e) { v = new XErr(e instanceof Syntax ? '#NAME?' : '#VALUE!'); }
+    stack.delete(ref);
+    if (typeof v === 'number' && !isFinite(v)) v = new XErr('#NUM!');
+    return v;
+  };
+  return ctx;
+}
+function num(v) { if (isErr(v)) return v; if (v == null) return 0; if (typeof v === 'number') return v; if (typeof v === 'string') { const p = parseLiteral(v); return typeof p === 'number' ? p : new XErr('#VALUE!'); } return new XErr('#VALUE!'); }
+function rangeRefs(a, b) {
+  if (!refOk(a) || !refOk(b)) return null;
+  const c1 = Math.min(COLS.indexOf(a[0]), COLS.indexOf(b[0])), c2 = Math.max(COLS.indexOf(a[0]), COLS.indexOf(b[0]));
+  const r1 = Math.min(+a.slice(1), +b.slice(1)), r2 = Math.max(+a.slice(1), +b.slice(1)); const out = [];
+  for (let c = c1; c <= c2; c++) for (let r = r1; r <= r2; r++) out.push(COLS[c] + r); return out;
+}
+function evalNode(n, ctx, stack) {
+  switch (n.k) {
+    case 'num': return n.v;
+    case 'ref': { const v = ctx.value(n.v, stack); return v == null ? 0 : v; }
+    case 'name': return new XErr('#NAME?');
+    case 'range': return new XErr('#VALUE!');
+    case 'neg': { const a = num(evalNode(n.a, ctx, stack)); return isErr(a) ? a : -a; }
+    case 'pct': { const a = num(evalNode(n.a, ctx, stack)); return isErr(a) ? a : a / 100; }
+    case 'bin': {
+      const a = num(evalNode(n.a, ctx, stack)); if (isErr(a)) return a;
+      const b = num(evalNode(n.b, ctx, stack)); if (isErr(b)) return b;
+      if (n.o === '+') return a + b; if (n.o === '-') return a - b; if (n.o === '*') return a * b;
+      if (n.o === '/') return b === 0 ? new XErr('#DIV/0!') : a / b;
+      if (n.o === '^') { if (a === 0 && b < 0) return new XErr('#DIV/0!'); const r = Math.pow(a, b); return isNaN(r) ? new XErr('#NUM!') : r; }
+    }
+    case 'fn': return callFn(n.f, n.args, ctx, stack);
+  }
+  return new XErr('#VALUE!');
+}
+function listVals(args, ctx, stack) {
+  const out = [];
+  for (const a of args) {
+    if (a.k === 'range') {
+      const refs = rangeRefs(a.a, a.b); if (!refs) return new XErr('#REF!');
+      for (const r of refs) { const v = ctx.value(r, stack); if (isErr(v)) return v; if (typeof v === 'number') out.push(v); }
+    } else { const v = num(evalNode(a, ctx, stack)); if (isErr(v)) return v; out.push(v); }
+  }
+  return out;
+}
+const FNS = ['SUM', 'AVERAGE', 'SQRT', 'LN', 'EXP', 'FV', 'PV', 'PMT', 'NPER', 'RATE'];
+function fv(r, n, pmt, pv, type) { if (r === 0) return -(pv + pmt * n); const g = Math.pow(1 + r, n); return -(pv * g + pmt * (1 + r * type) * (g - 1) / r); }
+function callFn(f, args, ctx, stack) {
+  if (!FNS.includes(f)) return new XErr('#NAME?');
+  if (f === 'SUM' || f === 'AVERAGE') {
+    const l = listVals(args, ctx, stack); if (isErr(l)) return l;
+    const s = l.reduce((x, y) => x + y, 0);
+    if (f === 'SUM') return s; return l.length ? s / l.length : new XErr('#DIV/0!');
+  }
+  const v = []; for (const a of args) { const x = num(evalNode(a, ctx, stack)); if (isErr(x)) return x; v.push(x); }
+  const need = { SQRT: [1, 1], LN: [1, 1], EXP: [1, 1], FV: [3, 5], PV: [3, 5], PMT: [3, 5], NPER: [3, 5], RATE: [3, 6] }[f];
+  if (v.length < need[0] || v.length > need[1]) return new XErr('#VALUE!');
+  const d = (i, def) => v[i] === undefined ? def : v[i];
+  switch (f) {
+    case 'SQRT': return v[0] < 0 ? new XErr('#NUM!') : Math.sqrt(v[0]);
+    case 'LN': return v[0] <= 0 ? new XErr('#NUM!') : Math.log(v[0]);
+    case 'EXP': return Math.exp(v[0]);
+    case 'FV': return fv(v[0], v[1], v[2], d(3, 0), d(4, 0) ? 1 : 0);
+    case 'PV': { const [r, n, pmt] = v, f2 = d(3, 0), t = d(4, 0) ? 1 : 0; if (r === 0) return -(f2 + pmt * n); const g = Math.pow(1 + r, n); return -(f2 + pmt * (1 + r * t) * (g - 1) / r) / g; }
+    case 'PMT': { const [r, n, pv] = v, f2 = d(3, 0), t = d(4, 0) ? 1 : 0; if (n === 0) return new XErr('#NUM!'); if (r === 0) return -(pv + f2) / n; const g = Math.pow(1 + r, n); return -(r * (f2 + pv * g)) / ((1 + r * t) * (g - 1)); }
+    case 'NPER': {
+      const [r, pmt, pv] = v, f2 = d(3, 0), t = d(4, 0) ? 1 : 0;
+      if (r === 0) return pmt === 0 ? new XErr('#NUM!') : -(pv + f2) / pmt;
+      const a = pmt * (1 + r * t) - f2 * r, b = pmt * (1 + r * t) + pv * r;
+      if (b === 0 || a / b <= 0) return new XErr('#NUM!'); return Math.log(a / b) / Math.log(1 + r);
+    }
+    case 'RATE': {
+      const [n, pmt, pv] = v, f2 = d(3, 0), t = d(4, 0) ? 1 : 0; let r = d(5, 0.1);
+      const F = x => Math.abs(x) < 1e-12 ? pv + pmt * n + f2 : pv * Math.pow(1 + x, n) + pmt * (1 + x * t) * (Math.pow(1 + x, n) - 1) / x + f2;
+      for (let i = 0; i < 100; i++) {
+        const y = F(r), h = 1e-7, dy = (F(r + h) - F(r - h)) / (2 * h);
+        if (!isFinite(y) || !isFinite(dy) || dy === 0) break;
+        const nr = r - y / dy; if (Math.abs(nr - r) < 1e-12) return nr; r = nr; if (r <= -1) r = -0.99;
+      }
+      return Math.abs(F(r)) < 1e-6 ? r : new XErr('#NUM!');
+    }
+  }
+}
+function formatCell(v) {
+  if (v == null) return '';
+  if (isErr(v)) return v.c;
+  if (typeof v === 'string') return v;
+  if (Object.is(v, -0)) v = 0;
+  if (Number.isInteger(v) && Math.abs(v) < 1e11) return String(v);
+  const a = Math.abs(v);
+  if (a !== 0 && (a < 1e-5 || a >= 1e11)) return v.toExponential(4).replace('e+', 'E+').replace('e-', 'E-');
+  return String(parseFloat(v.toPrecision(10)));
+}
+function fitCell(v) { // like Excel: show as many digits as fit in the column
+  let t = formatCell(v); if (typeof v !== 'number' || t.length <= 8) return t;
+  for (let p = 7; p >= 2; p--) { const u = String(parseFloat(v.toPrecision(p))); if (u.length <= 8) return u; }
+  return v.toExponential(2).replace('e+', 'E+').replace('e-', 'E-');
+}
+function evalExpr(formula, cells) { const s = makeSheet(Object.assign({}, cells || {}, { D8: formula })); return s.value('D8'); } // test helper
+
+/* =====================================================================
+   SAVED STATE
+   ===================================================================== */
+const PREVIEW = (new URLSearchParams(location.search).get('preview') || '').toLowerCase();
+function freshState() {
+  return { v: 1, introSeen: false, pieces: {}, seeds: [], sigs: [], attempt: null, positions: [], hintsTotal: 0,
+    maxValue: C.RIVAL_START, rivalSeen: false, reflection: '', name: '', sound: false, finishedOnce: false, firstGuideDone: false };
+}
+let S = freshState(), storageOk = true;
+function load() {
+  try { const raw = localStorage.getItem(C.STORE_KEY); if (raw) { const o = JSON.parse(raw); if (o && o.v === 1) S = Object.assign(freshState(), o); } }
+  catch (e) { storageOk = false; }
+}
+function save() { if (PREVIEW) return; try { localStorage.setItem(C.STORE_KEY, JSON.stringify(S)); } catch (e) { storageOk = false; } }
+function resetAll() { try { localStorage.removeItem(C.STORE_KEY); } catch (e) {} const snd = S.sound; S = freshState(); S.sound = snd; save(); }
+
+function pieceRec(key) { return S.pieces[key] || (S.pieces[key] = { cleared: false, hints: 0 }); }
+function piecesCleared(st) { st = st || S; return Object.values(st.pieces).filter(p => p.cleared).length; }
+function expectedAlpha(st) {
+  st = st || S; let t = 0;
+  for (const p of Object.values(st.pieces)) if (p.cleared) t += Math.max(0, C.PIECE_ALPHA - p.hints * C.PIECE_ALPHA * C.HINT_ALPHA_SHARE);
+  return Math.round(t * 100) / 100;
+}
+function luck(st) { st = st || S; return st.positions.filter(p => p.revealed).reduce((s, p) => s + C.POSITION * p.noise, 0); }
+function realizedValue(st) {
+  st = st || S;
+  const pos = st.positions.filter(p => p.revealed).reduce((s, p) => s + C.POSITION * (C.BENCH_RETURN + C.ALPHA + p.noise), 0);
+  return C.START_VALUE + pos - st.hintsTotal * C.HINT_COST;
+}
+function outcome(st) { return expectedAlpha(st) >= C.BAR ? 'win' : 'lose'; }
+function scorePct(st) { return expectedAlpha(st) / C.MAX_ALPHA; }
+function newSeed() {
+  let s, g;
+  for (let k = 0; k < 1000; k++) {
+    s = (crypto.getRandomValues(new Uint32Array(1))[0]) >>> 0;
+    if (S.seeds.includes(s)) continue;
+    g = genL1(s); if (S.sigs.includes(g.sig)) continue;
+    break;
+  }
+  S.seeds.push(s); S.sigs.push(g.sig); return g;
+}
+
+/* =====================================================================
+   SOUND (Web Audio, off by default)
+   ===================================================================== */
+const SND = {
+  ctx: null, amb: null,
+  ensure() { if (!this.ctx) { try { this.ctx = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) { this.ctx = null; } } return this.ctx; },
+  tone(f, d, type, vol, delay) {
+    const c = this.ensure(); if (!c || !S.sound) return;
+    const o = c.createOscillator(), g = c.createGain(), t = c.currentTime + (delay || 0);
+    o.type = type || 'sine'; o.frequency.setValueAtTime(f, t);
+    g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(vol || 0.15, t + 0.01); g.gain.exponentialRampToValueAtTime(0.0001, t + d);
+    o.connect(g).connect(c.destination); o.start(t); o.stop(t + d + 0.02);
+  },
+  play(n) {
+    if (!S.sound) return;
+    if (n === 'tap') this.tone(660, 0.06, 'triangle', 0.08);
+    if (n === 'coin') { this.tone(988, 0.08, 'square', 0.07); this.tone(1319, 0.18, 'square', 0.07, 0.07); }
+    if (n === 'ok') [523, 659, 784, 1047].forEach((f, i) => this.tone(f, 0.16, 'triangle', 0.12, i * 0.08));
+    if (n === 'miss') { this.tone(196, 0.22, 'sawtooth', 0.08); this.tone(147, 0.3, 'sawtooth', 0.07, 0.12); }
+    if (n === 'stamp') this.tone(110, 0.12, 'square', 0.12);
+    if (n === 'page') this.tone(440, 0.05, 'sine', 0.05);
+  },
+  ambience(on) {
+    const c = this.ensure(); if (!c) return;
+    if (on && S.sound && !this.amb) {
+      const len = c.sampleRate * 2, buf = c.createBuffer(1, len, c.sampleRate), d = buf.getChannelData(0);
+      let last = 0; for (let i = 0; i < len; i++) { last = (last + 0.02 * (Math.random() * 2 - 1)) / 1.02; d[i] = last * 3; }
+      const src = c.createBufferSource(); src.buffer = buf; src.loop = true;
+      const f = c.createBiquadFilter(); f.type = 'lowpass'; f.frequency.value = 420;
+      const g = c.createGain(); g.gain.value = 0.05; src.connect(f).connect(g).connect(c.destination); src.start(); this.amb = { src, g };
+    } else if ((!on || !S.sound) && this.amb) { try { this.amb.src.stop(); } catch (e) {} this.amb = null; }
+  }
+};
+const REDUCED = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+function buzz(ms) { try { if (navigator.vibrate) navigator.vibrate(ms); } catch (e) {} }
+
+/* =====================================================================
+   ART (procedural SVG, Sticker City style)
+   ===================================================================== */
+function mango(pose) {
+  pose = pose || 'smug';
+  const ink = '#1f1a17';
+  const eyes = {
+    smug: `<path d="M21 39q5-4 10 0 M41 39q5-4 10 0" stroke="${ink}" stroke-width="3" fill="none" stroke-linecap="round"/>`,
+    startled: `<circle cx="27" cy="38" r="6" fill="#fff" stroke="${ink}" stroke-width="2"/><circle cx="45" cy="38" r="6" fill="#fff" stroke="${ink}" stroke-width="2"/><circle cx="27" cy="38" r="2.5" fill="${ink}"/><circle cx="45" cy="38" r="2.5" fill="${ink}"/>`,
+    proud: `<path d="M21 41q5-6 10 0 M41 41q5-6 10 0" stroke="${ink}" stroke-width="3" fill="none" stroke-linecap="round"/><path d="M62 10l2 5 5 1-4 3 1 5-4-3-4 3 1-5-4-3 5-1z" fill="#d1a21a" stroke="${ink}" stroke-width="1.2"/>`,
+    unimpressed: `<path d="M20 38h12 M40 38h12" stroke="${ink}" stroke-width="3" stroke-linecap="round"/><circle cx="27" cy="41" r="2.2" fill="${ink}"/><circle cx="46" cy="41" r="2.2" fill="${ink}"/>`
+  }[pose] || '';
+  const mouth = pose === 'startled' ? `<ellipse cx="36" cy="54" rx="4" ry="5" fill="${ink}"/>`
+    : pose === 'unimpressed' ? `<path d="M31 54h10" stroke="${ink}" stroke-width="2.2"/>`
+    : `<path d="M36 50q-3 5-8 3 M36 50q4 5 9 2" stroke="${ink}" stroke-width="1.8" fill="none"/>`;
+  const ears = pose === 'startled' ? 'M13 30L15 4L31 21Z M59 30L57 4L41 21Z' : 'M14 30L18 8L32 22Z M58 30L54 8L40 22Z';
+  return `<svg viewBox="0 0 72 72" xmlns="http://www.w3.org/2000/svg"><path d="${ears}" fill="#f08a24" stroke="${ink}" stroke-width="2.5" stroke-linejoin="round"/>
+    <ellipse cx="36" cy="41" rx="25" ry="22" fill="#f08a24" stroke="${ink}" stroke-width="2.5"/>
+    <path d="M30 21q6 4 12 0 M27 27q9 4 18 0" stroke="#a8440a" stroke-width="2.5" fill="none"/>${eyes}
+    <path d="M33 46l3 3 3-3z" fill="${ink}"/>${mouth}<path d="M10 46h10 M10 51h10 M52 46h10 M52 51h10" stroke="${ink}" stroke-width="1"/></svg>`;
+}
+function maxFig(pose) {
+  const ink = '#1f1a17', shades = pose !== 'bare';
+  const face = shades ? `<rect x="27" y="25" width="26" height="8" rx="3" fill="${ink}"/><path d="M33 41q7 ${pose === 'startled' ? '6' : '3'} 14 ${pose === 'startled' ? '0' : '-2'}" stroke="${ink}" stroke-width="2" fill="none"/>`
+    : `<circle cx="34" cy="29" r="2" fill="${ink}"/><circle cx="46" cy="29" r="2" fill="${ink}"/><path d="M34 41q6-3 12 0" stroke="${ink}" stroke-width="2" fill="none"/>`;
+  return `<svg viewBox="0 0 80 170" xmlns="http://www.w3.org/2000/svg">
+    <path d="M14 168L18 70q22-14 44 0l4 98z" fill="#3d4f6b" stroke="${ink}" stroke-width="2.5" stroke-linejoin="round"/>
+    <path d="M30 62l10 30 10-30" fill="#fffaf0" stroke="${ink}" stroke-width="2"/><path d="M40 70l-4 30 4 6 4-6z" fill="#b3261e" stroke="${ink}" stroke-width="1.5"/>
+    <circle cx="40" cy="32" r="17" fill="#d6a57f" stroke="${ink}" stroke-width="2.5"/>
+    <path d="M22 28q0-20 20-18q16 1 18 14q-10-8-26-6q-8 2-12 10z" fill="#2a2320" stroke="${ink}" stroke-width="2"/>${face}
+    <rect x="58" y="96" width="10" height="17" rx="2" fill="${ink}"/></svg>`;
+}
+function chenFig() {
+  const ink = '#1f1a17';
+  return `<svg viewBox="0 0 80 170" xmlns="http://www.w3.org/2000/svg">
+    <path d="M16 168L20 74q20-12 40 0l4 94z" fill="#1f6f6f" stroke="${ink}" stroke-width="2.5" stroke-linejoin="round"/>
+    <path d="M32 64l8 16 8-16" fill="#fffaf0" stroke="${ink}" stroke-width="2"/>
+    <path d="M21 40q-2-28 19-28t19 28v8h-7v-14h-24v14h-7z" fill="#231c1a" stroke="${ink}" stroke-width="2"/>
+    <circle cx="40" cy="36" r="15" fill="#c79a74" stroke="${ink}" stroke-width="2.5"/>
+    <path d="M25 30q15-14 30 0q-15-6-30 0z" fill="#231c1a"/>
+    <circle cx="34" cy="36" r="4.5" fill="none" stroke="${ink}" stroke-width="1.8"/><circle cx="46" cy="36" r="4.5" fill="none" stroke="${ink}" stroke-width="1.8"/><path d="M38.5 36h3" stroke="${ink}" stroke-width="1.8"/>
+    <path d="M35 45q5 3 10 0" stroke="${ink}" stroke-width="2" fill="none"/></svg>`;
+}
+function nest(svg, x, y, w, h) { return svg.replace('<svg ', `<svg x="${x}" y="${y}" width="${w}" height="${h}" `); }
+const INK = '#1f1a17';
+function defs(p) { return `<defs><pattern id="${p}d" width="6" height="6" patternUnits="userSpaceOnUse"><circle cx="3" cy="3" r=".9" fill="${INK}" opacity=".12"/></pattern></defs>`; }
+function storefront(x, y, w, h, opt) {
+  opt = opt || {}; const stripes = [];
+  const n = 8, sw = w / n;
+  for (let i = 0; i < n; i++) stripes.push(`<rect x="${x + i * sw}" y="${y}" width="${sw}" height="22" fill="${i % 2 ? '#fffaf0' : (opt.awning || '#e8661c')}"/>`);
+  return `<g><rect x="${x}" y="${y}" width="${w}" height="${h}" fill="#c9533b" stroke="${INK}" stroke-width="3"/>
+    ${stripes.join('')}<rect x="${x}" y="${y}" width="${w}" height="22" fill="none" stroke="${INK}" stroke-width="3"/>
+    <path d="M${x} ${y + 22} ${Array.from({ length: n }, (_, i) => `q${sw / 2} 10 ${sw} 0`).join(' ')}" fill="${opt.awning || '#e8661c'}" stroke="${INK}" stroke-width="2.5"/>
+    <rect x="${x + 12}" y="${y + 42}" width="${w * 0.55}" height="${h - 56}" fill="${opt.glow ? '#ffd27a' : '#cfe3e8'}" stroke="${INK}" stroke-width="3"/>
+    <rect x="${x + w * 0.7}" y="${y + 42}" width="${w * 0.22}" height="${h - 42}" fill="#7a3b26" stroke="${INK}" stroke-width="3"/>
+    <rect x="${x + 4}" y="${y - 22}" width="${w - 8}" height="20" rx="3" fill="${INK}"/>
+    <text x="${x + w / 2}" y="${y - 7}" text-anchor="middle" font-size="13" font-weight="900" fill="#ffd9a8" letter-spacing="2">${opt.sign || "MANGO'S DELI · GROCERY"}</text>
+    ${opt.extra || ''}</g>`;
+}
+function skyline(y, color) {
+  let d = `M0 ${y}`, x = 0; const r = mulberry32(7);
+  while (x < 360) { const w = 18 + r() * 26, h = 30 + r() * 90; d += ` V${y - h} H${x + w}`; x += w; }
+  return `<path d="${d} V${y} Z" fill="${color}" opacity=".9"/>`;
+}
+function rain() { let s = ''; const r = mulberry32(3); for (let i = 0; i < 40; i++) { const x = r() * 360, y = r() * 300; s += `<path d="M${x} ${y}l-4 12" stroke="#9fc3d6" stroke-width="1.5"/>`; } return s; }
+function bars(a, b, la, lb, maxv, barLine) {
+  const h = v => Math.max(4, Math.min(1, v / maxv) * 170);
+  const base = 300;
+  let line = '';
+  if (barLine != null) { const y = base - h(barLine); line = `<path d="M40 ${y}H330" stroke="${INK}" stroke-width="2.5" stroke-dasharray="8 6"/><rect x="198" y="${y - 22}" width="132" height="18" rx="3" fill="${INK}"/><text x="264" y="${y - 9}" text-anchor="middle" font-size="12" font-weight="800" fill="#ffd9a8">HIRING BAR: $${barLine}</text>`; }
+  return `<rect x="70" y="${base - h(a)}" width="80" height="${h(a)}" fill="#ffd9a8" stroke="${INK}" stroke-width="3"/>
+    <rect x="210" y="${base - h(b)}" width="80" height="${h(b)}" fill="#d7e4f2" stroke="${INK}" stroke-width="3"/>
+    <text x="110" y="${base + 22}" text-anchor="middle" font-size="15" font-weight="900">YOU</text><text x="250" y="${base + 22}" text-anchor="middle" font-size="15" font-weight="900">MAX</text>
+    <text x="110" y="${base - h(a) - 8}" text-anchor="middle" font-size="15" font-weight="900">${la}</text><text x="250" y="${base - h(b) - 8}" text-anchor="middle" font-size="15" font-weight="900">${lb}</text>
+    <path d="M30 ${base}H330" stroke="${INK}" stroke-width="3"/>${line}`;
+}
+function sceneSVG(name, ctx) {
+  ctx = ctx || {};
+  const W = 360, H = 420; let bg = '#f4ecdc', body = '';
+  const night = '#2b3a55';
+  const chars = (ctx.chars || []).map(ch => {
+    if (ch.c === 'mango') return nest(mango(ch.pose), ch.x || 250, ch.y || 250, ch.s || 110, ch.s || 110);
+    if (ch.c === 'max') return nest(maxFig(ch.pose), ch.x || 220, ch.y || 150, 120, 255);
+    if (ch.c === 'chen') return nest(chenFig(), ch.x || 40, ch.y || 150, 120, 255);
+    return '';
+  }).join('');
+  switch (name) {
+    case 'bodegaNight': bg = night; body = skyline(260, '#1d2840') + rain() + `<circle cx="300" cy="50" r="18" fill="#f6e7c1"/>` + storefront(60, 170, 240, 200, { glow: true }) + `<rect x="0" y="370" width="360" height="50" fill="#3a3a44"/>` +
+      (ctx.title ? `<text x="180" y="100" text-anchor="middle" font-size="40" font-weight="900" fill="#ffd9a8" stroke="${INK}" stroke-width="2" paint-order="stroke">ALPHA CAT</text>` : ''); break;
+    case 'bodegaIn': bg = '#ffe9b8'; body = `<rect x="0" y="0" width="360" height="300" fill="#ffe9b8"/>` +
+      Array.from({ length: 4 }, (_, i) => `<rect x="20" y="${30 + i * 52}" width="320" height="8" fill="#a8440a" stroke="${INK}" stroke-width="2"/>` + Array.from({ length: 9 }, (_, j) => `<rect x="${28 + j * 35}" y="${6 + i * 52}" width="22" height="24" rx="3" fill="${['#e8661c', '#1f8a8a', '#6b4fa0', '#d1a21a', '#b3261e'][(i + j) % 5]}" stroke="${INK}" stroke-width="2"/>`).join('')).join('') +
+      `<rect x="0" y="300" width="360" height="120" fill="#c9533b" stroke="${INK}" stroke-width="3"/><rect x="0" y="300" width="360" height="12" fill="#7a3b26"/>`;
+      if (ctx.pen) body += `<rect x="96" y="290" width="38" height="5" rx="2" fill="${INK}" transform="rotate(30 96 290)"/>`; break;
+    case 'notice': bg = '#7a3b26'; body = `<rect x="40" y="20" width="280" height="380" fill="#8d4a30" stroke="${INK}" stroke-width="3"/><rect x="70" y="60" width="220" height="250" fill="#fffaf0" stroke="${INK}" stroke-width="3" transform="rotate(-3 180 185)"/>
+      <g transform="rotate(-3 180 185)"><text x="180" y="110" text-anchor="middle" font-size="30" font-weight="900" fill="#b3261e">DEMOLITION</text><text x="180" y="150" text-anchor="middle" font-size="16" font-weight="700">Future home of</text>
+      <text x="180" y="190" text-anchor="middle" font-size="32" font-weight="900" fill="#1f6f6f">MegaDose</text><path d="M100 220h160 M100 240h160 M100 260h110" stroke="#b9ad97" stroke-width="4"/></g>
+      <circle cx="180" cy="66" r="6" fill="#b3261e" stroke="${INK}" stroke-width="2"/>`; break;
+    case 'phone': bg = '#ffe9b8'; body = `<rect x="95" y="40" width="170" height="320" rx="24" fill="${INK}"/><rect x="105" y="60" width="150" height="280" rx="10" fill="#fffaf0"/>
+      <rect x="114" y="90" width="132" height="120" rx="8" fill="#d7e4f2" stroke="${INK}" stroke-width="2"/><text x="180" y="116" text-anchor="middle" font-size="11" font-weight="800">EMPIRE ALPHA PARTNERS</text>
+      <text x="180" y="146" text-anchor="middle" font-size="15" font-weight="900">Final interview:</text><text x="180" y="168" text-anchor="middle" font-size="15" font-weight="900">Junior Analyst</text><text x="180" y="194" text-anchor="middle" font-size="11">2 finalists</text>
+      <path d="M70 120l-20-8 M70 150h-24 M290 120l20-8 M290 150h24" stroke="${INK}" stroke-width="3" stroke-linecap="round"/>`; break;
+    case 'lobby': bg = '#dfe9ee'; body = skyline(330, '#9fb7c4') + Array.from({ length: 6 }, (_, i) => `<path d="M${i * 72} 0V340" stroke="${INK}" stroke-width="3"/>`).join('') + `<path d="M0 120H360 M0 240H360" stroke="${INK}" stroke-width="2" opacity=".4"/><rect x="0" y="340" width="360" height="80" fill="#c9bda6" stroke="${INK}" stroke-width="3"/>`; break;
+    case 'screen': bg = '#dfe9ee'; body = `<rect x="20" y="30" width="320" height="230" rx="8" fill="${INK}"/><rect x="32" y="42" width="296" height="206" fill="#fbf6ec"/>` + storefront(150, 120, 150, 120, {}) .replace(/font-size="13"/, 'font-size="9"') +
+      `<rect x="44" y="60" width="120" height="70" rx="6" fill="#1f6f6f" stroke="${INK}" stroke-width="3"/><text x="104" y="92" text-anchor="middle" font-size="18" font-weight="900" fill="#fff">MegaDose</text><text x="104" y="114" text-anchor="middle" font-size="12" font-weight="700" fill="#fff">LOAN REQUEST</text>
+      <rect x="0" y="340" width="360" height="80" fill="#c9bda6" stroke="${INK}" stroke-width="3"/>`; break;
+    case 'cards': bg = '#f4ecdc'; body = `<g transform="rotate(-5 110 180)"><rect x="40" y="110" width="140" height="150" rx="10" fill="#ffd9a8" stroke="${INK}" stroke-width="3"/><text x="110" y="160" text-anchor="middle" font-size="14" font-weight="900">YOU</text><text x="110" y="205" text-anchor="middle" font-size="28" font-weight="900">$10,000</text></g>
+      <g transform="rotate(5 250 180)"><rect x="180" y="110" width="140" height="150" rx="10" fill="#d7e4f2" stroke="${INK}" stroke-width="3"/><text x="250" y="160" text-anchor="middle" font-size="14" font-weight="900">MAX</text><text x="250" y="205" text-anchor="middle" font-size="28" font-weight="900">$10,000</text></g>`; break;
+    case 'citymap': bg = '#cfe3e8'; body = mapLand('c') + LOCS.map(l => `<rect x="${l.x - 9}" y="${l.y * 0.85 + 20 - 9}" width="18" height="18" rx="4" fill="${l.open ? '#fffaf0' : '#efe6d4'}" stroke="${INK}" stroke-width="2"/>`).join('') +
+      `<circle cx="${BODEGA.x}" cy="${BODEGA.y * 0.85 + 20}" r="13" fill="#f08a24" stroke="${INK}" stroke-width="2.5"/>`; break;
+    case 'chart': case 'chartDice': {
+      bg = '#fbf6ec'; const wig = name === 'chartDice';
+      body = `<path d="M40 40V320H330" stroke="${INK}" stroke-width="3" fill="none"/>
+        <path d="M40 280 C120 250 200 230 320 190" stroke="#6b4fa0" stroke-width="5" fill="none"/>
+        <path d="M40 280 C120 ${wig ? 200 : 230} 200 ${wig ? 230 : 170} 320 ${wig ? 110 : 120}" stroke="#e8661c" stroke-width="5" fill="none"/>
+        <path d="M320 190V${wig ? 110 : 120}" stroke="#d1a21a" stroke-width="10" opacity=".8"/>
+        <rect x="200" y="200" width="150" height="22" rx="3" fill="#fffaf0" stroke="${INK}" stroke-width="2"/><text x="275" y="216" text-anchor="middle" font-size="12" font-weight="800" fill="#4b3a78">BENCHMARK (INDEX FUND)</text>
+        <rect x="236" y="80" width="56" height="22" rx="3" fill="#fffaf0" stroke="${INK}" stroke-width="2"/><text x="264" y="96" text-anchor="middle" font-size="12" font-weight="800" fill="#a8440a">YOU</text>
+        <text x="328" y="160" font-size="14" font-weight="900" fill="${INK}" transform="rotate(90 328 160)">ALPHA</text>
+        ${wig ? '<g transform="translate(70 70)"><rect width="34" height="34" rx="6" fill="#fffaf0" stroke="#1f1a17" stroke-width="2.5"/><circle cx="10" cy="10" r="3"/><circle cx="24" cy="24" r="3"/><circle cx="17" cy="17" r="3"/></g>' : ''}`; break; }
+    case 'elevator': bg = '#c9bda6'; body = `<rect x="80" y="40" width="200" height="320" fill="#b8c2c8" stroke="${INK}" stroke-width="3"/><rect x="90" y="50" width="88" height="310" fill="#d5dde2" stroke="${INK}" stroke-width="2"/><rect x="182" y="50" width="88" height="310" fill="#d5dde2" stroke="${INK}" stroke-width="2"/><rect x="150" y="14" width="60" height="20" rx="3" fill="${INK}"/><text x="180" y="29" text-anchor="middle" font-size="12" font-weight="900" fill="#d1a21a">▲ 52</text>`; break;
+    case 'card50k': bg = '#d7e4f2'; body = `<g transform="rotate(4 180 170)"><rect x="90" y="80" width="180" height="170" rx="12" fill="#fffaf0" stroke="${INK}" stroke-width="3"/><text x="180" y="125" text-anchor="middle" font-size="16" font-weight="900">MAX</text>
+      <text x="180" y="165" text-anchor="middle" font-size="22" font-weight="800" fill="#4a413a" text-decoration="line-through">$10,000</text><text x="180" y="212" text-anchor="middle" font-size="38" font-weight="900" fill="#b3261e">$50,000</text></g>`; break;
+    case 'flashback': bg = '#e9d7b4'; body = `<rect x="20" y="20" width="320" height="300" fill="#f3e3c3" stroke="${INK}" stroke-width="4" stroke-dasharray="14 8"/>` + nest(maxFig('startled'), 140, 70, 110, 235) +
+      `<path d="M120 150q30-30 60 10" stroke="#6b3d1f" stroke-width="10" fill="none" stroke-linecap="round"/><path d="M150 170l8 30 M168 172l2 34" stroke="#6b3d1f" stroke-width="6" stroke-linecap="round"/>` + nest(mango('smug'), 40, 110, 80, 80) +
+      `<text x="180" y="355" text-anchor="middle" font-size="15" font-weight="900" fill="#4a413a">THREE YEARS AGO</text>`; break;
+    case 'boardroom': {
+      bg = '#eef1f2'; const k = ctx.mode || 'realized';
+      body = `<rect x="0" y="330" width="360" height="90" fill="#7a5a3f" stroke="${INK}" stroke-width="3"/>` +
+        (k === 'realized' ? bars(ctx.youReal, ctx.maxReal, money(ctx.youReal), money(ctx.maxReal), Math.max(ctx.youReal, ctx.maxReal) * 1.05, null)
+          : bars(ctx.youAlpha, ctx.maxAlpha, money(ctx.youAlpha), money(ctx.maxAlpha), Math.max(C.BAR * 1.6, ctx.youAlpha * 1.15), ctx.showBar ? C.BAR : null)) +
+        `<text x="180" y="30" text-anchor="middle" font-size="15" font-weight="900" letter-spacing="2">${k === 'realized' ? 'RESULTS (WITH LUCK)' : 'EXPECTED ALPHA (SKILL ONLY)'}</text>`; break; }
+    case 'memo': bg = '#eef1f2'; body = `<g transform="rotate(-4 180 190)"><rect x="80" y="50" width="200" height="270" fill="#fffaf0" stroke="${INK}" stroke-width="3"/><text x="100" y="84" font-size="14" font-weight="900">MEMO: MegaDose loan</text><text x="100" y="102" font-size="11">From: Max (draft)</text>
+      ${[130, 155, 180, 205, 230, 255, 280].map(y => `<path d="M100 ${y}h160" stroke="#b9ad97" stroke-width="4"/>`).join('')}<ellipse cx="170" cy="157" rx="78" ry="16" fill="none" stroke="#b3261e" stroke-width="3"/><ellipse cx="160" cy="232" rx="70" ry="15" fill="none" stroke="#b3261e" stroke-width="3"/>
+      <text x="250" y="210" font-size="40" font-weight="900" fill="#b3261e">?!</text></g>`; break;
+    case 'choice': bg = '#eef1f2'; body = `<rect x="0" y="330" width="360" height="90" fill="#7a5a3f" stroke="${INK}" stroke-width="3"/><rect x="30" y="110" width="135" height="160" rx="10" fill="#1f6f6f" stroke="${INK}" stroke-width="3"/><text x="97" y="190" text-anchor="middle" font-size="20" font-weight="900" fill="#fff">MegaDose</text>
+      <rect x="195" y="110" width="135" height="160" rx="10" fill="#ffd9a8" stroke="${INK}" stroke-width="3"/><text x="262" y="182" text-anchor="middle" font-size="18" font-weight="900">Mango's</text><text x="262" y="204" text-anchor="middle" font-size="14" font-weight="700">bodega</text>`; break;
+    case 'win': bg = '#bfe3f0'; body = `<circle cx="70" cy="60" r="28" fill="#ffd27a" stroke="${INK}" stroke-width="2.5"/>` + skyline(260, '#9fc3d6') + storefront(50, 150, 260, 220, { awning: '#1f8a8a', glow: true, sign: "MANGO'S · NOW EXPANDED" }) +
+      `<rect x="0" y="370" width="360" height="50" fill="#b9b2a3"/>` + [[20, '#6b4fa0'], [320, '#d1a21a'], [300, '#1f8a8a']].map(([x, c], i) => `<circle cx="${x}" cy="${330 + i * 6}" r="14" fill="${c}" stroke="${INK}" stroke-width="2.5"/><rect x="${x - 12}" y="${344 + i * 6}" width="24" height="30" rx="8" fill="${c}" stroke="${INK}" stroke-width="2.5"/>`).join('') +
+      (ctx.confetti ? Array.from({ length: 30 }, (_, i) => { const r = mulberry32(i + 11); return `<rect x="${r() * 360}" y="${r() * 300}" width="8" height="12" fill="${['#e8661c', '#fffaf0', '#d1a21a', '#6b4fa0'][i % 4]}" stroke="${INK}" stroke-width="1" transform="rotate(${r() * 90} ${r() * 360} ${r() * 300})"/>`; }).join('') : ''); break;
+    case 'crane': bg = '#e3d3c4'; body = skyline(260, '#c4b3a3') + `<path d="M250 380V40H70 M250 40l40 0 M250 70L90 40" stroke="#d1a21a" stroke-width="10" fill="none"/><path d="M110 40v120" stroke="${INK}" stroke-width="3"/><circle cx="110" cy="180" r="22" fill="#4a413a" stroke="${INK}" stroke-width="3"/>` +
+      storefront(60, 230, 160, 140, { sign: "MANGO'S" }).replace('<g>', '<g opacity=".75">') + `<rect x="50" y="200" width="200" height="34" rx="4" fill="#1f6f6f" stroke="${INK}" stroke-width="3"/><text x="150" y="223" text-anchor="middle" font-size="17" font-weight="900" fill="#fff">COMING SOON: MegaDose</text><rect x="0" y="370" width="360" height="50" fill="#9c958a"/>`; break;
+    case 'curb': bg = '#e3d3c4'; body = `<rect x="0" y="300" width="360" height="120" fill="#9c958a" stroke="${INK}" stroke-width="3"/><rect x="0" y="290" width="360" height="16" fill="#c4bcb0" stroke="${INK}" stroke-width="2"/><rect x="200" y="220" width="110" height="80" fill="#c99a5b" stroke="${INK}" stroke-width="3"/><path d="M200 220l20-20h70l20 20" fill="#d9ad6f" stroke="${INK}" stroke-width="3"/>`; break;
+    case 'gold': bg = '#f4ecdc'; body = `<rect x="50" y="110" width="260" height="170" rx="14" fill="#d1a21a" stroke="${INK}" stroke-width="4"/><text x="180" y="185" text-anchor="middle" font-size="26" font-weight="900">Not over.</text><text x="180" y="222" text-anchor="middle" font-size="15" font-weight="800">Go back and clear more pieces.</text>`; break;
+    case 'text': bg = '#f4ecdc'; body = mapLand('t') + `<rect x="30" y="40" width="300" height="230" rx="16" fill="#fffaf0" stroke="${INK}" stroke-width="3"/><circle cx="62" cy="76" r="18" fill="#d7e4f2" stroke="${INK}" stroke-width="2"/><text x="62" y="81" text-anchor="middle" font-size="14">🕶</text><text x="90" y="82" font-size="15" font-weight="900">Max</text>
+      <path d="M60 230 L110 200 L150 215 L200 150 L240 170 L300 100" stroke="#b3261e" stroke-width="5" fill="none"/><path d="M290 100h12v12" stroke="#b3261e" stroke-width="5" fill="none"/>`; break;
+  }
+  return `<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">${defs('s')}<rect width="${W}" height="${H}" fill="${bg}"/>${body}<rect width="${W}" height="${H}" fill="url(#sd)"/>${chars}</svg>`;
+}
+const LAND = ['M0 0H70L62 476H0Z', 'M160 2H360V92L242 84L196 40Z', 'M138 34L196 52L222 236L184 312L100 312L88 176Z', 'M236 98H360V272L254 272L232 236Z', 'M200 282H360V476H140L168 360Z', 'M16 410L110 398L124 476H10Z'];
+function mapLand(p, scale) {
+  const t = scale === 1 ? '' : 'transform="translate(0 20) scale(1 .85)"';
+  return `<g ${t}><g fill="#fbf6ec" stroke="${INK}" stroke-width="2.5" stroke-linejoin="round">${LAND.map(d => `<path d="${d}"/>`).join('')}</g></g>`;
+}
+function bikeScene(data, piece) {
+  return `<svg class="bg" viewBox="0 0 360 150" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+    <rect width="360" height="150" fill="#dff0ea"/><rect y="118" width="360" height="32" fill="#c9bda6" stroke="${INK}" stroke-width="2"/>
+    <rect x="12" y="44" width="110" height="60" rx="4" fill="#b8c9c4" stroke="${INK}" stroke-width="2"/>${Array.from({ length: 12 }, (_, i) => `<circle cx="${22 + (i % 6) * 18}" cy="${58 + Math.floor(i / 6) * 22}" r="2.5" fill="${INK}"/>`).join('')}
+    <path d="M30 58l10 18 M64 56v26 M90 60l8 16" stroke="${INK}" stroke-width="4" stroke-linecap="round"/>
+    <g transform="translate(150 58)" stroke="${INK}" stroke-width="3.5" fill="none">
+      <circle cx="20" cy="50" r="22" fill="#fffaf0"/><circle cx="110" cy="50" r="22" fill="#fffaf0"/><circle cx="20" cy="50" r="4" fill="${INK}"/><circle cx="110" cy="50" r="4" fill="${INK}"/>
+      <path d="M20 50L48 18H90L110 50 M48 18L64 50H20 M64 50L90 18 M90 18l-6-14h16 M48 18l-6-10h-12"/>
+      <rect x="56" y="22" width="30" height="13" rx="3" fill="#1f8a8a"/><path d="M104 30h20v14" stroke-width="3"/><rect x="118" y="38" width="22" height="16" fill="#e8661c" />
+    </g>
+    ${piece === 'b' ? `<g transform="translate(18 112)"><path d="M0 16H120" stroke="${INK}" stroke-width="3"/><circle cx="0" cy="16" r="5" fill="#e8661c" stroke="${INK}" stroke-width="2"/><circle cx="120" cy="16" r="5" fill="#2f7d3e" stroke="${INK}" stroke-width="2"/><text x="0" y="34" font-size="10" font-weight="800" text-anchor="middle">BUY</text><text x="120" y="34" font-size="10" font-weight="800" text-anchor="middle">SELL</text></g>` : ''}
+  </svg>`;
+}
+
+/* =====================================================================
+   HELPERS
+   ===================================================================== */
+const $ = id => document.getElementById(id);
+function money(n) { const r = Math.round(n); return (r < 0 ? '−$' : '$') + Math.abs(r).toLocaleString('en-US'); }
+function signed(n) { const r = Math.round(n); return r === 0 ? '±$0' : (r > 0 ? '+$' : '−$') + Math.abs(r).toLocaleString('en-US'); }
+function pct(v, d) { return (v * 100).toFixed(d == null ? 2 : d) + '%'; }
+function show(id) { const tt = document.getElementById('toast'); if (tt) tt.classList.remove('on'); document.querySelectorAll('.screen').forEach(s => s.classList.toggle('on', s.id === id)); SND.ambience(id === 'map' || id === 'title'); }
+let toastT = 0;
+function toast(msg) { const t = $('toast'); t.textContent = msg; t.classList.add('on'); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('on'), 2400); }
+function updateStatus() {
+  document.querySelectorAll('.vYou').forEach(e => e.textContent = money(realizedValue()));
+  document.querySelectorAll('.vMax').forEach(e => e.textContent = money(S.maxValue));
+  document.querySelectorAll('.vLuck').forEach(e => e.textContent = signed(luck()));
+}
+function openOverlay(html, focusSel) { $('ovlCard').innerHTML = html; $('ovl').classList.add('on'); const f = $('ovlCard').querySelector(focusSel || 'button'); if (f) f.focus(); }
+function closeOverlay() { $('ovl').classList.remove('on'); }
+function pick(arr, key) { // random variant, avoiding the last one shown
+  const last = (S.lastVariant || {})[key]; let i = Math.floor(Math.random() * arr.length);
+  if (arr.length > 1 && i === last) i = (i + 1) % arr.length; S.lastVariant = Object.assign({}, S.lastVariant, { [key]: i }); return arr[i];
+}
+
+/* =====================================================================
+   STORY SCRIPTS
+   ===================================================================== */
+const OPENING = [
+  { s: 'bodegaNight', title: true, line: '', who: '' },
+  { s: 'bodegaIn', pen: true, who: 'Mango', line: 'Quiet night. My favorite kind.', chars: [{ c: 'mango', pose: 'smug', x: 110, y: 200, s: 140 }] },
+  { s: 'notice', who: 'Mango', line: 'Demolition? They want a drugstore where my counter is?', chars: [{ c: 'mango', pose: 'startled', x: 240, y: 300, s: 110 }] },
+  { s: 'phone', who: 'Mango', line: "Hey. That's you. You're a finalist.", chars: [{ c: 'mango', pose: 'smug', x: 250, y: 300, s: 100 }] },
+  { s: 'lobby', who: 'Ms. Chen', line: "The new hire's first assignment: a memo on one loan request.", chars: [{ c: 'chen', x: 120, y: 140 }] },
+  { s: 'screen', who: 'Ms. Chen', line: 'MegaDose wants a loan to buy a Brooklyn block. Your memo guides our vote.', chars: [{ c: 'chen', x: 10, y: 170 }] },
+  { s: 'cards', who: 'Ms. Chen', line: 'Each finalist gets a $10,000 practice portfolio.' },
+  { s: 'citymap', who: 'Ms. Chen', line: 'Visit 14 businesses. Make the calls a good analyst makes.' },
+  { s: 'chart', who: 'Ms. Chen', line: 'We judge you on alpha: your return above the benchmark, an index fund.' },
+  { s: 'chartDice', who: 'Ms. Chen', line: "Skill earns alpha. Luck moves the results, but we don't grade luck." },
+  { s: 'elevator', who: 'Max', line: "Relax. I borrowed $40,000 extra. It's called leverage.", chars: [{ c: 'max', x: 120, y: 105 }] },
+  { s: 'card50k', who: 'Max', line: "Bigger bets, bigger returns. That's the whole job." },
+  { s: 'lobby', who: 'Mango', line: 'Bigger losses too. Max skipped that part.', chars: [{ c: 'max', x: 30, y: 140 }, { c: 'mango', pose: 'unimpressed', x: 220, y: 280, s: 120 }] },
+  { s: 'flashback', who: 'Max', line: 'That bodega? That cat ruined my best suit.' },
+  { s: 'lobby', who: 'Mango', line: 'One coffee. Three years ago. Let it go.', chars: [{ c: 'max', x: 30, y: 140, pose: 'startled' }, { c: 'mango', pose: 'unimpressed', x: 220, y: 280, s: 120 }] },
+  { s: 'lobby', who: 'Max', line: 'My memo will say whatever gets it torn down.', chars: [{ c: 'max', x: 120, y: 140 }] },
+  { s: 'lobby', who: 'Mango', line: "That's not analysis. That's making things up.", chars: [{ c: 'mango', pose: 'startled', x: 110, y: 230, s: 150 }] },
+  { s: 'bodegaIn', who: 'Mango', line: 'I know every corner of this city. Always right, never free.', chars: [{ c: 'mango', pose: 'smug', x: 110, y: 200, s: 140 }] },
+  { s: 'citymap', who: '', line: 'Tap a pin to start.' }
+];
+const RIVAL_LINES = {
+  goodLuck: [["Nice luck today. Don't confuse luck with skill.", "Funny. That's exactly Max's problem."], ["Lucky day, huh? Enjoy it. It won't last.", 'Max is right about luck. Just never about Max.']],
+  badLuck: [['Down already? You should borrow more, like me.', 'Borrowing more makes losses bigger too. Your skill still counted.'], ["Ouch. Maybe finance isn't a careful person's game.", 'Careful is the game. Ask Max again in a month.']],
+  hints: [['You paid the cat for help? I never pay for advice.', "Paying $50 for help is cheap. Being wrong with $50,000 isn't."], ['Asking a cat for help. Bold strategy.', "I'm the best help in Brooklyn. Max is just jealous."]],
+  missed: [['Missed one? I already picked out my new desk.', 'Retries are free, and the numbers are new. Go again.'], ["Take your time. I'll keep your seat warm. Wait, it's mine.", 'Ignore Max. A miss costs nothing here. Try again.']],
+  cleared: [['Two for two? Cute. I made $1,900 today.', 'Max made it with borrowed money. You made it with math.'], ['Fine. You can do math. Can you take risks?', "Max thinks risk is a skill. It's a cost."]]
+};
+function rivalBeats(summary) {
+  const k = summary.luck >= C.LUCK_SWING ? 'goodLuck' : summary.luck <= -C.LUCK_SWING ? 'badLuck' : summary.hints > 0 ? 'hints' : summary.missed > 0 ? 'missed' : 'cleared';
+  const [m, g] = pick(RIVAL_LINES[k], 'rival-' + k);
+  return [{ s: 'text', who: 'Max', line: m, onShow: () => { S.maxValue = C.RIVAL_AFTER_L1; save(); updateStatus(); } },
+          { s: 'text', who: 'Mango', line: g, chars: [{ c: 'mango', pose: k === 'badLuck' || k === 'missed' ? 'unimpressed' : 'smug', x: 240, y: 290, s: 110 }] }];
+}
+function revealBeats(st) {
+  const you = expectedAlpha(st), youReal = realizedValue(st), maxReal = st.maxValue;
+  const real = { mode: 'realized', youReal, maxReal }, alp = { mode: 'alpha', youAlpha: you, maxAlpha: C.RIVAL_ALPHA };
+  const b = [
+    { s: 'boardroom', ctx: real, who: 'Ms. Chen', line: 'These bars show results. Results include luck.', hold: 900 },
+    { s: 'boardroom', ctx: alp, who: 'Ms. Chen', line: 'Now we remove the luck. This is expected alpha: skill only.', hold: 1400 },
+    { s: 'boardroom', ctx: alp, who: 'Max', line: 'That was strategy, not luck!', chars: [{ c: 'max', x: 250, y: 200, pose: 'startled' }] },
+    { s: 'boardroom', ctx: alp, who: 'Ms. Chen', line: "Strategy you can't repeat is luck. Your skill: zero dollars.", chars: [{ c: 'chen', x: 250, y: 200 }] },
+    { s: 'memo', who: 'Ms. Chen', line: 'We also checked your draft memo. The numbers were made up.' },
+    { s: 'boardroom', ctx: Object.assign({ showBar: true }, alp), who: 'Ms. Chen', line: 'We hire only above this line. No exceptions.', hold: 1200 },
+    { s: 'lobby', who: 'Ms. Chen', line: "Max, you're not ready. You're out.", chars: [{ c: 'max', x: 30, y: 150, pose: 'bare' }, { c: 'chen', x: 210, y: 140 }] }
+  ];
+  if (outcome(st) === 'win') {
+    b.push(
+      { s: 'win', confetti: true, who: 'Ms. Chen', line: `Your skill earned ${money(you)}. You cleared the bar. The job is yours.`, hold: 1200 },
+      { s: 'choice', who: 'Ms. Chen', line: 'Your first memo. Which loan should we make?', choice: [{ t: 'Fund MegaDose', wrong: true }, { t: "Lend to Mango's" }] },
+      { s: 'win', who: 'Mango', line: 'New awning. New freezer. Same cat.', chars: [{ c: 'mango', pose: 'proud', x: 120, y: 290, s: 110 }] },
+      { s: 'win', who: 'Mango', line: 'You did the math. I did the attitude.', chars: [{ c: 'mango', pose: 'proud', x: 120, y: 290, s: 110 }] });
+  } else {
+    const gap = Math.max(0, C.BAR - you);
+    b.push(
+      { s: 'boardroom', ctx: Object.assign({ showBar: true }, alp), who: 'Ms. Chen', line: `Your skill earned ${money(you)}. Close, but not over the bar yet.`, hold: 1200 },
+      { s: 'lobby', who: 'Ms. Chen', line: "We're not hiring anyone this round.", chars: [{ c: 'chen', x: 120, y: 140 }] },
+      { s: 'lobby', who: 'Max', line: 'MegaDose found another lender. The drugstore goes ahead anyway.', chars: [{ c: 'max', x: 120, y: 140 }] },
+      { s: 'lobby', who: 'Mango', line: "Max didn't win. Max just didn't lose alone.", chars: [{ c: 'mango', pose: 'unimpressed', x: 110, y: 230, s: 150 }] },
+      { s: 'crane', who: '', line: '', hold: 1600 },
+      { s: 'curb', who: 'Mango', line: 'Well. I always wanted to see Queens.', chars: [{ c: 'mango', pose: 'unimpressed', x: 70, y: 200, s: 120 }] },
+      { s: 'gold', who: '', line: 'Not over. Go back and clear more pieces.' },
+      { s: 'curb', who: 'Mango', line: 'Your credit stays. Clear the bar and you write that memo.', chars: [{ c: 'mango', pose: 'smug', x: 70, y: 200, s: 120 }], gap });
+  }
+  return b;
+}
+
+/* =====================================================================
+   CUTSCENE PLAYER
+   ===================================================================== */
+const CUT = { beats: [], i: 0, done: null, holdUntil: 0, skippable: true };
+function playCut(beats, done, opts) {
+  opts = opts || {}; CUT.beats = beats; CUT.i = 0; CUT.done = done; CUT.skippable = opts.skippable !== false;
+  $('btnSkip').style.display = CUT.skippable ? '' : 'none';
+  show('cut'); renderBeat(); setTimeout(() => $('btnNext').focus(), 30);
+}
+function renderBeat() {
+  const b = CUT.beats[CUT.i]; if (!b) return endCut();
+  const ctx = Object.assign({}, b.ctx || {}, { chars: b.chars, title: b.title, pen: b.pen, confetti: b.confetti });
+  $('stage').innerHTML = sceneSVG(b.s, ctx);
+  $('who').textContent = b.who || ''; $('line').textContent = b.line || '';
+  $('stage').setAttribute('aria-label', (b.who ? b.who + ': ' : '') + (b.line || 'Continue'));
+  const ch = $('choices'); ch.innerHTML = '';
+  if (b.choice) {
+    $('btnNext').style.display = 'none'; $('cutHint').textContent = 'Choose one.';
+    b.choice.forEach(o => { const btn = document.createElement('button'); btn.className = 'btn' + (o.wrong ? '' : ' primary'); btn.textContent = o.t;
+      btn.onclick = e => { e.stopPropagation(); SND.play('tap');
+        if (o.wrong) { $('who').textContent = 'Mango'; $('line').textContent = "Really? Try again. I'm watching you."; }
+        else advance(true); };
+      ch.appendChild(btn); });
+  } else { $('btnNext').style.display = ''; $('cutHint').textContent = 'Tap to continue'; }
+  CUT.holdUntil = Date.now() + (REDUCED ? 0 : (b.hold || 250));
+  if (b.onShow) b.onShow();
+  SND.play('page');
+}
+function advance(fromChoice) {
+  const b = CUT.beats[CUT.i]; if (!b) return;
+  if (b.choice && !fromChoice) return;
+  if (!fromChoice && Date.now() < CUT.holdUntil) return; // taps during a held beat do not skip it
+  CUT.i++; renderBeat();
+}
+function endCut() { const d = CUT.done; CUT.done = null; if (d) d(); }
+
+/* =====================================================================
+   MAP
+   ===================================================================== */
+function drawMap() {
+  const lines = [
+    { c: '#e8661c', s: [2, 'B', 1] }, { c: '#1f8a8a', s: [10, 9, 6, 14, 5] }, { c: '#6b4fa0', s: [5, 3, 7] },
+    { c: '#d1a21a', s: ['B', 12, 11, 14] }, { c: '#2f7d3e', s: [1, 13, 8, 7] }
+  ];
+  const P = k => k === 'B' ? BODEGA : LOCS.find(l => l.n === k);
+  const path = s => s.map((k, i) => { const p = P(k); if (!i) return `M${p.x} ${p.y}`; const q = P(s[i - 1]); const dx = p.x - q.x, dy = p.y - q.y, m = Math.min(Math.abs(dx), Math.abs(dy)); return ` L${q.x + Math.sign(dx) * m} ${q.y + Math.sign(dy) * m} L${p.x} ${p.y}`; }).join('');
+  let lineSvg = lines.map(L => `<path d="${path(L.s)}" stroke="${INK}" stroke-width="10.5" fill="none" stroke-linejoin="round" stroke-linecap="round"/><path d="${path(L.s)}" stroke="${L.c}" stroke-width="7" fill="none" stroke-linejoin="round" stroke-linecap="round"/>`).join('');
+  lineSvg += `<path d="M132 294 L64 442" stroke="#1f6f9f" stroke-width="4" stroke-dasharray="7 6" fill="none"/>`; // Staten Island Ferry
+  const cleared1 = ['1a', '1b'].filter(k => S.pieces[k] && S.pieces[k].cleared).length;
+  const pins = LOCS.map(l => {
+    const label = l.open ? `Stop ${l.n}: ${l.t}. ${cleared1} of 2 pieces cleared.` : `Stop ${l.n}: ${l.t}. Coming soon.`;
+    let g = `<g class="pin" data-n="${l.n}" role="button" tabindex="0" aria-label="${label}" transform="translate(${l.x} ${l.y})"><circle r="26" fill="transparent"/>`;
+    if (l.open) {
+      g += `<rect class="ring" x="-14" y="-14" width="32" height="32" rx="6" fill="${INK}"/><rect class="ring" x="-18" y="-18" width="32" height="32" rx="6" fill="#fffaf0" stroke="${INK}" stroke-width="3"/>
+        <text x="-2" y="4" text-anchor="middle" font-size="17" font-weight="900" fill="#a8440a">1</text>
+        ${[0, 1].map(i => `<circle cx="${-8 + i * 13}" cy="24" r="5.5" fill="${i < cleared1 ? '#2f7d3e' : '#fffaf0'}" stroke="${INK}" stroke-width="2"/>`).join('')}
+        <g transform="translate(-6 -44) rotate(-6)"><rect x="-60" y="-2" width="120" height="22" rx="3" fill="#ffd9a8" stroke="${INK}" stroke-width="2.5"/><text y="13" text-anchor="middle" font-size="12" font-weight="900">🚲 E-BIKE SHOP</text></g>`;
+    } else {
+      g += `<rect class="ring" x="-12" y="-12" width="24" height="24" rx="5" fill="#efe6d4" stroke="${INK}" stroke-width="2" stroke-dasharray="4 3"/><text y="4" text-anchor="middle" font-size="11" font-weight="800" fill="#4a413a">${l.n}</text>`;
+    }
+    return g + '</g>';
+  }).join('');
+  const bodega = `<g class="pin" data-n="B" role="button" tabindex="0" aria-label="Mango's bodega. Finish here." transform="translate(${BODEGA.x} ${BODEGA.y})"><circle r="26" fill="transparent"/>
+    <circle cx="3" cy="3" r="19" fill="${INK}"/><circle class="ring" r="19" fill="#f08a24" stroke="${INK}" stroke-width="2.5"/>${nest(mango('smug'), -15, -15, 30, 30)}
+    <rect x="-30" y="22" width="60" height="18" rx="3" fill="${INK}"/><text y="35" text-anchor="middle" font-size="11" font-weight="900" fill="#ffd9a8">MANGO'S</text></g>`;
+  const svg = `<svg viewBox="0 0 360 476" preserveAspectRatio="xMidYMid meet" role="group" aria-label="Map of New York City">
+    <defs><pattern id="mw" width="24" height="10" patternUnits="userSpaceOnUse"><path d="M0 6q6-5 12 0t12 0" stroke="#7fb3c2" stroke-width="1.2" fill="none"/></pattern><pattern id="md" width="6" height="6" patternUnits="userSpaceOnUse"><circle cx="3" cy="3" r=".9" fill="${INK}" opacity=".13"/></pattern></defs>
+    <rect width="360" height="476" fill="#cfe3e8"/><rect width="360" height="476" fill="url(#mw)"/>${mapLand('m', 1)}
+    <g fill="url(#md)">${LAND.map(d => `<path d="${d}"/>`).join('')}</g>${lineSvg}
+    <g font-size="10" font-weight="900" letter-spacing="2" fill="${INK}" opacity=".65" paint-order="stroke" stroke="#fbf6ec" stroke-width="4">
+      <text x="250" y="20">BRONX</text><text x="276" y="118">QUEENS</text><text x="126" y="68" font-size="9">MANHATTAN</text><text x="276" y="468">BROOKLYN</text><text x="18" y="404" font-size="9">STATEN IS.</text></g>
+    ${pins}${bodega}</svg>`;
+  const wrap = $('mapwrap'); const old = wrap.querySelector('svg'); if (old) old.remove();
+  wrap.insertAdjacentHTML('afterbegin', svg);
+  wrap.querySelectorAll('.pin').forEach(p => {
+    const go = () => tapPin(p.dataset.n);
+    p.addEventListener('click', go); p.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); e.stopPropagation(); go(); } });
+  });
+  $('pieceCount').textContent = `${piecesCleared()} / ${C.PIECES_TOTAL} pieces`;
+}
+function mapLineFor() {
+  const n = piecesCleared();
+  if (!S.introSeen) return "Map's yours. Pick a stop. I'll be right here, judging.";
+  if (n === 0) return "Start at the e-bike shop. The other stops open later.";
+  if (n === 1) return 'One piece cleared. The e-bike shop still has one for you.';
+  return 'Both pieces cleared. The other stops open later. Finish anytime at my place.';
+}
+function showMap() {
+  drawMap(); updateStatus(); $('mapMango').innerHTML = mango(piecesCleared() > 0 ? 'proud' : 'smug'); $('mapLine').textContent = mapLineFor(); show('map');
+}
+function tapPin(n) {
+  SND.play('tap');
+  if (n === 'B') return askFinish();
+  const l = LOCS.find(x => String(x.n) === String(n));
+  if (!l.open) return toast(`${l.t}: coming soon.`);
+  const left = ['a', 'b'].filter(k => !(S.pieces['1' + k] && S.pieces['1' + k].cleared));
+  if (!left.length && !S.attempt) return toast('E-bike shop: both pieces cleared.');
+  startLevel();
+}
+function askFinish() {
+  openOverlay(`<h2>Finish at Mango's?</h2><p>Your pieces so far count. You can come back and clear more later.</p>
+    <div class="row"><button class="btn" id="ovNo">Not yet</button><button class="btn primary" id="ovYes">Finish</button></div>`, '#ovYes');
+  $('ovNo').onclick = closeOverlay; $('ovYes').onclick = () => { closeOverlay(); runEnding(S); };
+}
+
+/* =====================================================================
+   LEVEL 1: E-BIKE REPAIR SHOP
+   ===================================================================== */
+const HINTS = {
+  a: ['Start with your gain: what you sold it for, minus what you paid.', 'Now divide the gain by what you paid. Not by the sale price.'],
+  b: ['Turn months into years first: months divided by 12.', 'Then (1 + return) ^ (1 ÷ years), minus 1.']
+};
+const PROMPTS = {
+  a: d => `You paid ${money(d.paid)}, fixed it, sold for ${money(d.sold)}. Your holding period return?`,
+  b: d => `You held it ${d.months} months. What's the annualized return?`
+};
+const DEFS = {
+  a: 'Holding period return: your return over the whole time you held it.',
+  b: 'Annualized return: the same return, stated per year.'
+};
+const GUIDE = ['1. Tap a price tag, then tap a cell.', '2. In another cell, type a formula that starts with =.', '3. Tap Send, then Check.'];
+let LV = null; // live level view state
+
+function startLevel() {
+  if (!S.attempt) {
+    const pending = ['a', 'b'].filter(k => !pieceRec('1' + k).cleared);
+    const g = newSeed();
+    S.attempt = { level: 1, data: g, pending, idx: 0, checks: {}, hints: {}, results: {}, answer: null, cells: {}, guide: S.firstGuideDone ? -1 : 0 };
+    save();
+  }
+  LV = { active: 'A1', editing: false, buf: '', armed: null, fx: false, wrong: false };
+  show('level'); updateStatus(); renderPiece();
+}
+function curPiece() { const a = S.attempt; return a ? a.pending[a.idx] : null; }
+function renderPiece() {
+  const a = S.attempt, p = curPiece(), d = a.data;
+  const chipsData = [{ k: 'PAID', v: d.paid, t: money(d.paid), x: 4, y: 58, r: -4 }, { k: 'SOLD', v: d.sold, t: money(d.sold), x: 74, y: 58, r: 3 }];
+  if (p === 'b') chipsData.push({ k: 'HELD', v: d.months, t: d.months + ' mo', x: 44, y: 30, r: -2 });
+  chipsData.push({ k: d.d.k, v: d.d.v, t: d.d.v + (d.d.u ? ' ' + d.d.u : ''), x: 59, y: 34, r: 5 });
+  // shuffle chip order by seed so the distractor is not always last
+  const r = mulberry32(d.seed + (p === 'b' ? 7 : 3));
+  const order = chipsData.map((c, i) => [r(), c]).sort((x, y) => x[0] - y[0]).map(x => x[1]);
+  const slots = [[4, 52], [27, 60], [52, 64], [75, 58]];
+  const sc = $('scene');
+  sc.innerHTML = bikeScene(d, p) + `<div class="prompt" id="prompt">${PROMPTS[p](d)} <button class="info" id="btnDef" aria-label="What does this mean?">ⓘ</button></div>
+    <button class="mangobtn" id="btnMango" aria-label="Ask Mango for a hint. Costs ${money(C.HINT_COST)}.">${mango('smug')}<span class="price">${money(C.HINT_COST)}</span></button>` +
+    '';
+  $('tray').innerHTML = order.map(c => `<button class="chip" data-v="${c.v}" style="--r:${c.r}deg" aria-label="${c.k} ${c.t}. Tap, then tap a cell."><small>${c.k}</small>${c.t}</button>`).join('');
+  $('tray').querySelectorAll('.chip').forEach(ch => ch.onclick = () => tapChip(ch));
+  $('btnMango').onclick = askHint; $('btnDef').onclick = () => mangoSay(DEFS[p]);
+  $('ansLabel').textContent = p === 'a' ? 'HOLDING PERIOD RETURN' : 'ANNUALIZED RETURN';
+  renderAnswer(); renderChecks(); renderSheet(); renderKeypad();
+  if (a.guide >= 0 && a.guide < 3 && p === a.pending[0]) mangoSay(GUIDE[a.guide], true);
+}
+function renderAnswer() { const v = S.attempt.answer; $('ansVal').textContent = v == null ? '—' : `${formatCell(v)}  (${pct(v)})`; }
+function renderChecks() {
+  const p = curPiece(), used = S.attempt.checks[p] || 0;
+  $('checksLeft').textContent = `${C.CHECKS - used} of ${C.CHECKS} CHECKS LEFT`;
+}
+function mangoSay(text, guide) {
+  const old = $('scene').querySelector('.mbubble'); if (old) old.remove();
+  $('scene').insertAdjacentHTML('beforeend', `<div class="mbubble" role="status">${text}</div>`);
+  if (!guide) setTimeout(() => { const b = $('scene') && $('scene').querySelector('.mbubble'); if (b && b.textContent === text) b.remove(); }, 4500);
+}
+function advanceGuide(step) {
+  const a = S.attempt; if (a.guide < 0 || a.guide !== step) return;
+  a.guide++; if (a.guide >= 3) { a.guide = -1; S.firstGuideDone = true; const b = $('scene').querySelector('.mbubble'); if (b) b.remove(); }
+  else mangoSay(GUIDE[a.guide], true);
+  save();
+}
+function askHint() {
+  const p = curPiece(), used = S.attempt.hints[p] || 0;
+  SND.play('tap');
+  if (used >= C.HINTS_PER_PIECE) return mangoSay("That's all I've got. You can do this.");
+  const old = $('scene').querySelector('.mbubble'); if (old) old.remove();
+  $('scene').insertAdjacentHTML('beforeend', `<div class="mbubble" role="dialog" aria-label="Buy a hint">A hint costs ${money(C.HINT_COST)}. Want it?<div class="acts"><button class="btn" id="hNo">No</button><button class="btn primary" id="hYes">Buy</button></div></div>`);
+  $('hYes').focus();
+  $('hNo').onclick = () => $('scene').querySelector('.mbubble').remove();
+  $('hYes').onclick = () => {
+    const b = $('hYes'); if (b.dataset.done) return; b.dataset.done = 1; // one charge per tap
+    S.attempt.hints[p] = used + 1; pieceRec('1' + p).hints++; S.hintsTotal++; save(); updateStatus(); renderChecks();
+    SND.play('coin'); mangoSay(HINTS[p][used]);
+  };
+}
+/* ---- sheet UI ---- */
+function sheetCtx() { return makeSheet(S.attempt.cells); }
+function renderSheet() {
+  const ctx = sheetCtx();
+  let h = '<table class="sheet" role="grid" aria-label="Spreadsheet"><thead><tr><th class="rh"></th>' + [...COLS].map(c => `<th scope="col">${c}</th>`).join('') + '</tr></thead><tbody>';
+  for (let r = 1; r <= NROWS; r++) {
+    h += `<tr><td class="rh">${r}</td>`;
+    for (const c of COLS) {
+      const ref = c + r, isA = ref === LV.active;
+      let disp = isA && LV.editing ? LV.buf : fitCell(ctx.value(ref));
+      const err = !(isA && LV.editing) && isErr(ctx.value(ref));
+      h += `<td><button data-ref="${ref}" class="${isA ? 'active' : ''} ${err ? 'err' : ''}" aria-label="Cell ${ref}: ${disp || 'empty'}">${escapeHtml(disp)}</button></td>`;
+    }
+    h += '</tr>';
+  }
+  h += '</tbody></table>';
+  $('gridwrap').innerHTML = h;
+  $('gridwrap').querySelectorAll('button[data-ref]').forEach(b => b.onclick = () => tapCell(b.dataset.ref));
+  const raw = S.attempt.cells[LV.active];
+  $('fName').textContent = LV.active;
+  const tx = $('fText'); tx.textContent = LV.editing ? LV.buf : (raw || ''); tx.classList.toggle('editing', LV.editing);
+  $('sheetMsg').textContent = ctx.circ ? 'Circular reference: a formula refers to its own cell.' : '';
+  const act = $('gridwrap').querySelector('button.active'); if (act && act.scrollIntoView) act.scrollIntoView({ block: 'nearest' });
+}
+function escapeHtml(s) { return String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c])); }
+function pointMode() { return LV.editing && LV.buf[0] === '=' && /[=+\-*/^(,:]$/.test(LV.buf); }
+function tapCell(ref) {
+  SND.play('tap');
+  if (LV.armed != null) { // drop a chip value into the cell
+    if (LV.editing) commit(true);
+    S.attempt.cells[ref] = String(LV.armed); LV.armed = null; LV.active = ref; clearArmed(); save(); renderSheet(); advanceGuide(0); return;
+  }
+  if (pointMode()) { LV.buf += ref; renderSheet(); return; }
+  if (LV.editing && !commit()) return;
+  LV.active = ref; renderSheet();
+}
+function clearArmed() { document.querySelectorAll('.chip.armed').forEach(c => c.classList.remove('armed')); }
+function tapChip(ch) {
+  SND.play('tap');
+  if (LV.editing) { LV.buf += ch.dataset.v; renderSheet(); return; }
+  const was = ch.classList.contains('armed'); clearArmed();
+  if (was) { LV.armed = null; return; }
+  ch.classList.add('armed'); LV.armed = ch.dataset.v;
+}
+function keyInput(k) {
+  if (k === 'ENTER') { if (LV.editing) { if (commit()) moveActive(0, 1); } else moveActive(0, 1); return; }
+  if (k === 'BK') { if (LV.editing) LV.buf = LV.buf.slice(0, -1); else { delete S.attempt.cells[LV.active]; save(); } renderSheet(); return; }
+  if (k === 'CLR') { LV.editing = false; LV.buf = ''; delete S.attempt.cells[LV.active]; save(); renderSheet(); return; }
+  if (k === 'ESC') { LV.editing = false; LV.buf = ''; renderSheet(); return; }
+  if (k === 'FX') { LV.fx = !LV.fx; renderKeypad(); return; }
+  if (!LV.editing) { LV.editing = true; LV.buf = ''; }
+  LV.buf += k; renderSheet();
+}
+function commit(silent) {
+  const raw = LV.buf.trim();
+  if (raw[0] === '=') {
+    try { parseFormula(raw.slice(1)); } catch (e) { if (!silent) { $('sheetMsg').textContent = "There's a problem with this formula."; shake($('gridwrap')); } return false; }
+  }
+  if (raw === '') delete S.attempt.cells[LV.active]; else S.attempt.cells[LV.active] = raw;
+  LV.editing = false; LV.buf = ''; save(); renderSheet();
+  if (raw[0] === '=') advanceGuide(1);
+  return true;
+}
+function moveActive(dc, dr) { const c = COLS.indexOf(LV.active[0]), r = +LV.active.slice(1); const nc = Math.min(3, Math.max(0, c + dc)), nr = Math.min(NROWS, Math.max(1, r + dr)); LV.active = COLS[nc] + nr; renderSheet(); }
+function renderKeypad() {
+  const kp = $('keypad');
+  if (LV.fx) {
+    kp.className = 'fxlist'; kp.innerHTML = FNS.map(f => `<button data-k="${f}(">${f}</button>`).join('') + '<button data-k="FX" style="grid-column:span 5">Back to keys</button>';
+  } else {
+    kp.className = 'keypad';
+    const keys = [['7'], ['8'], ['9'], ['(', 'op'], [')', 'op'], ['^', 'op'], ['⌫', 'op', 'BK'], ['4'], ['5'], ['6'], ['*', 'op'], ['/', 'op'], ['%', 'op'], ['C', 'op', 'CLR'],
+      ['1'], ['2'], ['3'], ['+', 'op'], ['-', 'op'], [',', 'op'], ['fx', 'fx', 'FX'], ['0'], ['.'], ['=', 'op'], [':', 'op'], ['Enter ⏎', 'go w3', 'ENTER']];
+    kp.innerHTML = keys.map(([l, cls, k]) => `<button class="${cls || ''}" data-k="${k || l}" aria-label="${{ BK: 'Backspace', CLR: 'Clear cell', FX: 'Functions', ENTER: 'Enter' }[k] || l}">${l}</button>`).join('');
+  }
+  kp.querySelectorAll('button').forEach(b => b.onclick = () => { SND.play('tap'); keyInput(b.dataset.k); if (b.dataset.k.endsWith('(') && LV.fx) { LV.fx = false; renderKeypad(); } });
+}
+document.addEventListener('keydown', e => {
+  if (!$('level').classList.contains('on') || !S.attempt || $('ovl').classList.contains('on')) return;
+  const tag = (e.target.tagName || '').toLowerCase(); if (tag === 'textarea' || tag === 'input') return;
+  if (e.ctrlKey || e.metaKey || e.altKey) return;
+  const k = e.key;
+  if (k === 'Enter' && e.target.closest && e.target.closest('button') && !LV.editing && e.target.closest('#gridwrap') == null) return; // let buttons work
+  if (/^[0-9a-zA-Z.+\-*/^%(),:=$ ]$/.test(k)) { e.preventDefault(); keyInput(k === ' ' ? '' : k.toUpperCase() === k ? k : k.toUpperCase()); return; }
+  if (k === 'Enter') { e.preventDefault(); keyInput('ENTER'); return; }
+  if (k === 'Backspace') { e.preventDefault(); keyInput('BK'); return; }
+  if (k === 'Delete') { e.preventDefault(); keyInput('CLR'); return; }
+  if (k === 'Escape') { keyInput('ESC'); return; }
+  if (!LV.editing && k.startsWith('Arrow')) { e.preventDefault(); moveActive(k === 'ArrowLeft' ? -1 : k === 'ArrowRight' ? 1 : 0, k === 'ArrowUp' ? -1 : k === 'ArrowDown' ? 1 : 0); }
+});
+function sendAnswer() {
+  SND.play('tap');
+  if (LV.editing && !commit()) return;
+  const v = sheetCtx().value(LV.active);
+  if (typeof v !== 'number') return toast('Pick a cell that shows a number, then tap Send.');
+  S.attempt.answer = v; save(); renderAnswer();
+}
+function shake(el) { if (REDUCED || !el) return; el.classList.remove('shake'); void el.offsetWidth; el.classList.add('shake'); }
+function checkAnswer() {
+  const a = S.attempt, p = curPiece(); if (!a || !p || LV.wrong) return;
+  if (a.answer == null) return toast('Send a number to the answer first.');
+  if ($('btnCheck').dataset.busy) return; $('btnCheck').dataset.busy = 1; setTimeout(() => delete $('btnCheck').dataset.busy, 400);
+  advanceGuide(2);
+  const ok = isCorrect(a.answer, answerFor(a.data, p), p);
+  a.checks[p] = (a.checks[p] || 0) + 1;
+  if (ok) {
+    a.results[p] = 'cleared'; const rec = pieceRec('1' + p); rec.cleared = true;
+    S.positions.push({ key: '1' + p, noise: a.data.noise[p === 'a' ? 0 : 1], revealed: false });
+    save(); SND.play('ok'); coinsBurst(); mangoFace('proud');
+    mangoSay(pick(['Clean work. Coins in the bank.', 'Look at you. Real skill.', "That's how it's done in Brooklyn."], 'okline'));
+    nextAfter(1300);
+  } else if (a.checks[p] < C.CHECKS) {
+    save(); SND.play('miss'); buzz(60); shake($('scene')); mangoFace('unimpressed');
+    mangoSay(`Not yet. ${C.CHECKS - a.checks[p]} check left. Look at your formula again.`);
+    renderChecks();
+  } else {
+    a.results[p] = 'missed'; save(); SND.play('miss'); buzz(120); shake($('scene'));
+    showWrong(p, a.data); renderChecks();
+  }
+}
+function mangoFace(pose) { const b = $('btnMango'); if (b) { b.innerHTML = mango(pose) + `<span class="price">${money(C.HINT_COST)}</span>`; setTimeout(() => { const bb = $('btnMango'); if (bb) bb.innerHTML = mango('smug') + `<span class="price">${money(C.HINT_COST)}</span>`; }, 1800); } }
+function showWrong(p, d) {
+  LV.wrong = true;
+  const html = p === 'a'
+    ? `<div>Missed this time.</div><div class="eq">Gain = ${money(d.sold)} − ${money(d.paid)}</div><div class="eq">Return = gain ÷ ${money(d.paid)} paid</div>`
+    : `<div>Missed this time.</div><div class="eq">Years = ${d.months} ÷ 12</div><div class="eq">(1 + return) ^ (1 ÷ years) − 1</div>`;
+  $('scene').insertAdjacentHTML('beforeend', `<div class="wrongviz" role="status"><div class="wv-text">${html}</div><button class="btn primary" id="btnWrongNext">Next</button></div>`);
+  $('btnWrongNext').focus(); $('btnWrongNext').onclick = () => { LV.wrong = false; nextPiece(); };
+}
+function nextAfter(ms) { const a = S.attempt; const idx = a.idx; setTimeout(() => { if (S.attempt === a && a.idx === idx && $('level').classList.contains('on')) nextPiece(); }, REDUCED ? 300 : ms); }
+function nextPiece() {
+  const a = S.attempt; a.idx++; a.answer = null; a.cells = {}; LV.active = 'A1'; LV.editing = false; LV.buf = ''; LV.armed = null;
+  save();
+  if (a.idx >= a.pending.length) return endLevel();
+  renderPiece();
+}
+function coinsBurst() {
+  const from = $('ansVal').getBoundingClientRect(), to = document.querySelector('#level .stub.you').getBoundingClientRect();
+  const fl = document.createElement('div'); fl.className = 'float'; fl.textContent = `+${money(C.PIECE_ALPHA)} skill`; fl.style.left = from.left + 'px'; fl.style.top = (from.top - 10) + 'px'; document.body.appendChild(fl);
+  if (!REDUCED) fl.animate([{ transform: 'translateY(0)', opacity: 1 }, { transform: 'translateY(-40px)', opacity: 0 }], { duration: 1200 });
+  setTimeout(() => fl.remove(), 1200);
+  if (REDUCED) return;
+  for (let i = 0; i < 7; i++) {
+    const c = document.createElement('div'); c.className = 'coin'; c.style.left = (from.left + 20 + i * 6) + 'px'; c.style.top = from.top + 'px'; document.body.appendChild(c);
+    c.animate([{ transform: 'translate(0,0) scale(1)' }, { transform: `translate(${to.left + 30 - from.left - i * 6}px, ${to.top + 10 - from.top}px) scale(.6)` }], { duration: 650 + i * 70, easing: 'cubic-bezier(.3,.1,.3,1)' });
+    setTimeout(() => { c.remove(); if (i === 6) { SND.play('coin'); const y = document.querySelector('#level .stub.you'); y.animate && y.animate([{ transform: 'scale(1.08)' }, { transform: 'scale(1)' }], { duration: 250 }); } }, 650 + i * 70);
+  }
+}
+function endLevel() {
+  const a = S.attempt;
+  const fresh = S.positions.filter(p => !p.revealed);
+  const summary = { luck: fresh.reduce((s, p) => s + C.POSITION * p.noise, 0), hints: Object.values(a.hints).reduce((s, x) => s + x, 0), missed: Object.values(a.results).filter(r => r === 'missed').length };
+  S.attempt = null; save();
+  const rows = fresh.map((p, i) => `<div class="posrow"><span>Position ${i + 1}<br><span class="luckv">expected +${money(C.POSITION * (C.BENCH_RETURN + C.ALPHA))}</span></span><span style="text-align:right"><b data-final="${C.POSITION * (C.BENCH_RETURN + C.ALPHA + p.noise)}">$0</b><br><span class="luckv" data-luck="${C.POSITION * p.noise}"></span></span></div>`).join('');
+  openOverlay(`<h2>E-bike shop: done</h2>
+    ${fresh.length ? `<p>Each cleared piece put ${money(C.POSITION)} to work. Here's how the market treated it.</p>${rows}` : '<p>No new positions this time. Retries are free, with new numbers.</p>'}
+    <div class="row"><button class="btn primary" id="ovNext">Next</button></div>`, '#ovNext');
+  const els = [...$('ovlCard').querySelectorAll('[data-final]')];
+  let running = true;
+  const finish = () => { running = false; els.forEach(e => { e.textContent = signed(+e.dataset.final); }); $('ovlCard').querySelectorAll('[data-luck]').forEach(e => e.textContent = 'luck ' + signed(+e.dataset.luck)); fresh.forEach(p => p.revealed = true); save(); updateStatus(); };
+  if (REDUCED || !els.length) finish();
+  else {
+    const t0 = performance.now(), dur = 1600;
+    const step = now => { if (!running) return; const k = Math.min(1, (now - t0) / dur), e = 1 - Math.pow(1 - k, 3); els.forEach(el => el.textContent = signed(+el.dataset.final * e)); if (k < 1) requestAnimationFrame(step); else finish(); };
+    requestAnimationFrame(step);
+  }
+  $('ovNext').onclick = () => {
+    if (running) return finish(); // a fast tap finishes the count; it does not skip the result
+    closeOverlay();
+    if (!S.rivalSeen) { S.rivalSeen = true; save(); playCut(rivalBeats(summary), showMap); } else showMap();
+  };
+}
+
+/* =====================================================================
+   ENDINGS, REFLECTION, RESULTS
+   ===================================================================== */
+let ENDING_STATE = null;
+function runEnding(st) {
+  ENDING_STATE = st;
+  playCut(revealBeats(st), () => { $('reflText').value = st.reflection || ''; updateReflCount(); show('reflect'); setTimeout(() => $('reflText').focus(), 50); });
+}
+function sentences(t) { return (t.match(/[^.!?]+[.!?]+/g) || []).filter(s => s.trim().split(/\s+/).length >= 3).length; }
+function updateReflCount() { const n = sentences($('reflText').value); $('reflCount').textContent = `${Math.min(n, 2)} of 2 sentences`; $('btnReflDone').disabled = n < 2; }
+function showResults() {
+  const st = ENDING_STATE || S; st.reflection = $('reflText').value.trim(); if (st === S) { S.finishedOnce = true; save(); }
+  const got = outcome(st) === 'win';
+  const tiles = LOCS.map(l => { const n = ['a', 'b'].filter(k => st.pieces[l.n + k] && st.pieces[l.n + k].cleared).length; return `<div class="tile ${n ? 'done' : ''}" aria-label="Stop ${l.n}: ${n} of 2">${l.n}<br>${'●'.repeat(n)}${'○'.repeat(2 - n)}</div>`; }).join('');
+  const date = new Date().toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' });
+  $('resultsPage').innerHTML = `${PREVIEW ? '<div class="preview-tag">PREVIEW: sample numbers, not saved</div>' : ''}
+    <h2>Alpha Cat: results</h2>
+    <label for="stuName" style="font-weight:800">Your name</label><input class="name" id="stuName" autocomplete="name" value="${escapeHtml(st.name || '')}">
+    <div class="receipt">
+      <div class="kv"><span>Date</span><b>${date}</b></div>
+      <div><div style="font-size:13px;font-weight:800">YOUR SCORE (EXPECTED ALPHA)</div><div class="score">${money(expectedAlpha(st))} of ${money(C.MAX_ALPHA)} · ${pct(scorePct(st), 1)}</div></div>
+      <div style="font-weight:700">Your score counts every piece you cleared, whether or not you got the job.</div>
+      <div class="kv"><span>Pieces cleared</span><b>${piecesCleared(st)} of ${C.PIECES_TOTAL}</b></div>
+      <div class="tiles">${tiles}</div>
+      <div class="kv"><span>Portfolio value (with luck)</span><b>${money(realizedValue(st))}</b></div>
+      <div class="kv"><span>Luck</span><b>${signed(luck(st))}</b></div>
+      <div class="kv"><span>Hints bought</span><b>${st.hintsTotal}</b></div>
+      <div class="kv"><span>The job</span><b>${got ? 'Hired' : 'Not hired yet'}</b></div>
+      <div style="font-size:13px;font-weight:800">REFLECTION</div><div class="refl">${escapeHtml(st.reflection)}</div>
+    </div>
+    <p><b>Take a screenshot of this page and submit it in Brightspace.</b> <button class="btn" id="btnShotHelp" aria-label="How to take a screenshot">ⓘ How</button></p>
+    <div style="display:flex;gap:10px;flex-wrap:wrap"><button class="btn" id="btnResMap">Back to the map</button></div>`;
+  $('stuName').oninput = e => { st.name = e.target.value; if (st === S) save(); };
+  $('btnShotHelp').onclick = () => openOverlay(`<h2>Take a screenshot</h2>
+    <p><b>iPhone:</b> side button + volume up.</p><p><b>Android:</b> power + volume down.</p><p><b>Windows:</b> Windows key + Shift + S.</p><p><b>Mac:</b> Shift + Command + 4.</p><p><b>Chromebook:</b> Ctrl + Show windows key.</p>
+    <div class="row"><button class="btn primary" id="ovOk">Got it</button></div>`, '#ovOk') || ($('ovOk').onclick = closeOverlay);
+  const ok = $('ovOk'); if (ok) ok.onclick = closeOverlay;
+  $('btnResMap').onclick = () => { if (PREVIEW) { location.href = location.pathname; return; } showMap(); };
+  show('results'); $('results').scrollTop = 0;
+}
+
+/* =====================================================================
+   MENU, TITLE, BOOT
+   ===================================================================== */
+function setSound(on) {
+  S.sound = on; save();
+  $('btnSound0').textContent = 'Sound: ' + (on ? 'on' : 'off'); $('btnSound0').setAttribute('aria-pressed', on);
+  if (on) { SND.ensure(); if (SND.ctx && SND.ctx.state === 'suspended') SND.ctx.resume(); SND.play('ok'); }
+  SND.ambience(on && ($('map').classList.contains('on') || $('title').classList.contains('on')));
+}
+function openMenu() {
+  openOverlay(`<h2>Menu</h2>
+    <button class="btn" id="mSound">Sound: ${S.sound ? 'on' : 'off'}</button>
+    <button class="btn" id="mIntro">Watch the intro again</button>
+    <button class="btn" id="mReset">Reset all progress</button>
+    ${storageOk ? '' : '<p>This browser is not saving progress. Keep this tab open.</p>'}
+    <div class="row"><button class="btn primary" id="mClose">Close</button></div>`, '#mClose');
+  $('mSound').onclick = () => { setSound(!S.sound); $('mSound').textContent = 'Sound: ' + (S.sound ? 'on' : 'off'); };
+  $('mIntro').onclick = () => { closeOverlay(); playCut(OPENING, showMap); };
+  $('mReset').onclick = () => openOverlay(`<h2>Reset everything?</h2><p>This erases your pieces and score on this device.</p><div class="row"><button class="btn" id="rNo">Cancel</button><button class="btn primary" id="rYes">Reset</button></div>`, '#rNo') || bindReset();
+  bindReset();
+  $('mClose').onclick = closeOverlay;
+}
+function bindReset() { const n = $('rNo'), y = $('rYes'); if (n) n.onclick = closeOverlay; if (y) y.onclick = () => { resetAll(); closeOverlay(); boot(); }; }
+function previewState(kind) {
+  const st = freshState(); st.introSeen = true; st.maxValue = 14800; st.rivalSeen = true;
+  const n = kind === 'win' ? 17 : 9;
+  for (let i = 0; i < n; i++) { const key = (1 + (i >> 1)) + (i % 2 ? 'b' : 'a'); st.pieces[key] = { cleared: true, hints: i === 0 ? 1 : 0 }; st.positions.push({ key, noise: [0.3, -0.5, 0.1, 0.6, -0.2][i % 5], revealed: true }); }
+  st.hintsTotal = 1; return st;
+}
+function boot() {
+  $('titleArt').innerHTML = `<div style="width:140px;height:140px;margin:0 auto">${mango('smug')}</div>`;
+  $('btnStart').textContent = S.introSeen ? 'Continue' : 'Start';
+  $('btnSound0').textContent = 'Sound: ' + (S.sound ? 'on' : 'off'); $('btnSound0').setAttribute('aria-pressed', S.sound);
+  updateStatus(); show('title'); $('btnStart').focus();
+}
+$('btnStart').onclick = () => { SND.play('tap'); if (!S.introSeen) playCut(OPENING, () => { S.introSeen = true; save(); showMap(); }); else if (S.attempt) startLevel(); else showMap(); };
+$('btnIntro').onclick = () => playCut(OPENING, () => { S.introSeen = true; save(); showMap(); });
+$('btnSound0').onclick = () => setSound(!S.sound);
+$('btnSkip').onclick = e => { e.stopPropagation(); CUT.i = CUT.beats.length; endCut(); };
+$('stage').onclick = () => advance(); $('btnNext').onclick = e => { e.stopPropagation(); advance(); };
+$('btnMenu').onclick = openMenu; $('btnFinish').onclick = askFinish;
+$('btnBack').onclick = () => { if (LV && LV.editing) commit(true); showMap(); };
+$('btnSend').onclick = sendAnswer; $('btnCheck').onclick = checkAnswer;
+$('reflText').addEventListener('input', () => { updateReflCount(); if (ENDING_STATE === S) { S.reflection = $('reflText').value; save(); } });
+$('btnReflDone').onclick = showResults;
+$('ovl').addEventListener('click', e => { if (e.target === $('ovl') && $('ovlCard').querySelector('#mClose,#ovOk')) closeOverlay(); });
+
+load();
+if (PREVIEW === 'win' || PREVIEW === 'lose') { S = Object.assign(previewState(PREVIEW), { sound: S.sound }); updateStatus(); runEnding(S); }
+else boot();
+
+/* Test hooks (used by the verification script; harmless for players) */
+window.AC = { C, genL1, isCorrect, answerFor, evalExpr, makeSheet, parseFormula, formatCell, expectedAlpha, realizedValue, luck, outcome, freshState, scorePct,
+  newSeed, get S() { return S; }, set S(v) { S = v; }, save, load, sentences, OPENING, RIVAL_LINES, revealBeats, previewState, mulberry32, gauss };
+</script>
+</body>
+</html>

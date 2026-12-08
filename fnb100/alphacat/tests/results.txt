@@ -1,0 +1,182 @@
+PASS  sheet example =(168-120)/120 = 0.4
+PASS  sheet example =(1+0.4)^(1/1.5)-1 = 0.2515
+PASS  sheet example =FV(0.05,3,0,-2000) = 2315.25
+PASS  sheet example =RATE(6,0,-5000,8000) = 0.0815
+PASS  sheet example =NPER(0.06,0,-1,2) = 11.9
+PASS  sheet example =PMT(0.005,60,-10000) = 193.33
+PASS  sheet example =PV(0.04,5,0,-1000) = 821.93
+PASS  sheet example =PV(0.06,10,50,1000) = -926.4
+PASS  sheet example =2*(1+0.04)/(0.09-0.04) = 41.6
+PASS  sheet example =0.04+1.2*0.06 = 0.112
+PASS  sheet example =(1+0.12/12)^12-1 = 0.1268
+PASS  sheet example =(1+0.08)/(1+0.03)-1 = 0.0485
+PASS  sheet example =0.032/(1-0.32) = 0.0471
+PASS  sheet example =(5000*(1.05)^0)*0+SQRT(16) = 4
+PASS  sheet example =LN(EXP(2)) = 2
+PASS  sheet operators =5%*200 = 10
+PASS  sheet operators =-2^2 = 4
+PASS  sheet operators =2^3^2 = 64
+PASS  sheet operators =2+3*4 = 14
+PASS  sheet operators =(2+3)*4 = 20
+PASS  sheet operators =10/4 = 2.5
+PASS  sheet operators =-(3) = -3
+PASS  sheet operators =50% = 0.5
+PASS  percent and currency entry (5%, $1,200, 0.05)
+PASS  sheet error =1/0 -> #DIV/0!
+PASS  sheet error =FOO(1) -> #NAME?
+PASS  sheet error =A9 -> #REF!
+PASS  sheet error =E1 -> #REF!
+PASS  sheet error =SQRT(-1) -> #NUM!
+PASS  sheet error =LN(0) -> #NUM!
+PASS  sheet error =A1*2 -> #VALUE!
+PASS  sheet error =AVERAGE(B1:B3) -> #DIV/0!
+PASS  sheet error =3+ -> #NAME?
+PASS  sheet error =((2) -> #NAME?
+PASS  sheet error =PMT(1) -> #VALUE!
+PASS  sheet error =abc -> #NAME?
+PASS  SUM/AVERAGE ranges skip text, follow references
+PASS  circular reference shows 0 and is flagged
+PASS  4,000 random malformed formulas never crash
+PASS  generator: 20,000 seeds all in range (hpr>=10%, annualized<=250%, never 12 months)
+PASS  checker accepts correct answers and alternate roundings
+PASS  checker rejects common wrong methods (divide by sale price, simple annualizing, distractor)
+PASS  sheet formulas reproduce the answers for 2,000 seeds
+PASS  brief worked example: $120 to $168 over 18 months = 40%, 25.15%
+PASS  generator variety: 11707 distinct problems in 20,000 seeds
+PASS  expected alpha = $20 per cleared piece minus $1 per hint (20,000 runs)
+PASS  realized alpha averages near the clear-based expectation (mean real 284 vs 282)
+PASS  luck is visible: realized alpha std. dev. $347 across runs
+PASS  hint costs never push a score below zero (50 hints on one piece = $0)
+PASS  grade and ending ignore luck (luck flipped and tripled: same grade, same ending)
+PASS  max $560, hiring bar $280
+PASS  title 360: no sideways scroll (360 <= 360)
+PASS  title 360: tap targets >= 44px
+PASS  title 360: no text block over 20 words
+PASS  sound is off by default
+PASS  sound toggle turns sound on
+PASS  opening plays on first Start
+PASS  cutscene 360: no sideways scroll (360 <= 360)
+PASS  cutscene 360: tap targets >= 44px
+PASS  cutscene 360: no text block over 20 words
+PASS  opening has 19 beats and reaches the map (19)
+PASS  map 360: no sideways scroll (360 <= 360)
+PASS  map 360: tap targets >= 44px
+PASS  map 360: no text block over 20 words
+PASS  locked pin shows "coming soon"
+PASS  Level 1 opens
+PASS  first round shows guided step 1
+PASS  neutral start: no answer chosen
+PASS  level 360: no sideways scroll (360 <= 360)
+PASS  level 360: tap targets >= 44px
+PASS  level 360: no text block over 20 words
+PASS  a hint costs $50 once, even on a double tap
+PASS  guide moves to step 2 after placing a tag
+PASS  sheet computes the formula
+PASS  cell display fits the column (8 characters or fewer)
+PASS  formula bar shows the formula
+PASS  keypad never covers the active cell
+PASS  correct answer clears piece a
+PASS  double tap on Check does not add a check
+PASS  piece b loads with fresh sheet
+PASS  simple annualizing is marked "not yet" with 1 check left
+PASS  reload resumes inside the level on the same piece
+PASS  check limit survives reload
+PASS  sheet survives reload
+PASS  correct annualized return clears piece b
+PASS  expected alpha after one hint = $39
+PASS  level-end card shows positions
+PASS  fast tap on the result finishes the count but stays on it
+PASS  level end 360: no sideways scroll (360 <= 360)
+PASS  level end 360: tap targets >= 44px
+PASS  level end 360: no text block over 20 words
+PASS  Max interrupts after Level 1
+PASS  Max interruption fires once and returns to the map
+PASS  map shows 2 / 28 pieces
+PASS  cleared level does not reopen
+PASS  not-yet ending leads to the reflection
+PASS  reflection 360: no sideways scroll (360 <= 360)
+PASS  reflection 360: tap targets >= 44px
+PASS  reflection needs two sentences
+PASS  results screen shows
+PASS  results: score $39 of $560
+PASS  results: says score does not depend on the job
+PASS  results: not hired yet, hints 1, screenshot line
+PASS  results 360: no sideways scroll (360 <= 360)
+PASS  results 360: tap targets >= 44px
+PASS  300 more attempts: no repeated seed or problem (301/301)
+PASS  no script errors during play-through
+PASS  opening can be skipped
+PASS  two misses mark the piece missed and show what went wrong
+PASS  Max uses a "missed" line
+PASS  retry brings a new seed
+PASS  retry redoes only missed pieces (both missed: 2 pending)
+PASS  win ending offers the loan choice
+PASS  choosing MegaDose gets a Mango retry line
+PASS  win-360: ending reaches the reflection
+PASS  win-360: results show Hired
+PASS  win-360: preview does not save progress
+PASS  win-360: no script errors
+PASS  win ending offers the loan choice
+PASS  choosing MegaDose gets a Mango retry line
+PASS  win-1280: ending reaches the reflection
+PASS  win-1280: results show Hired
+PASS  win-1280: preview does not save progress
+PASS  win-1280: no script errors
+PASS  lose-360: ending reaches the reflection
+PASS  lose-360: results show Not hired yet
+PASS  lose-360: preview does not save progress
+PASS  lose-360: no script errors
+PASS  lose-1280: ending reaches the reflection
+PASS  lose-1280: results show Not hired yet
+PASS  lose-1280: preview does not save progress
+PASS  lose-1280: no script errors
+PASS  grade is computed the same way whichever ending shows
+PASS  map 320x568: no sideways scroll (320 <= 320)
+PASS  map 320x568: no text block over 20 words
+PASS  level 320x568: no sideways scroll (320 <= 320)
+PASS  level 320x568: NOTE tap targets under 44px (spec checks 44px only at 360+): 25
+PASS  level 320x568: no text block over 20 words
+PASS  320x568: keypad never covers the active cell
+PASS  320x568: no script errors
+PASS  map 390x844: no sideways scroll (390 <= 390)
+PASS  map 390x844: tap targets >= 44px
+PASS  map 390x844: no text block over 20 words
+PASS  level 390x844: no sideways scroll (390 <= 390)
+PASS  level 390x844: tap targets >= 44px
+PASS  level 390x844: no text block over 20 words
+PASS  390x844: keypad never covers the active cell
+PASS  390x844: no script errors
+PASS  map 768x1024: no sideways scroll (768 <= 768)
+PASS  map 768x1024: tap targets >= 44px
+PASS  map 768x1024: no text block over 20 words
+PASS  level 768x1024: no sideways scroll (768 <= 768)
+PASS  level 768x1024: tap targets >= 44px
+PASS  level 768x1024: no text block over 20 words
+PASS  768x1024: keypad never covers the active cell
+PASS  768x1024: no script errors
+PASS  map 1280x800: no sideways scroll (1280 <= 1280)
+PASS  map 1280x800: tap targets >= 44px
+PASS  map 1280x800: no text block over 20 words
+PASS  level 1280x800: no sideways scroll (1280 <= 1280)
+PASS  level 1280x800: tap targets >= 44px
+PASS  level 1280x800: no text block over 20 words
+PASS  1280x800: keypad never covers the active cell
+PASS  1280x800: no script errors
+PASS  map 640x360: no sideways scroll (640 <= 640)
+PASS  map 640x360: tap targets >= 44px
+PASS  map 640x360: no text block over 20 words
+PASS  level 640x360: no sideways scroll (640 <= 640)
+PASS  level 640x360: tap targets >= 44px
+PASS  level 640x360: no text block over 20 words
+PASS  640x360: keypad never covers the active cell
+PASS  640x360: no script errors
+PASS  keyboard: Start works with Enter
+PASS  keyboard: opening advances with Enter
+PASS  keyboard: a map pin opens with Enter
+PASS  keyboard: typing into the sheet works
+PASS  reduced motion: no script errors
+PASS  every dialogue line is 15 words or fewer
+PASS  single file: no external src/href/import/url()
+PASS  no text highlighting: user-select none on body
+
+180 of 180 passed
