@@ -4,6 +4,9 @@ Status: waiting for Brett. Nothing past this checkpoint has been built.
 
 **Decisions so far**
 - Art direction: **B, renamed "Sticker City"** (Dec 8). Brett felt "Paper Route" was an outdated name; the look is unchanged.
+- Rival story gap: **no hire below the bar** (Dec 8). The rival's expected alpha is $0; below the bar, neither finalist is hired and the chain finds another lender.
+- Score meaning: **final mastery** (Dec 8). Unlimited retries with fresh numbers; credit carries over. Scores are expected to bunch near the top. This holds even if the game becomes a required summative final.
+- Integrity: **accept the AI-copying risk** (Dec 8), and rely on engagement. No timer. One speed bump: problem numbers cannot be highlighted or selected (CSS), while screen-reader labels stay. This does not block the clipboard, so it fits brief Section 12, item 5.
 
 Names in **[brackets]** are placeholders until Brett picks them (brief Section 15). Every on-screen line in this file is at most 15 words. I checked that by script.
 
@@ -98,17 +101,17 @@ In the full game this beat moves to the milestone triggers (5, 15, 30, 42 pieces
 | # | Visual | Speaker | Line |
 |---|---|---|---|
 | 1 | The boardroom. Two tall bars: realized value for you and for [RIVAL]. His is taller. | Partner | These bars show results. Results include luck. |
-| 2 | The bars turn into expected alpha. His bar drops sharply. | Partner | Now we remove the luck. This is expected alpha: skill only. |
+| 2 | The bars turn into expected alpha. His bar drops to zero. | Partner | Now we remove the luck. This is expected alpha: skill only. |
 | 3 | [RIVAL] stands up. | [RIVAL] (startled) | That was strategy, not luck! |
-| 4 | A dashed line appears across the chart, labeled "[RIVAL]: $420." | Partner | Your skill earned $[X] in expected alpha. His earned $420. |
+| 4 | — | Partner | Strategy you can't repeat is luck. Your skill: zero dollars. |
+| 5 | A dashed line appears across the chart, labeled "Hiring bar: $420." | Partner | We hire only above this line. No exceptions. |
+| 6 | [RIVAL] sits down slowly and takes off his sunglasses. | Partner | [RIVAL], you're not ready. You're out. |
 
 ### B4. Win ending (bright and warm)
 
 | # | Visual | Speaker | Line |
 |---|---|---|---|
-| 5 | Your bar rises past the dashed line. Confetti made of tiny receipts. | Partner | You showed more skill. The job is yours. |
-| 6 | [RIVAL] takes off his sunglasses for the first time. | [RIVAL] | I had the bigger number. |
-| 7 | — | Partner | You had the bigger luck. That's not the job. |
+| 7 | Your bar rises past the dashed line. Confetti made of tiny receipts. | Partner | Your skill earned $[X]. You cleared the bar. The job is yours. |
 | 8 | The two cards again: [CHAIN] and Mango's bodega. The student taps one. | Partner | Your first call. Where does our money go? |
 | 9 | If the student taps [CHAIN]: | Mango (unimpressed) | Really? Try again. I'm watching you. |
 | 10 | Morning. The bodega has a new awning, a bigger window, and neighbors outside. | Mango (proud) | New awning. New freezer. Same cat. |
@@ -119,15 +122,17 @@ In the full game this beat moves to the milestone triggers (5, 15, 30, 42 pieces
 
 | # | Visual | Speaker | Line |
 |---|---|---|---|
-| 5 | Your bar stops below the dashed line. The gap is labeled "$[gap]." | Partner | Close. Your skill hasn't passed his yet. |
-| 6 | — | Partner | We're offering the job to [RIVAL]. |
-| 7 | [RIVAL] puts his sunglasses back on. | [RIVAL] | Confidence wins. Write that down. |
-| 8 | Mango, on your shoulder. | Mango (unimpressed) | He won by $[gap]. Not by confidence. |
-| 9 | Dawn. A crane at the bodega. The awning comes down. A [CHAIN] banner goes up. | — | — |
-| 10 | Mango on the curb beside a cardboard box. | Mango | Well. I always wanted to see Queens. |
-| 11 | Mango turns to face you. A gold card fades in. | Card | Not over. Go back and clear more pieces. |
-| 12 | — | Mango (smug) | Your credit stays. His luck won't. |
-| 13 | Two buttons: "Back to the map" and "Write your reflection." | — | — |
+| 7 | Your bar stops below the dashed line. The gap is labeled "$[gap]." | Partner | Your skill earned $[X]. Close, but not over the bar yet. |
+| 8 | — | Partner | We're not hiring anyone this round. |
+| 9 | [RIVAL]'s phone buzzes. He smirks at the screen. | [RIVAL] | My client found another lender. The drugstore goes ahead anyway. |
+| 10 | Mango, on your shoulder. | Mango (unimpressed) | He didn't win. He just didn't lose alone. |
+| 11 | Dawn. A crane at the bodega. The awning comes down. A [CHAIN] banner goes up. | — | — |
+| 12 | Mango on the curb beside a cardboard box. | Mango | Well. I always wanted to see Queens. |
+| 13 | Mango turns to face you. A gold card fades in. | Card | Not over. Go back and clear more pieces. |
+| 14 | — | Mango (smug) | Your credit stays. Clear the bar and the firm funds us. |
+| 15 | Two buttons: "Back to the map" and "Write your reflection." | — | — |
+
+Note: the rival's expected alpha is fixed at $0 (decided Dec 8). His whole lead was leverage and luck. It never affects the student's grade or ending.
 
 ### B6. Reflection and results (exempt from the 20-word limit)
 
@@ -139,7 +144,7 @@ In the full game this beat moves to the milestone triggers (5, 15, 30, 42 pieces
 
 ## Part C. Things I need you to decide or check (one at a time when you reply)
 
-1. **A story-logic gap, plus my proposed fix (written into B3 to B5 above).** In the brief, the closing scene reveals that the rival has little real skill. But if the student is below the bar, he still gets the job. Students will notice that. My fix is to give [RIVAL] a fixed, modest expected alpha equal to the hiring bar ($420). Then "beat the bar" and "beat the rival on skill" are the same test. He is not skill-free. He is mediocre, with big borrowed bets and good luck. The grade rules are unchanged. You may prefer a different fix.
+1. **Rival story gap: decided (Dec 8).** Fix 2: the firm hires only above the bar. Below it, no one is hired, and the chain finds another lender. Written into B3 to B5.
 2. **Placeholder names.** I need the rival, the chain, the firm and the partner. I have not checked any name against real businesses. Please pick names, and I will check them before Checkpoint 2.
 3. **Spec conflict: "no grade language" on the results page.** The design system says results pages use no grade language. The brief requires the line "Your extra credit depends only on your expected alpha." I kept the brief's line because it prevents a real misunderstanding. Please confirm.
 4. **Course terms (spec rule added Nov 26).** "Alpha," "benchmark," "expected alpha," and "leverage" are game terms, and I don't know whether the FNB 100 textbook or slides use them. I also need the Module 1 slides' exact terms for "holding period return" and "annualized return" before I write Level 1's on-screen labels.
