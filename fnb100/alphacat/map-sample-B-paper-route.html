@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Alpha Cat: map sample B (Paper Route)</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { height: 100%; background: #f4ecdc; }
+  body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; color: #1f1a17; display: flex; justify-content: center; }
+  .screen { width: 100%; max-width: 480px; height: 100vh; position: relative; overflow: hidden; background: #f4ecdc; }
+  .bar { position: absolute; top: 0; left: 0; right: 0; height: 64px; display: flex; gap: 6px; align-items: center; padding: 8px; }
+  .stub { flex: 1; min-height: 46px; padding: 4px 8px; background: #fffaf0; border: 2.5px solid #1f1a17; border-radius: 6px;
+    box-shadow: 3px 3px 0 #1f1a17; display: flex; flex-direction: column; justify-content: center; }
+  .stub small { font-size: 10px; font-weight: 800; letter-spacing: .1em; }
+  .stub b { font-size: 15px; font-weight: 800; font-variant-numeric: tabular-nums; }
+  .stub.you { background: #ffd9a8; }
+  .stub.rival { background: #d7e4f2; }
+  .stub.luck { flex: .8; background: #fffaf0; }
+  .snd { width: 44px; height: 46px; border: 2.5px solid #1f1a17; border-radius: 6px; background: #fffaf0; box-shadow: 3px 3px 0 #1f1a17; font-size: 18px; }
+  svg.map { position: absolute; top: 64px; left: 0; width: 100%; height: calc(100% - 64px - 104px); }
+  .panel { position: absolute; left: 0; right: 0; bottom: 0; height: 104px; display: flex; gap: 10px; align-items: center; padding: 10px 12px; }
+  .bubble { flex: 1; background: #fffaf0; border: 2.5px solid #1f1a17; border-radius: 16px; padding: 10px 12px; font-size: 15px; font-weight: 600; line-height: 1.3;
+    box-shadow: 3px 3px 0 #1f1a17; position: relative; }
+  .bubble:before { content: ''; position: absolute; left: -12px; bottom: 16px; border: 10px solid transparent; border-right-color: #1f1a17; border-left: 0; }
+  .bubble:after { content: ''; position: absolute; left: -7px; bottom: 18px; border: 8px solid transparent; border-right-color: #fffaf0; border-left: 0; }
+</style>
+</head>
+<body>
+<div class="screen">
+  <div class="bar" role="status" aria-label="Portfolio status">
+    <div class="stub you"><small>YOU</small><b>$10,000</b></div>
+    <div class="stub rival"><small>🕶 BROCK</small><b>$10,000</b></div>
+    <div class="stub luck"><small>🎲 LUCK</small><b>±$0</b></div>
+    <button class="snd" aria-label="Sound is off. Turn sound on">🔇</button>
+  </div>
+  <svg class="map" viewBox="0 0 360 476" preserveAspectRatio="xMidYMid meet" aria-label="Route map of New York City with 14 stops">
+    <defs>
+      <pattern id="dots" width="6" height="6" patternUnits="userSpaceOnUse"><circle cx="3" cy="3" r=".9" fill="#1f1a17" opacity=".13"/></pattern>
+      <pattern id="waves" width="24" height="10" patternUnits="userSpaceOnUse"><path d="M0 6q6-5 12 0t12 0" stroke="#7fb3c2" stroke-width="1.2" fill="none"/></pattern>
+    </defs>
+    <rect width="360" height="476" fill="#cfe3e8"/><rect width="360" height="476" fill="url(#waves)"/>
+    <g fill="#fbf6ec" stroke="#1f1a17" stroke-width="2.5" stroke-linejoin="round">
+      <path d="M0 0H70L62 476H0Z"/>
+      <path d="M160 2H360V92L242 84L196 40Z"/>
+      <path d="M138 34L196 52L222 236L184 312L100 312L88 176Z"/>
+      <path d="M236 98H360V272L254 272L232 236Z"/>
+      <path d="M200 282H360V476H140L168 360Z"/>
+      <path d="M16 420L104 408L120 476H10Z"/>
+    </g>
+    <g fill="url(#dots)">
+      <path d="M0 0H70L62 476H0Z"/><path d="M160 2H360V92L242 84L196 40Z"/><path d="M138 34L196 52L222 236L184 312L100 312L88 176Z"/>
+      <path d="M236 98H360V272L254 272L232 236Z"/><path d="M200 282H360V476H140L168 360Z"/><path d="M16 420L104 408L120 476H10Z"/>
+    </g>
+    <g id="lines" fill="none" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"></g>
+    <g font-size="10" font-weight="900" letter-spacing="2" fill="#1f1a17" opacity=".6" paint-order="stroke" stroke="#fbf6ec" stroke-width="4">
+      <text x="282" y="22">BRONX</text><text x="284" y="122">QUEENS</text>
+      <text x="128" y="66" font-size="9">MANHATTAN</text><text x="280" y="466">BROOKLYN</text>
+    </g>
+    <g id="pins"></g>
+  </svg>
+  <div class="panel">
+    <svg width="72" height="72" viewBox="0 0 72 72" aria-label="Mango, unimpressed">
+      <path d="M14 30L18 8L32 22Z M58 30L54 8L40 22Z" fill="#f08a24" stroke="#1f1a17" stroke-width="2.5" stroke-linejoin="round"/>
+      <ellipse cx="36" cy="40" rx="25" ry="22" fill="#f08a24" stroke="#1f1a17" stroke-width="2.5"/>
+      <path d="M30 20q6 4 12 0 M27 26q9 4 18 0" stroke="#1f1a17" stroke-width="2.5" fill="none"/>
+      <path d="M21 39h11 M40 39h11" stroke="#1f1a17" stroke-width="3" stroke-linecap="round"/>
+      <circle cx="28" cy="41" r="2" fill="#1f1a17"/><circle cx="46" cy="41" r="2" fill="#1f1a17"/>
+      <path d="M33 47l3 3 3-3z" fill="#1f1a17"/><path d="M30 54h12" stroke="#1f1a17" stroke-width="2"/>
+    </svg>
+    <div class="bubble">Map's yours. Pick a stop. I'll be right here, judging.</div>
+  </div>
+</div>
+<script>
+const P = {
+  B:{x:236,y:330,t:"Mango's"}, 1:{x:300,y:296,t:'Sneaker resale'}, 2:{x:196,y:392}, 3:{x:270,y:50}, 4:{x:286,y:412},
+  5:{x:150,y:90}, 6:{x:114,y:168}, 7:{x:326,y:352}, 8:{x:300,y:186}, 9:{x:118,y:234}, 10:{x:132,y:290},
+  11:{x:184,y:196}, 12:{x:182,y:258}, 13:{x:236,y:446}, 14:{x:166,y:140}
+};
+const LINES = [
+  {c:'#e8661c', s:['B',1,7,4,13,2,'B']},        // Brooklyn loop
+  {c:'#1f8a8a', s:[10,9,6,14,5]},              // Manhattan west
+  {c:'#6b4fa0', s:[5,3,8,1]},                  // Bronx-Queens
+  {c:'#d1a21a', s:['B',12,11,14]}              // bridge line
+];
+const ns = 'http://www.w3.org/2000/svg';
+const el = (tag, a, parent) => { const e = document.createElementNS(ns, tag); for (const k in a) e.setAttribute(k, a[k]); parent.appendChild(e); return e; };
+const lg = document.getElementById('lines'), g = document.getElementById('pins');
+for (const L of LINES) {
+  // transit-diagram style: horizontal or vertical, then 45 degrees
+  let d = '';
+  L.s.forEach((k, i) => { const p = P[k]; if (!i) { d += `M${p.x} ${p.y}`; return; }
+    const q = P[L.s[i-1]], dx = p.x - q.x, dy = p.y - q.y, m = Math.min(Math.abs(dx), Math.abs(dy));
+    const mx = q.x + Math.sign(dx)*m, my = q.y + Math.sign(dy)*m; d += ` L${mx} ${my} L${p.x} ${p.y}`; });
+  el('path', {d, stroke: '#1f1a17', 'stroke-width': 10.5}, lg);
+  el('path', {d, stroke: L.c}, lg);
+}
+for (const k in P) {
+  const p = P[k], grp = el('g', {transform: `translate(${p.x} ${p.y})`, role: 'button'}, g);
+  el('circle', {r: 22, fill: 'transparent'}, grp);
+  if (k === 'B') {
+    grp.setAttribute('aria-label', "Mango's bodega");
+    el('circle', {cx: 3, cy: 3, r: 19, fill: '#1f1a17'}, grp);
+    el('circle', {r: 19, fill: '#f08a24', stroke: '#1f1a17', 'stroke-width': 2.5}, grp);
+    el('path', {d: 'M-10 -2l3-10 6 6h2l6-6 3 10a10 9 0 1 1 -20 0z', fill: '#fffaf0', stroke: '#1f1a17', 'stroke-width': 2}, grp);
+    el('path', {d: 'M-5 2h3 M2 2h3 M-1 6h2', stroke: '#1f1a17', 'stroke-width': 2}, grp);
+    el('rect', {x: -30, y: 22, width: 60, height: 18, rx: 3, fill: '#1f1a17'}, grp);
+    const t = el('text', {y: 35, 'text-anchor': 'middle', 'font-size': 11, 'font-weight': 900, fill: '#ffd9a8'}, grp); t.textContent = "MANGO'S";
+  } else if (k === '1') {
+    grp.setAttribute('aria-label', 'Stop 1: Sneaker resale. Open.');
+    el('rect', {x: -14, y: -14, width: 32, height: 32, rx: 6, fill: '#1f1a17'}, grp);
+    el('rect', {x: -18, y: -18, width: 32, height: 32, rx: 6, fill: '#fffaf0', stroke: '#1f1a17', 'stroke-width': 3}, grp);
+    const t = el('text', {x: -2, y: 4, 'text-anchor': 'middle', 'font-size': 17, 'font-weight': 900, fill: '#e8661c'}, grp); t.textContent = '1';
+    const tag = el('g', {transform: 'translate(-6 -44) rotate(-6)'}, grp);
+    el('rect', {x: -60, y: -2, width: 120, height: 22, rx: 3, fill: '#ffd9a8', stroke: '#1f1a17', 'stroke-width': 2.5}, tag);
+    const l = el('text', {y: 13, 'text-anchor': 'middle', 'font-size': 12, 'font-weight': 900}, tag); l.textContent = '👟 SNEAKER RESALE';
+  } else {
+    grp.setAttribute('aria-label', `Stop ${k}. Coming soon.`);
+    el('rect', {x: -12, y: -12, width: 24, height: 24, rx: 5, fill: '#efe6d4', stroke: '#1f1a17', 'stroke-width': 2, 'stroke-dasharray': '4 3'}, grp);
+    const t = el('text', {y: 4, 'text-anchor': 'middle', 'font-size': 11, 'font-weight': 800, fill: '#5a5048'}, grp); t.textContent = k;
+  }
+}
+const leg = el('g', {transform: 'translate(8 452)'}, g);
+el('rect', {x: 0, y: -10, width: 18, height: 18, rx: 4, fill: '#efe6d4', stroke: '#1f1a17', 'stroke-width': 1.6, 'stroke-dasharray': '3 2'}, leg);
+const lt = el('text', {x: 24, y: 4, 'font-size': 11, 'font-weight': 800}, leg); lt.textContent = 'SOON';
+</script>
+</body>
+</html>

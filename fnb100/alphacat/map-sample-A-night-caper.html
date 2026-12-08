@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Alpha Cat: map sample A (Night Caper)</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { height: 100%; background: #0b1626; }
+  body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; color: #f3ead8; display: flex; justify-content: center; }
+  .screen { width: 100%; max-width: 480px; height: 100vh; position: relative; overflow: hidden;
+    background: radial-gradient(120% 70% at 70% 0%, #1b2d4a 0%, #0b1626 60%); }
+  .bar { position: absolute; top: 0; left: 0; right: 0; height: 60px; display: flex; gap: 6px; align-items: center;
+    padding: 8px 8px; background: rgba(6, 12, 22, .78); border-bottom: 1px solid #22364f; }
+  .chip { flex: 1; min-height: 44px; border-radius: 10px; padding: 4px 8px; display: flex; flex-direction: column; justify-content: center;
+    background: #13223a; border: 1px solid #2a4060; }
+  .chip small { font-size: 10px; letter-spacing: .08em; text-transform: uppercase; color: #9fb0c8; }
+  .chip b { font-size: 15px; font-variant-numeric: tabular-nums; }
+  .chip.you b { color: #ffb84d; }
+  .chip.rival b { color: #8fd3ff; }
+  .chip.luck { flex: .8; }
+  .snd { width: 44px; height: 44px; border-radius: 10px; border: 1px solid #2a4060; background: #13223a; color: #f3ead8; font-size: 18px; }
+  svg.map { position: absolute; top: 60px; left: 0; width: 100%; height: calc(100% - 60px - 104px); }
+  .panel { position: absolute; left: 0; right: 0; bottom: 0; height: 104px; display: flex; gap: 10px; align-items: center; padding: 10px 12px;
+    background: linear-gradient(180deg, rgba(11,22,38,0) 0%, #0b1626 30%); }
+  .bubble { flex: 1; background: #f3ead8; color: #1a1410; border-radius: 14px; padding: 10px 12px; font-size: 15px; line-height: 1.3; position: relative; }
+  .bubble:before { content: ''; position: absolute; left: -8px; bottom: 18px; border: 8px solid transparent; border-right-color: #f3ead8; border-left: 0; }
+  .progress { position: absolute; right: 12px; top: 70px; font-size: 12px; color: #9fb0c8; background: rgba(6,12,22,.7); padding: 4px 8px; border-radius: 8px; }
+</style>
+</head>
+<body>
+<div class="screen">
+  <div class="bar" role="status" aria-label="Portfolio status">
+    <div class="chip you"><small>You</small><b>$10,000</b></div>
+    <div class="chip rival"><small>🕶 Brock</small><b>$10,000</b></div>
+    <div class="chip luck"><small>🎲 Luck</small><b>±$0</b></div>
+    <button class="snd" aria-label="Sound is off. Turn sound on">🔇</button>
+  </div>
+  <div class="progress">0 / 42 pieces</div>
+  <svg class="map" viewBox="0 0 360 476" preserveAspectRatio="xMidYMid meet" aria-label="Map of New York City with 14 locations">
+    <defs>
+      <pattern id="grid" width="9" height="9" patternUnits="userSpaceOnUse" patternTransform="rotate(29)">
+        <path d="M0 0H9M0 0V9" stroke="#1f3350" stroke-width="1"/>
+      </pattern>
+      <filter id="glow" x="-80%" y="-80%" width="260%" height="260%">
+        <feGaussianBlur stdDeviation="5" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+      </filter>
+      <radialGradient id="halo"><stop offset="0" stop-color="#ffb84d" stop-opacity=".55"/><stop offset="1" stop-color="#ffb84d" stop-opacity="0"/></radialGradient>
+    </defs>
+    <!-- moon and skyline -->
+    <circle cx="322" cy="26" r="13" fill="#f6e7c1" opacity=".85"/><circle cx="328" cy="22" r="12" fill="#1b2d4a"/>
+    <g id="land" fill="#16263b" stroke="#2a4262" stroke-width="2" stroke-linejoin="round">
+      <path d="M0 0H70L62 476H0Z"/>                                  <!-- New Jersey -->
+      <path d="M160 2H360V92L242 84L196 40Z"/>                        <!-- Bronx -->
+      <path d="M138 34L196 52L222 236L184 312L100 312L88 176Z"/>     <!-- Manhattan (enlarged) -->
+      <path d="M236 98H360V272L254 272L232 236Z"/>                    <!-- Queens -->
+      <path d="M200 282H360V476H140L168 360Z"/>                      <!-- Brooklyn -->
+      <path d="M16 420L104 408L120 476H10Z"/>                         <!-- Staten Island -->
+    </g>
+    <g fill="url(#grid)" opacity=".9">
+      <path d="M138 34L196 52L222 236L184 312L100 312L88 176Z"/>
+      <path d="M200 282H360V476H140L168 360Z"/>
+    </g>
+    <!-- lit windows in Manhattan -->
+    <g fill="#ffd27a" opacity=".55" id="win"></g>
+    <!-- borough labels -->
+    <g font-size="10" letter-spacing="2" fill="#6d84a3" font-weight="700">
+      <text x="282" y="22">BRONX</text><text x="284" y="128">QUEENS</text>
+      <text x="128" y="66" font-size="9">MANHATTAN</text>
+      <text x="282" y="462">BROOKLYN</text><text x="8" y="470" font-size="8">JERSEY</text>
+    </g>
+    <g id="pins"></g>
+  </svg>
+  <div class="panel">
+    <svg width="72" height="72" viewBox="0 0 72 72" aria-label="Mango, looking smug">
+      <path d="M14 30L18 8L32 22Z M58 30L54 8L40 22Z" fill="#f08a24" stroke="#1a1410" stroke-width="2" stroke-linejoin="round"/>
+      <path d="M19 14L22 24 M53 14L50 24" stroke="#ffc9a8" stroke-width="3"/>
+      <ellipse cx="36" cy="40" rx="25" ry="22" fill="#f08a24" stroke="#1a1410" stroke-width="2"/>
+      <path d="M30 20q6 4 12 0 M27 26q9 4 18 0" stroke="#b85a10" stroke-width="2.5" fill="none"/>
+      <path d="M22 38q5-3 10 0 M40 38q5-3 10 0" stroke="#1a1410" stroke-width="3" fill="none" stroke-linecap="round"/>
+      <path d="M33 46l3 3 3-3z" fill="#e56b7a"/><path d="M36 49q-3 5-8 3 M36 49q4 5 9 2" stroke="#1a1410" stroke-width="1.6" fill="none"/>
+      <path d="M12 46h10 M12 51h10 M50 46h10 M50 51h10" stroke="#fff4e6" stroke-width="1.2"/>
+    </svg>
+    <div class="bubble">I know every corner of this city. My help isn't free.</div>
+  </div>
+</div>
+<script>
+const P = [
+  {n:'B', x:236, y:330, t:"Mango's", home:true},
+  {n:1, x:300, y:296, t:'Sneaker resale', open:true},
+  {n:2, x:196, y:392, t:'Catering'}, {n:3, x:270, y:50, t:'Credit union'},
+  {n:4, x:286, y:412, t:'Bank branch'}, {n:5, x:150, y:90, t:'Bank HQ'},
+  {n:6, x:114, y:168, t:'Financial aid'}, {n:7, x:326, y:352, t:'Leasing office'},
+  {n:8, x:300, y:186, t:'Rent-to-own'}, {n:9, x:118, y:234, t:'The Fed'},
+  {n:10, x:132, y:290, t:'Bond desk'}, {n:11, x:184, y:196, t:'City budget'},
+  {n:12, x:182, y:258, t:'Stock exchange'}, {n:13, x:236, y:446, t:'Kitchen table'},
+  {n:14, x:166, y:140, t:'Investment club'}
+];
+const ns = 'http://www.w3.org/2000/svg', g = document.getElementById('pins');
+const el = (tag, a, parent) => { const e = document.createElementNS(ns, tag); for (const k in a) e.setAttribute(k, a[k]); (parent||g).appendChild(e); return e; };
+// lit windows
+const w = document.getElementById('win');
+for (let i = 0; i < 60; i++) { const x = 100 + Math.random()*110, y = 50 + Math.random()*250;
+  if (x > 96 + (y-40)*0.05 && x < 210) el('rect', {x, y, width: 2, height: 3}, w); }
+for (const p of P) {
+  const grp = el('g', {transform: `translate(${p.x} ${p.y})`, role: 'button', 'aria-label': p.open ? `Level ${p.n}: ${p.t}. Open.` : p.home ? "Mango's bodega" : `Level ${p.n}: ${p.t}. Coming soon.`});
+  el('circle', {r: 22, fill: 'transparent'}, grp); // 44px tap target
+  if (p.home) {
+    el('circle', {r: 30, fill: 'url(#halo)'}, grp);
+    el('rect', {x: -16, y: -10, width: 32, height: 22, rx: 2, fill: '#2b1c12', stroke: '#ffb84d', 'stroke-width': 1.5}, grp);
+    el('rect', {x: -11, y: -3, width: 22, height: 11, fill: '#ffd27a', filter: 'url(#glow)'}, grp);
+    for (let i = 0; i < 4; i++) el('rect', {x: -18 + i*9, y: -16, width: 9, height: 7, fill: i % 2 ? '#fff4e6' : '#f08a24'}, grp);
+    el('path', {d: 'M-4 1l2-5 2 3 2-3 2 5z', fill: '#1a1410'}, grp); // cat ears in window
+    const t = el('text', {y: 28, 'text-anchor': 'middle', 'font-size': 11, 'font-weight': 800, fill: '#ffd27a'}, grp); t.textContent = "MANGO'S";
+  } else if (p.open) {
+    el('circle', {r: 26, fill: 'url(#halo)'}, grp);
+    el('circle', {r: 20, fill: 'none', stroke: '#ffb84d', 'stroke-width': 1.5, opacity: .6}, grp);
+    el('circle', {r: 15, fill: '#ffb84d', filter: 'url(#glow)'}, grp);
+    const t = el('text', {y: 5, 'text-anchor': 'middle', 'font-size': 15, 'font-weight': 800, fill: '#1a1410'}, grp); t.textContent = p.n;
+    el('rect', {x: -56, y: -46, width: 104, height: 22, rx: 11, fill: '#0b1626', stroke: '#ffb84d'}, grp);
+    const l = el('text', {x: -4, y: -31, 'text-anchor': 'middle', 'font-size': 11, 'font-weight': 700, fill: '#ffd27a'}, grp); l.textContent = '👟 ' + p.t;
+  } else {
+    el('circle', {r: 12, fill: '#1b2c44', stroke: '#6d84a3', 'stroke-width': 1.5, 'stroke-dasharray': '3 3'}, grp);
+    const t = el('text', {y: 4, 'text-anchor': 'middle', 'font-size': 11, 'font-weight': 700, fill: '#a9b9cf'}, grp); t.textContent = p.n;
+    el('path', {d: 'M7 -14h7v6h-7z M8.5 -14v-2a2 2 0 0 1 4 0v2', fill: '#6d84a3', stroke: '#6d84a3', 'stroke-width': .8}, grp);
+  }
+}
+const lg = el('g', {transform: 'translate(10 14)'});
+el('circle', {cx: 8, cy: 0, r: 7, fill: '#1b2c44', stroke: '#6d84a3', 'stroke-width': 1.2, 'stroke-dasharray': '2 2'}, lg);
+const lt = el('text', {x: 20, y: 4, 'font-size': 11, fill: '#c3cfdf'}, lg); lt.textContent = 'Coming soon';
+</script>
+</body>
+</html>
