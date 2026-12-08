@@ -4,6 +4,7 @@ Status: waiting for Brett. Nothing past this checkpoint has been built.
 
 **Decisions so far**
 - Art direction: **B, renamed "Sticker City"** (Dec 8). Brett felt "Paper Route" was an outdated name; the look is unchanged.
+- Build approach: **split** (Dec 8). Opus 5.5 builds the mechanics, spreadsheet, saving and tests; Fable 5.2 does one focused pass on art, writing and game feel.
 - Rival story gap: **no hire below the bar** (Dec 8). The rival's expected alpha is $0; below the bar, neither finalist is hired and the chain finds another lender.
 - Score meaning: **final mastery** (Dec 8). Unlimited retries with fresh numbers; credit carries over. Scores are expected to bunch near the top. This holds even if the game becomes a required summative final.
 - Integrity: **accept the AI-copying risk** (Dec 8), and rely on engagement. No timer. One speed bump: problem numbers cannot be highlighted or selected (CSS), while screen-reader labels stay. This does not block the clipboard, so it fits brief Section 12, item 5.
@@ -19,19 +20,11 @@ Every on-screen line in this file is at most 15 words. I checked that by script.
 
 ---
 
-## Part A. Two art directions
+## Part A. Art direction (B chosen)
 
-Both samples show the same screen: the map at 360 x 640, before any level is played. Level 1 is open, 13 pins are locked, and the status bar shows both portfolios and luck. Each sample is one HTML file with only procedural art and system fonts. Open it in a phone-sized window, or look at the matching PNG.
+The sample shows the map at 360 x 640, before any level is played. Level 1 is open, 13 pins are locked, and the status bar shows both portfolios and luck. Each sample is one HTML file with only procedural art and system fonts. Open it in a phone-sized window, or look at the matching PNG.
 
-### Direction A: "Night Caper"
-File: `map-sample-A-night-caper.html` / `.png`
-
-- **Mood:** a warm New York heist movie at 11 p.m. The city is dark navy. Lit windows flicker in Manhattan, and Mango's bodega is the warmest light on the map.
-- **Color:** navy and slate for the city, amber for anything the student can do or has earned, and icy blue for the rival. Amber means "yours" everywhere.
-- **Pins:** open levels glow like a lit shop window. Locked levels are dashed outlines with a small lock. When a piece is cleared, its pin lights up one third at a time.
-- **Motion and sound:** slow glows and soft light blooms. A coin is a small spark that flies to the YOU chip. Ambience is a low hum of rain on an awning, with a far-off train.
-- **Locations:** each level is a lit interior seen through a window, with its own accent color (sneaker shop: neon pink; bond desk: green screens).
-- **Risk:** dark screens are harder to read in sunlight on a subway platform, and it takes more work to keep every label at AA contrast.
+*Direction A ("Night Caper", a dark nighttime map) was considered and not chosen. Its sample is in git history.*
 
 ### Direction B: "Sticker City"
 File: `map-sample-B-sticker-city.html` / `.png`

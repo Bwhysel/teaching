@@ -31,6 +31,7 @@ When a standard conflicts with a game's specific needs, flag the conflict and as
 - **Score submission via screenshot.** Results page must display a clean, legible score summary suitable for a Brightspace submission.
 - **Web Audio API** is available for sound if the game calls for it — not required.
 - **Tunable numbers in one place.** Every number a teacher might change (returns, prices, costs, timers, unlock rounds, tip prices) lives in one constants block at the top of the file.
+- **No text highlighting.** Turn off text selection on every game screen with CSS (`user-select: none`, plus `-webkit-user-select` and `-webkit-touch-callout: none` for iPhone). This makes it harder to copy problems into another tool. Text inputs and the reflection box stay selectable so students can edit what they type. Screen-reader labels are unaffected. Do not block the clipboard itself. (Decided Dec 8, 2026, for Alpha Cat; applies to every game.)
 
 ---
 
@@ -286,4 +287,4 @@ The spec stays constant. The brief captures only what changes:
 
 ---
 
-_Last updated: November 26, 2026 (added "Use the course's own terms" after Mango's Millions). Previously November 22, 2026 (Leverage Legends redesign: random results, plain English, publishing to `teaching`). Update this file when a new invariant pattern is established across two or more games; patterns marked "first used in" come from one game so far._
+_Last updated: December 8, 2026 (added "No text highlighting"). Previously November 26, 2026 (added "Use the course's own terms" after Mango's Millions) and November 22, 2026 (Leverage Legends redesign: random results, plain English, publishing to `teaching`). Update this file when a new invariant pattern is established across two or more games; patterns marked "first used in" come from one game so far._
