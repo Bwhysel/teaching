@@ -7,6 +7,7 @@ Status: waiting for Brett. Nothing past this checkpoint has been built.
 - Build approach: **split** (Dec 8). Opus 5.5 builds the mechanics, spreadsheet, saving and tests; Fable 5.2 does one focused pass on art, writing and game feel.
 - Game length: **2 pieces per location** (Dec 8), 28 pieces total, about 40 to 50 minutes. Maximum expected alpha becomes $560 (28 x $20); the hiring bar at 50% becomes $280. Rival milestones rescale [DEFAULT: 4, 10, 20, 28 pieces]. Which piece each location drops is decided level by level.
 - Premise: **the new hire writes the memo on MegaDose's loan request**; the investment committee votes on it (Dec 8). Max has a grudge (Mango spilled coffee on Max's suit) and says the memo will make things up to get the bodega torn down. In the reveal, Ms. Chen shows Max's draft memo used made-up numbers. The story now adds an honesty theme to luck vs. skill.
+- Job title: **Junior Analyst** (Dec 8), because the first task is writing a memo.
 - Level 1 setting: **Brooklyn e-bike repair shop** (Dec 8), replacing the sneaker resale shop. The student buys used delivery e-bikes, repairs them and resells them: holding period return and annualized return. Must verify before building: NYC has required e-bikes and batteries sold in the city to meet the UL safety standards since 2023 (my memory, not yet checked), so every bike in the scenario is a certified model.
 - Rival story gap: **no hire below the bar** (Dec 8). The rival's expected alpha is $0; below the bar, neither finalist is hired and the chain finds another lender.
 - Score meaning: **final mastery** (Dec 8). Unlimited retries with fresh numbers; credit carries over. Scores are expected to bunch near the top. This holds even if the game becomes a required summative final.
@@ -57,11 +58,11 @@ Format: each line is one tap. "Visual" lines are not shown as text. Each beat wi
 | 1 | Night. A Brooklyn corner in the rain. One bodega glows. Title: ALPHA CAT. | — | — |
 | 2 | Mango on the counter pushes a pen off the edge. | Mango (smug) | Quiet night. My favorite kind. |
 | 3 | Close-up: a notice taped to the door. "DEMOLITION. Future home of MegaDose." | Mango (startled) | Demolition? They want a drugstore where my counter is? |
-| 4 | Your phone buzzes on the counter. Email card from Empire Alpha Partners: "Final interview: Junior Portfolio Manager." | Mango | Hey. That's you. You're a finalist. |
+| 4 | Your phone buzzes on the counter. Email card from Empire Alpha Partners: "Final interview: Junior Analyst." | Mango | Hey. That's you. You're a finalist. |
 | 5 | Glass lobby, high floor. Ms. Chen, a partner, stands at the window. | Ms. Chen | The new hire's first assignment: a memo on one loan request. |
 | 6 | Ms. Chen gestures at a screen: a MegaDose card over a photo of Mango's block. | Ms. Chen | MegaDose wants a loan to buy a Brooklyn block. Your memo guides our vote. |
 | 7 | Two portfolio cards appear, each "$10,000." | Ms. Chen | Each finalist gets a $10,000 practice portfolio. |
-| 8 | A map of the city unfolds behind her with 14 dots. | Ms. Chen | Visit 14 businesses. Make the calls a portfolio manager makes. |
+| 8 | A map of the city unfolds behind her with 14 dots. | Ms. Chen | Visit 14 businesses. Make the calls a good analyst makes. |
 | 9 | Two lines on a chart: "Benchmark (index fund)" and "You." The gap between them glows. | Ms. Chen | We judge you on alpha: your return above the benchmark, an index fund. |
 | 10 | The gap shrinks and grows like dice rolling. | Ms. Chen | Skill earns alpha. Luck moves the results, but we don't grade luck. |
 | 11 | The elevator opens. Max: tall, slick hair, sharp suit, sunglasses indoors, phone out. | Max | Relax. I borrowed $40,000 extra. It's called leverage. |
