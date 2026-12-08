@@ -5,6 +5,7 @@ Status: waiting for Brett. Nothing past this checkpoint has been built.
 **Decisions so far**
 - Art direction: **B, renamed "Sticker City"** (Dec 8). Brett felt "Paper Route" was an outdated name; the look is unchanged.
 - Build approach: **split** (Dec 8). Opus 5.5 builds the mechanics, spreadsheet, saving and tests; Fable 5.2 does one focused pass on art, writing and game feel.
+- Game length: **2 pieces per location** (Dec 8), 28 pieces total, about 40 to 50 minutes. Maximum expected alpha becomes $560 (28 x $20); the hiring bar at 50% becomes $280. Rival milestones rescale [DEFAULT: 4, 10, 20, 28 pieces]. Which piece each location drops is decided level by level.
 - Rival story gap: **no hire below the bar** (Dec 8). The rival's expected alpha is $0; below the bar, neither finalist is hired and the chain finds another lender.
 - Score meaning: **final mastery** (Dec 8). Unlimited retries with fresh numbers; credit carries over. Scores are expected to bunch near the top. This holds even if the game becomes a required summative final.
 - Integrity: **accept the AI-copying risk** (Dec 8), and rely on engagement. No timer. One speed bump: problem numbers cannot be highlighted or selected (CSS), while screen-reader labels stay. This does not block the clipboard, so it fits brief Section 12, item 5.
@@ -31,7 +32,7 @@ File: `map-sample-B-sticker-city.html` / `.png`
 
 - **Mood:** a daytime zine or sticker book about the city. Cream paper, thick ink outlines, hard drop shadows, and a halftone dot texture.
 - **Color:** four bright route lines (orange, teal, purple, gold) on cream. The map reads like a transit diagram: straight lines and 45-degree turns. It uses numbered square stops, not any real transit system's symbols.
-- **Pins:** the open level is a raised sticker with a tilted paper tag. Locked stops are dashed squares. A cleared piece adds a stamp to the stop, three stamps per level.
+- **Pins:** the open level is a raised sticker with a tilted paper tag. Locked stops are dashed squares. A cleared piece adds a stamp to the stop, two stamps per level.
 - **Motion and sound:** snappy and bouncy. Stickers pop on, stamps thunk down, and coins are drawn as flat cartoon discs. Ambience is street sound: a bodega door bell, a bus kneeling.
 - **Locations:** each level is a flat, collage-style scene in one route color.
 - **Risk:** it is less "cinematic." The tense rival scenes have to come from writing and timing rather than lighting.
@@ -85,16 +86,16 @@ The game picks the first matching case from the top:
 | Market luck was bad for you | Down already? You should borrow more, like me. | Borrowing more makes losses bigger too. Your skill still counted. |
 | Used one or more hints | You paid the cat for help? I never pay for advice. | Paying $50 for help is cheap. Being wrong with $50,000 isn't. |
 | Missed a piece | Missed one? I already picked out my new desk. | Retries are free, and the numbers are new. Go again. |
-| Cleared all 3, no hints | Three for three? Cute. I made $1,900 today. | Max made it with borrowed money. You made it with math. |
+| Cleared both, no hints | Two for two? Cute. I made $1,900 today. | Max made it with borrowed money. You made it with math. |
 
 Alternate lines for repeat play (same cases, in order):
 - Good luck: "Lucky day, huh? Enjoy it. It won't last." / Mango: "Max is right about luck. Just never about Max."
 - Bad luck: "Ouch. Maybe finance isn't a careful person's game." / Mango: "Careful is the game. Ask Max again in a month."
 - Hints: "Asking a cat for help. Bold strategy." / Mango: "I'm the best help in Brooklyn. Max is just jealous."
 - Missed: "Take your time. I'll keep your seat warm. Wait, it's mine." / Mango: "Ignore Max. A miss costs nothing here. Try again."
-- All 3: "Fine. You can do math. Can you take risks?" / Mango: "Max thinks risk is a skill. It's a cost."
+- Both cleared: "Fine. You can do math. Can you take risks?" / Mango: "Max thinks risk is a skill. It's a cost."
 
-In the full game this beat moves to the milestone triggers (5, 15, 30, 42 pieces). The slice only has 3 pieces, so it fires at the end of Level 1 instead.
+In the full game this beat moves to the milestone triggers (4, 10, 20, 28 pieces). The slice only has 2 pieces, so it fires at the end of Level 1 instead.
 
 ### B3. Closing reveal (both endings start here)
 
@@ -104,7 +105,7 @@ In the full game this beat moves to the milestone triggers (5, 15, 30, 42 pieces
 | 2 | The bars turn into expected alpha. Max's bar drops to zero. | Ms. Chen | Now we remove the luck. This is expected alpha: skill only. |
 | 3 | Max stands up. | Max (startled) | That was strategy, not luck! |
 | 4 | — | Ms. Chen | Strategy you can't repeat is luck. Your skill: zero dollars. |
-| 5 | A dashed line appears across the chart, labeled "Hiring bar: $420." | Ms. Chen | We hire only above this line. No exceptions. |
+| 5 | A dashed line appears across the chart, labeled "Hiring bar: $280." | Ms. Chen | We hire only above this line. No exceptions. |
 | 6 | Max sits down slowly and takes off their sunglasses. | Ms. Chen | Max, you're not ready. You're out. |
 
 ### B4. Win ending (bright and warm)
