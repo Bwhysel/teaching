@@ -56,7 +56,7 @@ async function tapThroughCut(page, maxBeats, shotPrefix, untilChoice) {
   for (let i = 0; i < (maxBeats || 60); i++) {
     if (!(await page.locator('#cut.on').count())) return i;
     if (untilChoice && await page.locator('#choices button').count()) return i;
-    if (shotPrefix && i < 40) await page.screenshot({ path: path.join(SHOTS, `${shotPrefix}-${String(i).padStart(2, '0')}.png`) });
+    if (shotPrefix && i < 40) { await page.waitForTimeout(260); await page.screenshot({ path: path.join(SHOTS, `${shotPrefix}-${String(i).padStart(2, '0')}.png`) }); }
     await page.waitForTimeout(80);
     const t0 = Date.now();
     while (Date.now() - t0 < 2500) { // wait out a held beat
@@ -196,7 +196,7 @@ async function typeFormula(page, cell, formula) {
   {
     const page = await newPage(browser);
     await page.goto(FILE);
-    await page.screenshot({ path: path.join(SHOTS, '01-title-360.png') });
+    await page.waitForTimeout(260); await page.screenshot({ path: path.join(SHOTS, '01-title-360.png') });
     await screenChecks(page, 'title 360');
     ok('sound is off by default', await page.evaluate(() => AC.S.sound === false));
     await page.click('#btnSound0'); ok('sound toggle turns sound on', await page.evaluate(() => AC.S.sound === true)); await page.click('#btnSound0');
@@ -205,7 +205,7 @@ async function typeFormula(page, cell, formula) {
     await screenChecks(page, 'cutscene 360');
     const beats = await tapThroughCut(page, 30, 'cut-open');
     ok(`opening has 19 beats and reaches the map (${beats})`, beats === 19 && await visible(page, '#map'));
-    await page.screenshot({ path: path.join(SHOTS, '02-map-360.png') });
+    await page.waitForTimeout(260); await page.screenshot({ path: path.join(SHOTS, '02-map-360.png') });
     await screenChecks(page, 'map 360');
     await page.click('.pin[data-n="5"]'); ok('locked pin shows "coming soon"', (await page.textContent('#toast')).includes('coming soon'));
     await page.click('.pin[data-n="1"]');
@@ -228,7 +228,7 @@ async function typeFormula(page, cell, formula) {
     ok('formula bar shows the formula', (await page.textContent('#fText')).includes('=(A2-A1)/A1'));
     const kp = await page.locator('#keypad').boundingBox(), ac = await page.locator('button[data-ref="A3"]').boundingBox();
     ok('keypad never covers the active cell', ac.y + ac.height <= kp.y + 1);
-    await page.screenshot({ path: path.join(SHOTS, '03-level-piece-a-360.png') });
+    await page.waitForTimeout(260); await page.screenshot({ path: path.join(SHOTS, '03-level-piece-a-360.png') });
     await page.click('#btnSend'); await page.click('#btnCheck'); await page.dblclick('#btnCheck').catch(() => {});
     await page.waitForTimeout(200);
     ok('correct answer clears piece a', await page.evaluate(() => AC.S.pieces['1a'].cleared === true));
@@ -251,11 +251,11 @@ async function typeFormula(page, cell, formula) {
     ok('level-end card shows positions', await visible(page, '#ovl.on'));
     await page.click('#ovNext'); // fast tap: finishes the count, does not skip
     ok('fast tap on the result finishes the count but stays on it', await visible(page, '#ovl.on'));
-    await page.screenshot({ path: path.join(SHOTS, '04-level-end-360.png') });
+    await page.waitForTimeout(260); await page.screenshot({ path: path.join(SHOTS, '04-level-end-360.png') });
     await screenChecks(page, 'level end 360');
     await page.click('#ovNext');
     ok('Max interrupts after Level 1', await visible(page, '#cut') && (await page.textContent('#who')) === 'Max');
-    await page.screenshot({ path: path.join(SHOTS, '05-rival-360.png') });
+    await page.waitForTimeout(260); await page.screenshot({ path: path.join(SHOTS, '05-rival-360.png') });
     await tapThroughCut(page, 5);
     ok('Max interruption fires once and returns to the map', await visible(page, '#map') && await page.evaluate(() => AC.S.rivalSeen && AC.S.maxValue === 11900));
     ok('map shows 2 / 28 pieces', (await page.textContent('#pieceCount')).includes('2 / 28'));
@@ -275,7 +275,7 @@ async function typeFormula(page, cell, formula) {
     ok('results: says score does not depend on the job', res.includes('whether or not you got the job'));
     ok('results: not hired yet, hints 1, screenshot line', res.includes('Not hired yet') && res.includes('Hints bought1') && res.includes('screenshot'));
     await page.fill('#stuName', 'Test Student');
-    await page.screenshot({ path: path.join(SHOTS, '06-results-360.png'), fullPage: true });
+    await page.waitForTimeout(260); await page.screenshot({ path: path.join(SHOTS, '06-results-360.png'), fullPage: true });
     await screenChecks(page, 'results 360', { exemptText: true });
     // seeds never repeat over many attempts
     const seeds = await page.evaluate(() => { const s = AC.S; for (let i = 0; i < 300; i++) AC.newSeed(); return { n: s.seeds.length, u: new Set(s.seeds).size, sig: new Set(s.sigs).size }; });
@@ -293,7 +293,7 @@ async function typeFormula(page, cell, formula) {
     await page.click('.pin[data-n="1"]');
     for (let i = 0; i < 2; i++) { await typeFormula(page, 'A1', '=0.01'); await page.click('#btnSend'); await page.click('#btnCheck'); await page.waitForTimeout(450); }
     ok('two misses mark the piece missed and show what went wrong', await visible(page, '.wrongviz'));
-    await page.screenshot({ path: path.join(SHOTS, '07-missed-360.png') });
+    await page.waitForTimeout(260); await page.screenshot({ path: path.join(SHOTS, '07-missed-360.png') });
     await page.click('#btnWrongNext');
     for (let i = 0; i < 2; i++) { await typeFormula(page, 'A1', '=0.01'); await page.click('#btnSend'); await page.click('#btnCheck'); await page.waitForTimeout(450); }
     await page.click('#btnWrongNext'); await page.click('#ovNext').catch(() => {}); await page.waitForTimeout(100);
@@ -314,22 +314,22 @@ async function typeFormula(page, cell, formula) {
         let n = await tapThroughCut(pg, 40, vp.width === 360 ? `cut-${kind}` : null, true);
         if (kind === 'win') {
           ok('win ending offers the loan choice', await pg.locator('#choices button').count() === 2);
-          await pg.screenshot({ path: path.join(SHOTS, `08-${tag}-choice.png`) });
+          await pg.waitForTimeout(320); await pg.screenshot({ path: path.join(SHOTS, `08-${tag}-choice.png`) });
           await pg.click('#choices button:text("Fund MegaDose")');
           ok('choosing MegaDose gets a Mango retry line', (await pg.textContent('#line')).includes('Try again'));
           await pg.click('#choices button:text("Lend to Mango\'s")');
           await pg.waitForTimeout(50);
-          await pg.screenshot({ path: path.join(SHOTS, `09-${tag}-bodega.png`) });
+          await pg.waitForTimeout(320); await pg.screenshot({ path: path.join(SHOTS, `09-${tag}-bodega.png`) });
           await tapThroughCut(pg, 10);
         } else {
-          await pg.screenshot({ path: path.join(SHOTS, `09-${tag}-end.png`) });
+          await pg.waitForTimeout(320); await pg.screenshot({ path: path.join(SHOTS, `09-${tag}-end.png`) });
         }
         ok(`${tag}: ending reaches the reflection`, await visible(pg, '#reflect'));
         await pg.fill('#reflText', 'One sentence here is fine. Two sentences make it complete.');
         await pg.click('#btnReflDone');
         const t = await pg.textContent('#resultsPage');
         ok(`${tag}: results show ${kind === 'win' ? 'Hired' : 'Not hired yet'}`, t.includes(kind === 'win' ? 'Hired' : 'Not hired yet'));
-        await pg.screenshot({ path: path.join(SHOTS, `10-${tag}-results.png`), fullPage: true });
+        await pg.waitForTimeout(320); await pg.screenshot({ path: path.join(SHOTS, `10-${tag}-results.png`), fullPage: true });
         ok(`${tag}: preview does not save progress`, await pg.evaluate(() => localStorage.getItem(AC.C.STORE_KEY) === null));
         ok(`${tag}: no script errors`, pg.errs.length === 0, pg.errs.join(' | '));
         await pg.close();
@@ -350,15 +350,15 @@ async function typeFormula(page, cell, formula) {
     const tag = `${vp.width}x${vp.height}`;
     await page.click('#btnStart');
     await screenChecks(page, `map ${tag}`, { skipTargets: vp.width === 320 });
-    if (vp.width === 1280) await page.screenshot({ path: path.join(SHOTS, '02-map-1280.png') });
+    if (vp.width === 1280) { await page.waitForTimeout(260); await page.screenshot({ path: path.join(SHOTS, '02-map-1280.png') }); }
     await page.click('.pin[data-n="1"]');
     await placeChip(page, 'PAID', 'A1');
     await page.click('button[data-ref="A2"]');
     await screenChecks(page, `level ${tag}`, { skipTargets: vp.width === 320 });
     const kp = await page.locator('#keypad').boundingBox(), ac = await page.locator('button.active').boundingBox();
     ok(`${tag}: keypad never covers the active cell`, ac.y + ac.height <= kp.y + 1 || ac.x + ac.width <= kp.x);
-    if (vp.width === 1280) await page.screenshot({ path: path.join(SHOTS, '03-level-1280.png') });
-    if (vp.width === 390) await page.screenshot({ path: path.join(SHOTS, '03-level-390.png') });
+    if (vp.width === 1280) { await page.waitForTimeout(260); await page.screenshot({ path: path.join(SHOTS, '03-level-1280.png') }); }
+    if (vp.width === 390) { await page.waitForTimeout(260); await page.screenshot({ path: path.join(SHOTS, '03-level-390.png') }); }
     ok(`${tag}: no script errors`, page.errs.length === 0, page.errs.join(' | '));
     await page.close();
   }
@@ -374,6 +374,7 @@ async function typeFormula(page, cell, formula) {
     await page.focus('.pin[data-n="1"]'); await page.keyboard.press('Enter');
     ok('keyboard: a map pin opens with Enter', await visible(page, '#level'));
     await page.keyboard.type('=1+1'); await page.keyboard.press('Enter');
+    await page.waitForFunction(() => document.querySelector('button[data-ref="A1"]').textContent.trim() === '2', null, { timeout: 1000 }).catch(() => {});
     ok('keyboard: typing into the sheet works', (await page.textContent('button[data-ref="A1"]')).trim() === '2');
     ok('reduced motion: no script errors', page.errs.length === 0, page.errs.join(' | '));
     await page.close();

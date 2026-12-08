@@ -22,7 +22,17 @@ button { font: inherit; color: inherit; cursor: pointer; touch-action: manipulat
 button:focus-visible, [tabindex]:focus-visible, textarea:focus-visible, input:focus-visible { outline: 3px solid var(--purple); outline-offset: 2px; }
 .app { position: fixed; inset: 0; max-width: 1280px; margin: 0 auto; }
 .screen { position: absolute; inset: 0; display: none; flex-direction: column; padding-top: var(--safe-t); padding-bottom: var(--safe-b); }
-.screen.on { display: flex; }
+.screen.on { display: flex; animation: scrIn .22s ease-out; }
+@keyframes scrIn { from { opacity: 0; } to { opacity: 1; } }
+#stage > svg { animation: beatIn .28s ease-out; }
+@keyframes beatIn { from { opacity: .3; transform: scale(1.02); } to { opacity: 1; transform: none; } }
+.chars > svg, .chars > g { animation: charIn .35s cubic-bezier(.3,1.4,.5,1) both; transform-box: fill-box; transform-origin: 50% 100%; }
+@keyframes charIn { from { opacity: 0; transform: translateY(14px) scale(.96); } to { opacity: 1; transform: none; } }
+.keypad button:active, .fxlist button:active, .chip:active, table.sheet td button:active { transform: translate(1.5px, 1.5px); box-shadow: none; filter: brightness(.94); }
+.pin .pop { animation: pinPop .7s .35s cubic-bezier(.3,1.7,.5,1) both; transform-box: fill-box; transform-origin: center; }
+@keyframes pinPop { 0% { transform: scale(.2); } 100% { transform: scale(1); } }
+.pin .spark { animation: spark .8s .45s ease-out both; transform-box: fill-box; transform-origin: center; }
+@keyframes spark { 0% { opacity: 0; transform: scale(.3); } 40% { opacity: 1; } 100% { opacity: 0; transform: scale(1.6); } }
 .btn { min-height: 44px; min-width: 44px; padding: 8px 16px; border: 2.5px solid var(--ink); border-radius: 8px; background: var(--card);
   box-shadow: 3px 3px 0 var(--ink); font-weight: 800; font-size: 16px; }
 .btn:active { transform: translate(2px, 2px); box-shadow: 1px 1px 0 var(--ink); }
@@ -86,8 +96,8 @@ button:focus-visible, [tabindex]:focus-visible, textarea:focus-visible, input:fo
   font-weight: 900; font-size: 15px; line-height: 1.05; transform: rotate(var(--r, -2deg)); text-align: center; white-space: nowrap; }
 .chip small { display: block; font-size: 10px; font-weight: 800; letter-spacing: .05em; }
 .chip.armed { background: var(--gold); outline: 3px dashed var(--ink); outline-offset: 2px; }
-.prompt { position: absolute; left: 6px; top: 6px; right: 58px; background: var(--card); border: 2px solid var(--ink); border-radius: 10px; padding: 5px 9px; font-size: 14px; font-weight: 700; line-height: 1.25; }
-.prompt .info { display: inline-flex; align-items: center; justify-content: center; width: 44px; height: 44px; margin: -14px -6px -14px 0; border: none; background: none; font-size: 16px; vertical-align: middle; }
+.prompt { position: absolute; left: 6px; top: 6px; right: 58px; background: var(--card); border: 2px solid var(--ink); border-radius: 10px; padding: 5px 30px 5px 9px; font-size: 14px; font-weight: 700; line-height: 1.25; }
+.prompt .info { position: absolute; right: -8px; top: 50%; transform: translateY(-50%); display: inline-flex; align-items: center; justify-content: center; width: 44px; height: 44px; margin: 0; border: none; background: none; font-size: 16px; vertical-align: middle; }
 .mangobtn { position: absolute; right: 4px; top: 4px; width: 54px; height: 64px; border: none; background: none; padding: 0; }
 .mangobtn .price { position: absolute; bottom: -2px; left: 50%; transform: translateX(-50%); background: var(--ink); color: var(--card); font-size: 11px; font-weight: 800; padding: 1px 5px; border-radius: 4px; white-space: nowrap; }
 .mbubble { position: absolute; left: 6px; right: 58px; bottom: 6px; background: var(--card); border: 2px solid var(--ink); border-radius: 10px; padding: 5px 9px; font-size: 13.5px; font-weight: 700; line-height: 1.25; z-index: 2; box-shadow: 2px 2px 0 var(--ink); }
@@ -591,13 +601,14 @@ function mango(pose) {
   pose = pose || 'smug';
   const ink = '#1f1a17';
   const eyes = {
-    smug: `<path d="M21 39q5-4 10 0 M41 39q5-4 10 0" stroke="${ink}" stroke-width="3" fill="none" stroke-linecap="round"/>`,
+    smug: `<path d="M21 39q5-4 10 0 M41 39q5-4 10 0" stroke="${ink}" stroke-width="3" fill="none" stroke-linecap="round"/><path d="M41 31l10-4" stroke="${ink}" stroke-width="2.5" stroke-linecap="round"/>`,
     startled: `<circle cx="27" cy="38" r="6" fill="#fff" stroke="${ink}" stroke-width="2"/><circle cx="45" cy="38" r="6" fill="#fff" stroke="${ink}" stroke-width="2"/><circle cx="27" cy="38" r="2.5" fill="${ink}"/><circle cx="45" cy="38" r="2.5" fill="${ink}"/>`,
     proud: `<path d="M21 41q5-6 10 0 M41 41q5-6 10 0" stroke="${ink}" stroke-width="3" fill="none" stroke-linecap="round"/><path d="M62 10l2 5 5 1-4 3 1 5-4-3-4 3 1-5-4-3 5-1z" fill="#d1a21a" stroke="${ink}" stroke-width="1.2"/>`,
     unimpressed: `<path d="M20 38h12 M40 38h12" stroke="${ink}" stroke-width="3" stroke-linecap="round"/><circle cx="27" cy="41" r="2.2" fill="${ink}"/><circle cx="46" cy="41" r="2.2" fill="${ink}"/>`
   }[pose] || '';
   const mouth = pose === 'startled' ? `<ellipse cx="36" cy="54" rx="4" ry="5" fill="${ink}"/>`
     : pose === 'unimpressed' ? `<path d="M31 54h10" stroke="${ink}" stroke-width="2.2"/>`
+    : pose === 'proud' ? `<path d="M27 50q9 11 18 0z" fill="${ink}"/><path d="M31 54q5 3 10 0" stroke="#e86a6a" stroke-width="2.5" fill="none"/><circle cx="20" cy="49" r="3.5" fill="#f2a07a" opacity=".8"/><circle cx="52" cy="49" r="3.5" fill="#f2a07a" opacity=".8"/>`
     : `<path d="M36 50q-3 5-8 3 M36 50q4 5 9 2" stroke="${ink}" stroke-width="1.8" fill="none"/>`;
   const ears = pose === 'startled' ? 'M13 30L15 4L31 21Z M59 30L57 4L41 21Z' : 'M14 30L18 8L32 22Z M58 30L54 8L40 22Z';
   return `<svg viewBox="0 0 72 72" xmlns="http://www.w3.org/2000/svg"><path d="${ears}" fill="#f08a24" stroke="${ink}" stroke-width="2.5" stroke-linejoin="round"/>
@@ -610,11 +621,13 @@ function maxFig(pose) {
   const face = shades ? `<rect x="27" y="25" width="26" height="8" rx="3" fill="${ink}"/><path d="M33 41q7 ${pose === 'startled' ? '6' : '3'} 14 ${pose === 'startled' ? '0' : '-2'}" stroke="${ink}" stroke-width="2" fill="none"/>`
     : `<circle cx="34" cy="29" r="2" fill="${ink}"/><circle cx="46" cy="29" r="2" fill="${ink}"/><path d="M34 41q6-3 12 0" stroke="${ink}" stroke-width="2" fill="none"/>`;
   return `<svg viewBox="0 0 80 170" xmlns="http://www.w3.org/2000/svg">
-    <path d="M14 168L18 70q22-14 44 0l4 98z" fill="#3d4f6b" stroke="${ink}" stroke-width="2.5" stroke-linejoin="round"/>
+    <path d="M20 76q-14 14-12 32q8 8 18 6" fill="none" stroke="${ink}" stroke-width="12" stroke-linecap="round" stroke-linejoin="round"/><path d="M20 76q-14 14-12 32q8 8 18 6" fill="none" stroke="#3d4f6b" stroke-width="7.5" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M14 168L18 70q22-14 44 0l4 98z" fill="#3d4f6b" stroke="${ink}" stroke-width="2.5" stroke-linejoin="round"/><path d="M28 168l4-60 M52 168l-4-60" stroke="#2c3a52" stroke-width="2"/>
     <path d="M30 62l10 30 10-30" fill="#fffaf0" stroke="${ink}" stroke-width="2"/><path d="M40 70l-4 30 4 6 4-6z" fill="#b3261e" stroke="${ink}" stroke-width="1.5"/>
     <circle cx="40" cy="32" r="17" fill="#d6a57f" stroke="${ink}" stroke-width="2.5"/>
-    <path d="M22 28q0-20 20-18q16 1 18 14q-10-8-26-6q-8 2-12 10z" fill="#2a2320" stroke="${ink}" stroke-width="2"/>${face}
-    <rect x="58" y="96" width="10" height="17" rx="2" fill="${ink}"/></svg>`;
+    <path d="M21 30q-4-26 22-26q14 0 19 8q-6-2-10 0q8 4 8 12q-12-8-27-4q-8 2-12 10z" fill="#2a2320" stroke="${ink}" stroke-width="2"/><path d="M36 8q8-2 14 2" stroke="#6d5a4f" stroke-width="2" fill="none"/>${face}
+    <path d="M60 76q12 12 10 30" fill="none" stroke="${ink}" stroke-width="12" stroke-linecap="round"/><path d="M60 76q12 12 10 30" fill="none" stroke="#3d4f6b" stroke-width="7.5" stroke-linecap="round"/>
+    <rect x="63" y="98" width="11" height="18" rx="2" fill="${ink}"/><rect x="63.5" y="106" width="10" height="4" fill="#d1a21a"/></svg>`;
 }
 function chenFig() {
   const ink = '#1f1a17';
@@ -648,6 +661,11 @@ function skyline(y, color) {
   while (x < 360) { const w = 18 + r() * 26, h = 30 + r() * 90; d += ` V${y - h} H${x + w}`; x += w; }
   return `<path d="${d} V${y} Z" fill="${color}" opacity=".9"/>`;
 }
+function office(desk) {
+  return skyline(300, '#a9c0cc') + Array.from({ length: 5 }, (_, i) => `<path d="M${30 + i * 75} 0V300" stroke="${INK}" stroke-width="3"/>`).join('') +
+    `<path d="M0 150H360" stroke="${INK}" stroke-width="2" opacity=".35"/><rect x="0" y="300" width="360" height="120" fill="#c9bda6" stroke="${INK}" stroke-width="3"/>` +
+    (desk ? `<path d="M-10 330H370V420H-10Z" fill="#7a5a3f" stroke="${INK}" stroke-width="3"/><path d="M-10 342H370" stroke="#5e4430" stroke-width="3"/>` : '');
+}
 function rain() { let s = ''; const r = mulberry32(3); for (let i = 0; i < 40; i++) { const x = r() * 360, y = r() * 300; s += `<path d="M${x} ${y}l-4 12" stroke="#9fc3d6" stroke-width="1.5"/>`; } return s; }
 function bars(a, b, la, lb, maxv, barLine) {
   const h = v => Math.max(4, Math.min(1, v / maxv) * 170);
@@ -666,8 +684,8 @@ function sceneSVG(name, ctx) {
   const night = '#2b3a55';
   const chars = (ctx.chars || []).map(ch => {
     if (ch.c === 'mango') return nest(mango(ch.pose), ch.x || 250, ch.y || 250, ch.s || 110, ch.s || 110);
-    if (ch.c === 'max') return nest(maxFig(ch.pose), ch.x || 220, ch.y || 150, 120, 255);
-    if (ch.c === 'chen') return nest(chenFig(), ch.x || 40, ch.y || 150, 120, 255);
+    if (ch.c === 'max') return nest(maxFig(ch.pose), ch.x || 220, ch.y || 150, ch.w || 120, ch.h || 255);
+    if (ch.c === 'chen') return nest(chenFig(), ch.x || 40, ch.y || 150, ch.w || 120, ch.h || 255);
     return '';
   }).join('');
   switch (name) {
@@ -682,55 +700,56 @@ function sceneSVG(name, ctx) {
       <text x="180" y="190" text-anchor="middle" font-size="32" font-weight="900" fill="#1f6f6f">MegaDose</text><path d="M100 220h160 M100 240h160 M100 260h110" stroke="#b9ad97" stroke-width="4"/></g>
       <circle cx="180" cy="66" r="6" fill="#b3261e" stroke="${INK}" stroke-width="2"/>`; break;
     case 'phone': bg = '#ffe9b8'; body = `<rect x="95" y="40" width="170" height="320" rx="24" fill="${INK}"/><rect x="105" y="60" width="150" height="280" rx="10" fill="#fffaf0"/>
-      <rect x="114" y="90" width="132" height="120" rx="8" fill="#d7e4f2" stroke="${INK}" stroke-width="2"/><text x="180" y="116" text-anchor="middle" font-size="11" font-weight="800">EMPIRE ALPHA PARTNERS</text>
+      <rect x="114" y="90" width="132" height="120" rx="8" fill="#d7e4f2" stroke="${INK}" stroke-width="2"/><text x="180" y="110" text-anchor="middle" font-size="11" font-weight="800" letter-spacing="1">EMPIRE ALPHA</text><text x="180" y="124" text-anchor="middle" font-size="11" font-weight="800" letter-spacing="1">PARTNERS</text>
       <text x="180" y="146" text-anchor="middle" font-size="15" font-weight="900">Final interview:</text><text x="180" y="168" text-anchor="middle" font-size="15" font-weight="900">Junior Analyst</text><text x="180" y="194" text-anchor="middle" font-size="11">2 finalists</text>
       <path d="M70 120l-20-8 M70 150h-24 M290 120l20-8 M290 150h24" stroke="${INK}" stroke-width="3" stroke-linecap="round"/>`; break;
     case 'lobby': bg = '#dfe9ee'; body = skyline(330, '#9fb7c4') + Array.from({ length: 6 }, (_, i) => `<path d="M${i * 72} 0V340" stroke="${INK}" stroke-width="3"/>`).join('') + `<path d="M0 120H360 M0 240H360" stroke="${INK}" stroke-width="2" opacity=".4"/><rect x="0" y="340" width="360" height="80" fill="#c9bda6" stroke="${INK}" stroke-width="3"/>`; break;
-    case 'screen': bg = '#dfe9ee'; body = `<rect x="20" y="30" width="320" height="230" rx="8" fill="${INK}"/><rect x="32" y="42" width="296" height="206" fill="#fbf6ec"/>` + storefront(150, 120, 150, 120, {}) .replace(/font-size="13"/, 'font-size="9"') +
-      `<rect x="44" y="60" width="120" height="70" rx="6" fill="#1f6f6f" stroke="${INK}" stroke-width="3"/><text x="104" y="92" text-anchor="middle" font-size="18" font-weight="900" fill="#fff">MegaDose</text><text x="104" y="114" text-anchor="middle" font-size="12" font-weight="700" fill="#fff">LOAN REQUEST</text>
+    case 'screen': bg = '#dfe9ee'; body = `<rect x="20" y="30" width="320" height="230" rx="8" fill="${INK}"/><rect x="32" y="42" width="296" height="206" fill="#fbf6ec"/>` + storefront(176, 104, 132, 130, { sign: "MANGO'S" }) +
+      `<g transform="rotate(-4 104 150)"><rect x="46" y="112" width="120" height="70" rx="6" fill="#1f6f6f" stroke="${INK}" stroke-width="3"/><text x="106" y="144" text-anchor="middle" font-size="18" font-weight="900" fill="#fff">MegaDose</text><text x="106" y="166" text-anchor="middle" font-size="12" font-weight="700" fill="#fff">LOAN REQUEST</text></g>
       <rect x="0" y="340" width="360" height="80" fill="#c9bda6" stroke="${INK}" stroke-width="3"/>`; break;
-    case 'cards': bg = '#f4ecdc'; body = `<g transform="rotate(-5 110 180)"><rect x="40" y="110" width="140" height="150" rx="10" fill="#ffd9a8" stroke="${INK}" stroke-width="3"/><text x="110" y="160" text-anchor="middle" font-size="14" font-weight="900">YOU</text><text x="110" y="205" text-anchor="middle" font-size="28" font-weight="900">$10,000</text></g>
-      <g transform="rotate(5 250 180)"><rect x="180" y="110" width="140" height="150" rx="10" fill="#d7e4f2" stroke="${INK}" stroke-width="3"/><text x="250" y="160" text-anchor="middle" font-size="14" font-weight="900">MAX</text><text x="250" y="205" text-anchor="middle" font-size="28" font-weight="900">$10,000</text></g>`; break;
-    case 'citymap': bg = '#cfe3e8'; body = mapLand('c') + LOCS.map(l => `<rect x="${l.x - 9}" y="${l.y * 0.85 + 20 - 9}" width="18" height="18" rx="4" fill="${l.open ? '#fffaf0' : '#efe6d4'}" stroke="${INK}" stroke-width="2"/>`).join('') +
-      `<circle cx="${BODEGA.x}" cy="${BODEGA.y * 0.85 + 20}" r="13" fill="#f08a24" stroke="${INK}" stroke-width="2.5"/>`; break;
+    case 'cards': bg = '#dfe9ee'; body = office(true) + `<g transform="rotate(-5 110 180)"><rect x="44" y="110" width="136" height="150" rx="10" fill="#ffd9a8" stroke="${INK}" stroke-width="3"/><text x="110" y="160" text-anchor="middle" font-size="14" font-weight="900">YOU</text><text x="110" y="205" text-anchor="middle" font-size="28" font-weight="900">$10,000</text></g>
+      <g transform="rotate(5 250 180)"><rect x="180" y="110" width="136" height="150" rx="10" fill="#d7e4f2" stroke="${INK}" stroke-width="3"/><text x="250" y="160" text-anchor="middle" font-size="14" font-weight="900">MAX</text><text x="250" y="205" text-anchor="middle" font-size="28" font-weight="900">$10,000</text></g>`; break;
+    case 'citymap': bg = '#cfe3e8'; body = `<g transform="translate(36 38) scale(.8)">${mapBase('c')}` + LOCS.map(l => `<rect x="${l.x - 11}" y="${l.y - 11}" width="22" height="22" rx="5" fill="${l.open ? '#fffaf0' : '#efe6d4'}" stroke="${INK}" stroke-width="2.5"/>`).join('') +
+      `<circle cx="${BODEGA.x}" cy="${BODEGA.y}" r="19" fill="#f08a24" stroke="${INK}" stroke-width="2.5"/>${nest(mango('smug'), BODEGA.x - 15, BODEGA.y - 15, 30, 30)}</g>`; break;
     case 'chart': case 'chartDice': {
       bg = '#fbf6ec'; const wig = name === 'chartDice';
-      body = `<path d="M40 40V320H330" stroke="${INK}" stroke-width="3" fill="none"/>
-        <path d="M40 280 C120 250 200 230 320 190" stroke="#6b4fa0" stroke-width="5" fill="none"/>
-        <path d="M40 280 C120 ${wig ? 200 : 230} 200 ${wig ? 230 : 170} 320 ${wig ? 110 : 120}" stroke="#e8661c" stroke-width="5" fill="none"/>
-        <path d="M320 190V${wig ? 110 : 120}" stroke="#d1a21a" stroke-width="10" opacity=".8"/>
-        <rect x="200" y="200" width="150" height="22" rx="3" fill="#fffaf0" stroke="${INK}" stroke-width="2"/><text x="275" y="216" text-anchor="middle" font-size="12" font-weight="800" fill="#4b3a78">BENCHMARK (INDEX FUND)</text>
-        <rect x="236" y="80" width="56" height="22" rx="3" fill="#fffaf0" stroke="${INK}" stroke-width="2"/><text x="264" y="96" text-anchor="middle" font-size="12" font-weight="800" fill="#a8440a">YOU</text>
-        <text x="328" y="160" font-size="14" font-weight="900" fill="${INK}" transform="rotate(90 328 160)">ALPHA</text>
+      body = `<path d="M40 60V320H320" stroke="${INK}" stroke-width="3" fill="none"/>
+        <path d="M40 290 C120 265 200 245 290 210" stroke="#6b4fa0" stroke-width="5" fill="none"/>
+        <path d="M40 290 C120 ${wig ? 210 : 240} 200 ${wig ? 240 : 180} 290 ${wig ? 120 : 130}" stroke="#e8661c" stroke-width="5" fill="none"/>
+        <path d="M290 210V${wig ? 120 : 130}" stroke="#d1a21a" stroke-width="10" opacity=".85"/>
+        <rect x="140" y="252" width="160" height="22" rx="3" fill="#fffaf0" stroke="${INK}" stroke-width="2"/><text x="220" y="268" text-anchor="middle" font-size="12" font-weight="800" fill="#4b3a78">BENCHMARK (INDEX FUND)</text>
+        <rect x="200" y="${wig ? 96 : 104}" width="56" height="22" rx="3" fill="#fffaf0" stroke="${INK}" stroke-width="2"/><text x="228" y="${wig ? 112 : 120}" text-anchor="middle" font-size="12" font-weight="800" fill="#a8440a">YOU</text>
+        <rect x="222" y="${wig ? 156 : 160}" width="58" height="22" rx="3" fill="#d1a21a" stroke="${INK}" stroke-width="2"/><text x="251" y="${wig ? 172 : 176}" text-anchor="middle" font-size="12" font-weight="900" fill="${INK}">ALPHA</text>
         ${wig ? '<g transform="translate(70 70)"><rect width="34" height="34" rx="6" fill="#fffaf0" stroke="#1f1a17" stroke-width="2.5"/><circle cx="10" cy="10" r="3"/><circle cx="24" cy="24" r="3"/><circle cx="17" cy="17" r="3"/></g>' : ''}`; break; }
     case 'elevator': bg = '#c9bda6'; body = `<rect x="80" y="40" width="200" height="320" fill="#b8c2c8" stroke="${INK}" stroke-width="3"/><rect x="90" y="50" width="88" height="310" fill="#d5dde2" stroke="${INK}" stroke-width="2"/><rect x="182" y="50" width="88" height="310" fill="#d5dde2" stroke="${INK}" stroke-width="2"/><rect x="150" y="14" width="60" height="20" rx="3" fill="${INK}"/><text x="180" y="29" text-anchor="middle" font-size="12" font-weight="900" fill="#d1a21a">▲ 52</text>`; break;
-    case 'card50k': bg = '#d7e4f2'; body = `<g transform="rotate(4 180 170)"><rect x="90" y="80" width="180" height="170" rx="12" fill="#fffaf0" stroke="${INK}" stroke-width="3"/><text x="180" y="125" text-anchor="middle" font-size="16" font-weight="900">MAX</text>
+    case 'card50k': bg = '#dfe9ee'; body = office(true) + `<g transform="rotate(4 180 170)"><rect x="90" y="80" width="180" height="170" rx="12" fill="#fffaf0" stroke="${INK}" stroke-width="3"/><text x="180" y="125" text-anchor="middle" font-size="16" font-weight="900">MAX</text>
       <text x="180" y="165" text-anchor="middle" font-size="22" font-weight="800" fill="#4a413a" text-decoration="line-through">$10,000</text><text x="180" y="212" text-anchor="middle" font-size="38" font-weight="900" fill="#b3261e">$50,000</text></g>`; break;
     case 'flashback': bg = '#e9d7b4'; body = `<rect x="20" y="20" width="320" height="300" fill="#f3e3c3" stroke="${INK}" stroke-width="4" stroke-dasharray="14 8"/>` + nest(maxFig('startled'), 140, 70, 110, 235) +
       `<path d="M120 150q30-30 60 10" stroke="#6b3d1f" stroke-width="10" fill="none" stroke-linecap="round"/><path d="M150 170l8 30 M168 172l2 34" stroke="#6b3d1f" stroke-width="6" stroke-linecap="round"/>` + nest(mango('smug'), 40, 110, 80, 80) +
       `<text x="180" y="355" text-anchor="middle" font-size="15" font-weight="900" fill="#4a413a">THREE YEARS AGO</text>`; break;
     case 'boardroom': {
       bg = '#eef1f2'; const k = ctx.mode || 'realized';
-      body = `<rect x="0" y="330" width="360" height="90" fill="#7a5a3f" stroke="${INK}" stroke-width="3"/>` +
+      const shift = (ctx.chars || []).some(ch => ch.c === 'max' || ch.c === 'chen') ? -36 : 0;
+      body = `<rect x="0" y="330" width="360" height="90" fill="#7a5a3f" stroke="${INK}" stroke-width="3"/><g transform="translate(${shift} 0)">` +
         (k === 'realized' ? bars(ctx.youReal, ctx.maxReal, money(ctx.youReal), money(ctx.maxReal), Math.max(ctx.youReal, ctx.maxReal) * 1.05, null)
-          : bars(ctx.youAlpha, ctx.maxAlpha, money(ctx.youAlpha), money(ctx.maxAlpha), Math.max(C.BAR * 1.6, ctx.youAlpha * 1.15), ctx.showBar ? C.BAR : null)) +
-        `<text x="180" y="30" text-anchor="middle" font-size="15" font-weight="900" letter-spacing="2">${k === 'realized' ? 'RESULTS (WITH LUCK)' : 'EXPECTED ALPHA (SKILL ONLY)'}</text>`; break; }
-    case 'memo': bg = '#eef1f2'; body = `<g transform="rotate(-4 180 190)"><rect x="80" y="50" width="200" height="270" fill="#fffaf0" stroke="${INK}" stroke-width="3"/><text x="100" y="84" font-size="14" font-weight="900">MEMO: MegaDose loan</text><text x="100" y="102" font-size="11">From: Max (draft)</text>
+          : bars(ctx.youAlpha, ctx.maxAlpha, money(ctx.youAlpha), money(ctx.maxAlpha), Math.max(C.BAR * 1.6, ctx.youAlpha * 1.15), ctx.showBar ? C.BAR : null)) + '</g>' +
+        `<text x="180" y="78" text-anchor="middle" font-size="14" font-weight="900" letter-spacing="1">${k === 'realized' ? 'RESULTS (WITH LUCK)' : 'EXPECTED ALPHA (SKILL ONLY)'}</text>`; break; }
+    case 'memo': bg = '#dfe9ee'; body = office(true) + `<g transform="rotate(-4 180 190)"><rect x="80" y="50" width="200" height="270" fill="#fffaf0" stroke="${INK}" stroke-width="3"/><text x="100" y="84" font-size="14" font-weight="900">MEMO: MegaDose loan</text><text x="100" y="102" font-size="11">From: Max (draft)</text>
       ${[130, 155, 180, 205, 230, 255, 280].map(y => `<path d="M100 ${y}h160" stroke="#b9ad97" stroke-width="4"/>`).join('')}<ellipse cx="170" cy="157" rx="78" ry="16" fill="none" stroke="#b3261e" stroke-width="3"/><ellipse cx="160" cy="232" rx="70" ry="15" fill="none" stroke="#b3261e" stroke-width="3"/>
       <text x="250" y="210" font-size="40" font-weight="900" fill="#b3261e">?!</text></g>`; break;
-    case 'choice': bg = '#eef1f2'; body = `<rect x="0" y="330" width="360" height="90" fill="#7a5a3f" stroke="${INK}" stroke-width="3"/><rect x="30" y="110" width="135" height="160" rx="10" fill="#1f6f6f" stroke="${INK}" stroke-width="3"/><text x="97" y="190" text-anchor="middle" font-size="20" font-weight="900" fill="#fff">MegaDose</text>
+    case 'choice': bg = '#dfe9ee'; body = office(true) + `<rect x="30" y="110" width="135" height="160" rx="10" fill="#1f6f6f" stroke="${INK}" stroke-width="3"/><text x="97" y="190" text-anchor="middle" font-size="20" font-weight="900" fill="#fff">MegaDose</text>
       <rect x="195" y="110" width="135" height="160" rx="10" fill="#ffd9a8" stroke="${INK}" stroke-width="3"/><text x="262" y="182" text-anchor="middle" font-size="18" font-weight="900">Mango's</text><text x="262" y="204" text-anchor="middle" font-size="14" font-weight="700">bodega</text>`; break;
     case 'win': bg = '#bfe3f0'; body = `<circle cx="70" cy="60" r="28" fill="#ffd27a" stroke="${INK}" stroke-width="2.5"/>` + skyline(260, '#9fc3d6') + storefront(50, 150, 260, 220, { awning: '#1f8a8a', glow: true, sign: "MANGO'S · NOW EXPANDED" }) +
       `<rect x="0" y="370" width="360" height="50" fill="#b9b2a3"/>` + [[20, '#6b4fa0'], [320, '#d1a21a'], [300, '#1f8a8a']].map(([x, c], i) => `<circle cx="${x}" cy="${330 + i * 6}" r="14" fill="${c}" stroke="${INK}" stroke-width="2.5"/><rect x="${x - 12}" y="${344 + i * 6}" width="24" height="30" rx="8" fill="${c}" stroke="${INK}" stroke-width="2.5"/>`).join('') +
       (ctx.confetti ? Array.from({ length: 30 }, (_, i) => { const r = mulberry32(i + 11); return `<rect x="${r() * 360}" y="${r() * 300}" width="8" height="12" fill="${['#e8661c', '#fffaf0', '#d1a21a', '#6b4fa0'][i % 4]}" stroke="${INK}" stroke-width="1" transform="rotate(${r() * 90} ${r() * 360} ${r() * 300})"/>`; }).join('') : ''); break;
     case 'crane': bg = '#e3d3c4'; body = skyline(260, '#c4b3a3') + `<path d="M250 380V40H70 M250 40l40 0 M250 70L90 40" stroke="#d1a21a" stroke-width="10" fill="none"/><path d="M110 40v120" stroke="${INK}" stroke-width="3"/><circle cx="110" cy="180" r="22" fill="#4a413a" stroke="${INK}" stroke-width="3"/>` +
-      storefront(60, 230, 160, 140, { sign: "MANGO'S" }).replace('<g>', '<g opacity=".75">') + `<rect x="50" y="200" width="200" height="34" rx="4" fill="#1f6f6f" stroke="${INK}" stroke-width="3"/><text x="150" y="223" text-anchor="middle" font-size="17" font-weight="900" fill="#fff">COMING SOON: MegaDose</text><rect x="0" y="370" width="360" height="50" fill="#9c958a"/>`; break;
+      storefront(60, 230, 160, 140, { sign: "MANGO'S" }).replace('<g>', '<g opacity=".75">') + `<rect x="40" y="198" width="230" height="36" rx="4" fill="#1f6f6f" stroke="${INK}" stroke-width="3"/><text x="155" y="221" text-anchor="middle" font-size="15" font-weight="900" fill="#fff">COMING SOON: MegaDose</text><rect x="0" y="370" width="360" height="50" fill="#9c958a"/>`; break;
     case 'curb': bg = '#e3d3c4'; body = `<rect x="0" y="300" width="360" height="120" fill="#9c958a" stroke="${INK}" stroke-width="3"/><rect x="0" y="290" width="360" height="16" fill="#c4bcb0" stroke="${INK}" stroke-width="2"/><rect x="200" y="220" width="110" height="80" fill="#c99a5b" stroke="${INK}" stroke-width="3"/><path d="M200 220l20-20h70l20 20" fill="#d9ad6f" stroke="${INK}" stroke-width="3"/>`; break;
     case 'gold': bg = '#f4ecdc'; body = `<rect x="50" y="110" width="260" height="170" rx="14" fill="#d1a21a" stroke="${INK}" stroke-width="4"/><text x="180" y="185" text-anchor="middle" font-size="26" font-weight="900">Not over.</text><text x="180" y="222" text-anchor="middle" font-size="15" font-weight="800">Go back and clear more pieces.</text>`; break;
-    case 'text': bg = '#f4ecdc'; body = mapLand('t') + `<rect x="30" y="40" width="300" height="230" rx="16" fill="#fffaf0" stroke="${INK}" stroke-width="3"/><circle cx="62" cy="76" r="18" fill="#d7e4f2" stroke="${INK}" stroke-width="2"/><text x="62" y="81" text-anchor="middle" font-size="14">🕶</text><text x="90" y="82" font-size="15" font-weight="900">Max</text>
+    case 'text': bg = '#dfe9ee'; body = office(false) + `<rect x="30" y="40" width="300" height="230" rx="16" fill="#fffaf0" stroke="${INK}" stroke-width="3"/><circle cx="62" cy="76" r="18" fill="#d7e4f2" stroke="${INK}" stroke-width="2"/><text x="62" y="81" text-anchor="middle" font-size="14">🕶</text><text x="90" y="82" font-size="15" font-weight="900">Max</text>
       <path d="M60 230 L110 200 L150 215 L200 150 L240 170 L300 100" stroke="#b3261e" stroke-width="5" fill="none"/><path d="M290 100h12v12" stroke="#b3261e" stroke-width="5" fill="none"/>`; break;
   }
-  return `<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">${defs('s')}<rect width="${W}" height="${H}" fill="${bg}"/>${body}<rect width="${W}" height="${H}" fill="url(#sd)"/>${chars}</svg>`;
+  return `<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">${defs('s')}<rect width="${W}" height="${H}" fill="${bg}"/>${body}<rect width="${W}" height="${H}" fill="url(#sd)"/><g class="chars">${chars}</g></svg>`;
 }
 const LAND = ['M0 0H70L62 476H0Z', 'M160 2H360V92L242 84L196 40Z', 'M138 34L196 52L222 236L184 312L100 312L88 176Z', 'M236 98H360V272L254 272L232 236Z', 'M200 282H360V476H140L168 360Z', 'M16 410L110 398L124 476H10Z'];
 function mapLand(p, scale) {
@@ -816,8 +835,8 @@ function revealBeats(st) {
   const b = [
     { s: 'boardroom', ctx: real, who: 'Ms. Chen', line: 'These bars show results. Results include luck.', hold: 900 },
     { s: 'boardroom', ctx: alp, who: 'Ms. Chen', line: 'Now we remove the luck. This is expected alpha: skill only.', hold: 1400 },
-    { s: 'boardroom', ctx: alp, who: 'Max', line: 'That was strategy, not luck!', chars: [{ c: 'max', x: 250, y: 200, pose: 'startled' }] },
-    { s: 'boardroom', ctx: alp, who: 'Ms. Chen', line: "Strategy you can't repeat is luck. Your skill: zero dollars.", chars: [{ c: 'chen', x: 250, y: 200 }] },
+    { s: 'boardroom', ctx: alp, who: 'Max', line: 'That was strategy, not luck!', chars: [{ c: 'max', x: 248, y: 218, pose: 'startled', w: 86, h: 190 }] },
+    { s: 'boardroom', ctx: alp, who: 'Ms. Chen', line: "Strategy you can't repeat is luck. Your skill: zero dollars.", chars: [{ c: 'chen', x: 248, y: 218, w: 86, h: 190 }] },
     { s: 'memo', who: 'Ms. Chen', line: 'We also checked your draft memo. The numbers were made up.' },
     { s: 'boardroom', ctx: Object.assign({ showBar: true }, alp), who: 'Ms. Chen', line: 'We hire only above this line. No exceptions.', hold: 1200 },
     { s: 'lobby', who: 'Ms. Chen', line: "Max, you're not ready. You're out.", chars: [{ c: 'max', x: 30, y: 150, pose: 'bare' }, { c: 'chen', x: 210, y: 140 }] }
@@ -852,10 +871,19 @@ function playCut(beats, done, opts) {
   $('btnSkip').style.display = CUT.skippable ? '' : 'none';
   show('cut'); renderBeat(); setTimeout(() => $('btnNext').focus(), 30);
 }
+function fitStage() {
+  // Wide screens: show the whole scene (letterbox) instead of cropping out the characters.
+  const st = $('stage'), svg = st && st.querySelector('svg'); if (!svg) return;
+  const wide = st.clientWidth / Math.max(1, st.clientHeight) > 360 / 420 * 1.15;
+  svg.setAttribute('preserveAspectRatio', wide ? 'xMidYMid meet' : 'xMidYMid slice');
+  const bgRect = svg.querySelector(':scope > rect'); st.style.background = wide && bgRect ? bgRect.getAttribute('fill') : '';
+}
+window.addEventListener('resize', () => { if ($('cut').classList.contains('on')) fitStage(); });
 function renderBeat() {
   const b = CUT.beats[CUT.i]; if (!b) return endCut();
   const ctx = Object.assign({}, b.ctx || {}, { chars: b.chars, title: b.title, pen: b.pen, confetti: b.confetti });
-  $('stage').innerHTML = sceneSVG(b.s, ctx);
+  const st = $('stage'); st.innerHTML = sceneSVG(b.s, ctx);
+  fitStage();
   $('who').textContent = b.who || ''; $('line').textContent = b.line || '';
   $('stage').setAttribute('aria-label', (b.who ? b.who + ': ' : '') + (b.line || 'Continue'));
   const ch = $('choices'); ch.innerHTML = '';
@@ -882,7 +910,7 @@ function endCut() { const d = CUT.done; CUT.done = null; if (d) d(); }
 /* =====================================================================
    MAP
    ===================================================================== */
-function drawMap() {
+function mapBase(p) {
   const lines = [
     { c: '#e8661c', s: [2, 'B', 1] }, { c: '#1f8a8a', s: [10, 9, 6, 14, 5] }, { c: '#6b4fa0', s: [5, 3, 7] },
     { c: '#d1a21a', s: ['B', 12, 11, 14] }, { c: '#2f7d3e', s: [1, 13, 8, 7] }
@@ -891,6 +919,14 @@ function drawMap() {
   const path = s => s.map((k, i) => { const p = P(k); if (!i) return `M${p.x} ${p.y}`; const q = P(s[i - 1]); const dx = p.x - q.x, dy = p.y - q.y, m = Math.min(Math.abs(dx), Math.abs(dy)); return ` L${q.x + Math.sign(dx) * m} ${q.y + Math.sign(dy) * m} L${p.x} ${p.y}`; }).join('');
   let lineSvg = lines.map(L => `<path d="${path(L.s)}" stroke="${INK}" stroke-width="10.5" fill="none" stroke-linejoin="round" stroke-linecap="round"/><path d="${path(L.s)}" stroke="${L.c}" stroke-width="7" fill="none" stroke-linejoin="round" stroke-linecap="round"/>`).join('');
   lineSvg += `<path d="M132 294 L64 442" stroke="#1f6f9f" stroke-width="4" stroke-dasharray="7 6" fill="none"/>`; // Staten Island Ferry
+  return `    <defs><pattern id="${p}w" width="24" height="10" patternUnits="userSpaceOnUse"><path d="M0 6q6-5 12 0t12 0" stroke="#7fb3c2" stroke-width="1.2" fill="none"/></pattern><pattern id="${p}d" width="6" height="6" patternUnits="userSpaceOnUse"><circle cx="3" cy="3" r=".9" fill="${INK}" opacity=".13"/></pattern></defs>
+    <rect width="360" height="476" fill="#cfe3e8"/><rect width="360" height="476" fill="url(#${p}w)"/>${mapLand(p, 1)}
+    <g fill="url(#${p}d)">${LAND.map(d => `<path d="${d}"/>`).join('')}</g>${lineSvg}
+    <g font-size="10" font-weight="900" letter-spacing="2" fill="${INK}" opacity=".65" paint-order="stroke" stroke="#fbf6ec" stroke-width="4">
+      <text x="250" y="20">BRONX</text><text x="276" y="118">QUEENS</text><text x="126" y="68" font-size="9">MANHATTAN</text><text x="276" y="468">BROOKLYN</text><text x="18" y="404" font-size="9">STATEN IS.</text></g>`;
+}
+let SEEN_CLEARED = null;
+function drawMap() {
   const cleared1 = ['1a', '1b'].filter(k => S.pieces[k] && S.pieces[k].cleared).length;
   const pins = LOCS.map(l => {
     const label = l.open ? `Stop ${l.n}: ${l.t}. ${cleared1} of 2 pieces cleared.` : `Stop ${l.n}: ${l.t}. Coming soon.`;
@@ -898,7 +934,7 @@ function drawMap() {
     if (l.open) {
       g += `<rect class="ring" x="-14" y="-14" width="32" height="32" rx="6" fill="${INK}"/><rect class="ring" x="-18" y="-18" width="32" height="32" rx="6" fill="#fffaf0" stroke="${INK}" stroke-width="3"/>
         <text x="-2" y="4" text-anchor="middle" font-size="17" font-weight="900" fill="#a8440a">1</text>
-        ${[0, 1].map(i => `<circle cx="${-8 + i * 13}" cy="24" r="5.5" fill="${i < cleared1 ? '#2f7d3e' : '#fffaf0'}" stroke="${INK}" stroke-width="2"/>`).join('')}
+        ${[0, 1].map(i => { const fresh = SEEN_CLEARED !== null && i >= SEEN_CLEARED && i < cleared1; return `<circle cx="${-8 + i * 13}" cy="24" r="5.5" fill="#fffaf0" stroke="${INK}" stroke-width="2"/>${i < cleared1 ? `<circle class="${fresh ? 'pop' : ''}" cx="${-8 + i * 13}" cy="24" r="5.5" fill="#2f7d3e" stroke="${INK}" stroke-width="2"/>` : ''}${fresh ? `<g class="spark" stroke="#d1a21a" stroke-width="2.5" stroke-linecap="round"><path d="M${-8 + i * 13} 12v-5 M${-8 + i * 13} 36v5 M${-20 + i * 13} 24h-5 M${4 + i * 13} 24h5"/></g>` : ''}`; }).join('')}
         <g transform="translate(-6 -44) rotate(-6)"><rect x="-60" y="-2" width="120" height="22" rx="3" fill="#ffd9a8" stroke="${INK}" stroke-width="2.5"/><text y="13" text-anchor="middle" font-size="12" font-weight="900">🚲 E-BIKE SHOP</text></g>`;
     } else {
       g += `<rect class="ring" x="-12" y="-12" width="24" height="24" rx="5" fill="#efe6d4" stroke="${INK}" stroke-width="2" stroke-dasharray="4 3"/><text y="4" text-anchor="middle" font-size="11" font-weight="800" fill="#4a413a">${l.n}</text>`;
@@ -909,11 +945,7 @@ function drawMap() {
     <circle cx="3" cy="3" r="19" fill="${INK}"/><circle class="ring" r="19" fill="#f08a24" stroke="${INK}" stroke-width="2.5"/>${nest(mango('smug'), -15, -15, 30, 30)}
     <rect x="-30" y="22" width="60" height="18" rx="3" fill="${INK}"/><text y="35" text-anchor="middle" font-size="11" font-weight="900" fill="#ffd9a8">MANGO'S</text></g>`;
   const svg = `<svg viewBox="0 0 360 476" preserveAspectRatio="xMidYMid meet" role="group" aria-label="Map of New York City">
-    <defs><pattern id="mw" width="24" height="10" patternUnits="userSpaceOnUse"><path d="M0 6q6-5 12 0t12 0" stroke="#7fb3c2" stroke-width="1.2" fill="none"/></pattern><pattern id="md" width="6" height="6" patternUnits="userSpaceOnUse"><circle cx="3" cy="3" r=".9" fill="${INK}" opacity=".13"/></pattern></defs>
-    <rect width="360" height="476" fill="#cfe3e8"/><rect width="360" height="476" fill="url(#mw)"/>${mapLand('m', 1)}
-    <g fill="url(#md)">${LAND.map(d => `<path d="${d}"/>`).join('')}</g>${lineSvg}
-    <g font-size="10" font-weight="900" letter-spacing="2" fill="${INK}" opacity=".65" paint-order="stroke" stroke="#fbf6ec" stroke-width="4">
-      <text x="250" y="20">BRONX</text><text x="276" y="118">QUEENS</text><text x="126" y="68" font-size="9">MANHATTAN</text><text x="276" y="468">BROOKLYN</text><text x="18" y="404" font-size="9">STATEN IS.</text></g>
+    ${mapBase('m')}
     ${pins}${bodega}</svg>`;
   const wrap = $('mapwrap'); const old = wrap.querySelector('svg'); if (old) old.remove();
   wrap.insertAdjacentHTML('afterbegin', svg);
@@ -922,6 +954,7 @@ function drawMap() {
     p.addEventListener('click', go); p.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); e.stopPropagation(); go(); } });
   });
   $('pieceCount').textContent = `${piecesCleared()} / ${C.PIECES_TOTAL} pieces`;
+  SEEN_CLEARED = cleared1;
 }
 function mapLineFor() {
   const n = piecesCleared();
