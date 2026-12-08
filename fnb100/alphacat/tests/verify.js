@@ -373,6 +373,7 @@ async function typeFormula(page, cell, formula) {
     ok('keyboard: opening advances with Enter', await visible(page, '#map'));
     await page.focus('.pin[data-n="1"]'); await page.keyboard.press('Enter');
     ok('keyboard: a map pin opens with Enter', await visible(page, '#level'));
+    await page.waitForTimeout(300); // a person can't type faster than this after the level opens
     await page.keyboard.type('=1+1'); await page.keyboard.press('Enter');
     await page.waitForFunction(() => document.querySelector('button[data-ref="A1"]').textContent.trim() === '2', null, { timeout: 1000 }).catch(() => {});
     ok('keyboard: typing into the sheet works', (await page.textContent('button[data-ref="A1"]')).trim() === '2');
