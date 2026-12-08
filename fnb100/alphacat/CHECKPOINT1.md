@@ -6,13 +6,14 @@ Status: waiting for Brett. Nothing past this checkpoint has been built.
 - Art direction: **B, renamed "Sticker City"** (Dec 8). Brett felt "Paper Route" was an outdated name; the look is unchanged.
 - Build approach: **split** (Dec 8). Opus 5.5 builds the mechanics, spreadsheet, saving and tests; Fable 5.2 does one focused pass on art, writing and game feel.
 - Game length: **2 pieces per location** (Dec 8), 28 pieces total, about 40 to 50 minutes. Maximum expected alpha becomes $560 (28 x $20); the hiring bar at 50% becomes $280. Rival milestones rescale [DEFAULT: 4, 10, 20, 28 pieces]. Which piece each location drops is decided level by level.
+- Level 1 setting: **Brooklyn e-bike repair shop** (Dec 8), replacing the sneaker resale shop. The student buys used delivery e-bikes, repairs them and resells them: holding period return and annualized return. Must verify before building: NYC has required e-bikes and batteries sold in the city to meet the UL safety standards since 2023 (my memory, not yet checked), so every bike in the scenario is a certified model.
 - Rival story gap: **no hire below the bar** (Dec 8). The rival's expected alpha is $0; below the bar, neither finalist is hired and the chain finds another lender.
 - Score meaning: **final mastery** (Dec 8). Unlimited retries with fresh numbers; credit carries over. Scores are expected to bunch near the top. This holds even if the game becomes a required summative final.
 - Integrity: **accept the AI-copying risk** (Dec 8), and rely on engagement. No timer. One speed bump: problem numbers cannot be highlighted or selected (CSS), while screen-reader labels stay. This does not block the clipboard, so it fits brief Section 12, item 5.
 - Course terms (Dec 8): **"holding period return" and "annualized return"** in Level 1. Use the correct finance term and define it in plain words the first time it appears: alpha and benchmark (opening line 9), leverage (line 11).
 - Rival name: **Max**, ungendered (Dec 8). On-screen lines use the name; "they/their" only where it reads clearly.
 - Chain name: **MegaDose** (Dec 8). Check against real businesses before Checkpoint 2.
-- Boroughs: **all five** (Dec 8). Brooklyn: bodega, 1 sneaker resale, 2 catering. Bronx: 3 credit union, 7 leasing office. Queens: 8 rent-to-own, 13 family kitchen table. Staten Island: 4 bank branch. Manhattan: 5, 6, 9, 10, 11, 12, 14. The map art is redrawn to match in Checkpoint 2. Neighborhood details still need research before those levels are built.
+- Boroughs: **all five** (Dec 8). Brooklyn: bodega, 1 e-bike repair shop, 2 catering. Bronx: 3 credit union, 7 leasing office. Queens: 8 rent-to-own, 13 family kitchen table. Staten Island: 4 bank branch. Manhattan: 5, 6, 9, 10, 11, 12, 14. The map art is redrawn to match in Checkpoint 2. Neighborhood details still need research before those levels are built.
 - Partner: **Ms. Chen** (Dec 8).
 - Firm name: **Empire Alpha Partners** (Dec 8). Check against real firms before Checkpoint 2.
 - Results-page line: **no grade words** (Dec 8): "Your score counts every piece you cleared, whether or not you got the job."

@@ -73,7 +73,7 @@
 </div>
 <script>
 const P = {
-  B:{x:236,y:330,t:"Mango's"}, 1:{x:300,y:296,t:'Sneaker resale'}, 2:{x:196,y:392}, 3:{x:270,y:50}, 4:{x:286,y:412},
+  B:{x:236,y:330,t:"Mango's"}, 1:{x:300,y:296,t:'E-bike shop'}, 2:{x:196,y:392}, 3:{x:270,y:50}, 4:{x:286,y:412},
   5:{x:150,y:90}, 6:{x:114,y:168}, 7:{x:326,y:352}, 8:{x:300,y:186}, 9:{x:118,y:234}, 10:{x:132,y:290},
   11:{x:184,y:196}, 12:{x:182,y:258}, 13:{x:236,y:446}, 14:{x:166,y:140}
 };
@@ -107,13 +107,13 @@ for (const k in P) {
     el('rect', {x: -30, y: 22, width: 60, height: 18, rx: 3, fill: '#1f1a17'}, grp);
     const t = el('text', {y: 35, 'text-anchor': 'middle', 'font-size': 11, 'font-weight': 900, fill: '#ffd9a8'}, grp); t.textContent = "MANGO'S";
   } else if (k === '1') {
-    grp.setAttribute('aria-label', 'Stop 1: Sneaker resale. Open.');
+    grp.setAttribute('aria-label', 'Stop 1: E-bike repair shop. Open.');
     el('rect', {x: -14, y: -14, width: 32, height: 32, rx: 6, fill: '#1f1a17'}, grp);
     el('rect', {x: -18, y: -18, width: 32, height: 32, rx: 6, fill: '#fffaf0', stroke: '#1f1a17', 'stroke-width': 3}, grp);
     const t = el('text', {x: -2, y: 4, 'text-anchor': 'middle', 'font-size': 17, 'font-weight': 900, fill: '#e8661c'}, grp); t.textContent = '1';
     const tag = el('g', {transform: 'translate(-6 -44) rotate(-6)'}, grp);
     el('rect', {x: -60, y: -2, width: 120, height: 22, rx: 3, fill: '#ffd9a8', stroke: '#1f1a17', 'stroke-width': 2.5}, tag);
-    const l = el('text', {y: 13, 'text-anchor': 'middle', 'font-size': 12, 'font-weight': 900}, tag); l.textContent = '👟 SNEAKER RESALE';
+    const l = el('text', {y: 13, 'text-anchor': 'middle', 'font-size': 12, 'font-weight': 900}, tag); l.textContent = '🚲 E-BIKE SHOP';
   } else {
     grp.setAttribute('aria-label', `Stop ${k}. Coming soon.`);
     el('rect', {x: -12, y: -12, width: 24, height: 24, rx: 5, fill: '#efe6d4', stroke: '#1f1a17', 'stroke-width': 2, 'stroke-dasharray': '4 3'}, grp);
