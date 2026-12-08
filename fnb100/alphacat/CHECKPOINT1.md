@@ -2,6 +2,9 @@
 
 Status: waiting for Brett. Nothing past this checkpoint has been built.
 
+**Decisions so far**
+- Art direction: **B, renamed "Sticker City"** (Dec 8). Brett felt "Paper Route" was an outdated name; the look is unchanged.
+
 Names in **[brackets]** are placeholders until Brett picks them (brief Section 15). Every on-screen line in this file is at most 15 words. I checked that by script.
 
 ---
@@ -20,8 +23,8 @@ File: `map-sample-A-night-caper.html` / `.png`
 - **Locations:** each level is a lit interior seen through a window, with its own accent color (sneaker shop: neon pink; bond desk: green screens).
 - **Risk:** dark screens are harder to read in sunlight on a subway platform, and it takes more work to keep every label at AA contrast.
 
-### Direction B: "Paper Route"
-File: `map-sample-B-paper-route.html` / `.png`
+### Direction B: "Sticker City"
+File: `map-sample-B-sticker-city.html` / `.png`
 
 - **Mood:** a daytime zine or sticker book about the city. Cream paper, thick ink outlines, hard drop shadows, and a halftone dot texture.
 - **Color:** four bright route lines (orange, teal, purple, gold) on cream. The map reads like a transit diagram: straight lines and 45-degree turns. It uses numbered square stops, not any real transit system's symbols.
