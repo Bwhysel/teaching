@@ -9,6 +9,9 @@ Status: waiting for Brett. Nothing past this checkpoint has been built.
 - Integrity: **accept the AI-copying risk** (Dec 8), and rely on engagement. No timer. One speed bump: problem numbers cannot be highlighted or selected (CSS), while screen-reader labels stay. This does not block the clipboard, so it fits brief Section 12, item 5.
 - Course terms (Dec 8): **"holding period return" and "annualized return"** in Level 1. Use the correct finance term and define it in plain words the first time it appears: alpha and benchmark (opening line 9), leverage (line 11).
 - Rival name: **Max**, ungendered (Dec 8). On-screen lines use the name; "they/their" only where it reads clearly.
+- Chain name: **MegaDose** (Dec 8). Check against real businesses before Checkpoint 2.
+- Partner: **Ms. Chen** (Dec 8).
+- Firm name: **Empire Alpha Partners** (Dec 8). Check against real firms before Checkpoint 2.
 - Results-page line: **no grade words** (Dec 8): "Your score counts every piece you cleared, whether or not you got the job."
 
 Names in **[brackets]** are placeholders until Brett picks them (brief Section 15). Every on-screen line in this file is at most 15 words. I checked that by script.
@@ -56,14 +59,14 @@ Format: each line is one tap. "Visual" lines are not shown as text. Each beat wi
 |---|---|---|---|
 | 1 | Night. A Brooklyn corner in the rain. One bodega glows. Title: ALPHA CAT. | — | — |
 | 2 | Mango on the counter pushes a pen off the edge. | Mango (smug) | Quiet night. My favorite kind. |
-| 3 | Close-up: a notice taped to the door. "DEMOLITION. Future home of [CHAIN]." | Mango (startled) | Demolition? They want a drugstore where my counter is? |
-| 4 | Your phone buzzes on the counter. Email card from [FIRM]: "Final interview: Junior Portfolio Manager." | Mango | Hey. That's you. You're a finalist. |
-| 5 | Glass lobby, high floor. A partner [NAME TBD] stands at the window. | Partner | Whoever gets this job decides where our money goes. |
-| 6 | Partner gestures at a screen: two cards, [CHAIN] and a small shop. | Partner | That includes a loan for a drugstore chain, or a corner store. |
-| 7 | Two portfolio cards appear, each "$10,000." | Partner | Each finalist gets a $10,000 practice portfolio. |
-| 8 | A map of the city unfolds behind her with 14 dots. | Partner | Visit 14 businesses. Make the calls a portfolio manager makes. |
-| 9 | Two lines on a chart: "Benchmark (index fund)" and "You." The gap between them glows. | Partner | We judge you on alpha: your return above the benchmark, an index fund. |
-| 10 | The gap shrinks and grows like dice rolling. | Partner | Skill earns alpha. Luck moves the results, but we don't grade luck. |
+| 3 | Close-up: a notice taped to the door. "DEMOLITION. Future home of MegaDose." | Mango (startled) | Demolition? They want a drugstore where my counter is? |
+| 4 | Your phone buzzes on the counter. Email card from Empire Alpha Partners: "Final interview: Junior Portfolio Manager." | Mango | Hey. That's you. You're a finalist. |
+| 5 | Glass lobby, high floor. Ms. Chen, a partner, stands at the window. | Ms. Chen | Whoever gets this job decides where our money goes. |
+| 6 | Ms. Chen gestures at a screen: two cards, MegaDose and a small shop. | Ms. Chen | That includes a loan for a drugstore chain, or a corner store. |
+| 7 | Two portfolio cards appear, each "$10,000." | Ms. Chen | Each finalist gets a $10,000 practice portfolio. |
+| 8 | A map of the city unfolds behind her with 14 dots. | Ms. Chen | Visit 14 businesses. Make the calls a portfolio manager makes. |
+| 9 | Two lines on a chart: "Benchmark (index fund)" and "You." The gap between them glows. | Ms. Chen | We judge you on alpha: your return above the benchmark, an index fund. |
+| 10 | The gap shrinks and grows like dice rolling. | Ms. Chen | Skill earns alpha. Luck moves the results, but we don't grade luck. |
 | 11 | The elevator opens. Max: tall, slick hair, sharp suit, sunglasses indoors, phone out. | Max | Relax. I borrowed $40,000 extra. It's called leverage. |
 | 12 | Max taps their card: $10,000 becomes $50,000. | Max | Bigger bets, bigger returns. That's the whole job. |
 | 13 | Mango, unimpressed, on your shoulder. | Mango (unimpressed) | Bigger losses too. Max skipped that part. |
@@ -103,20 +106,20 @@ In the full game this beat moves to the milestone triggers (5, 15, 30, 42 pieces
 
 | # | Visual | Speaker | Line |
 |---|---|---|---|
-| 1 | The boardroom. Two tall bars: realized value for you and for Max. Max's is taller. | Partner | These bars show results. Results include luck. |
-| 2 | The bars turn into expected alpha. Max's bar drops to zero. | Partner | Now we remove the luck. This is expected alpha: skill only. |
+| 1 | The boardroom. Two tall bars: realized value for you and for Max. Max's is taller. | Ms. Chen | These bars show results. Results include luck. |
+| 2 | The bars turn into expected alpha. Max's bar drops to zero. | Ms. Chen | Now we remove the luck. This is expected alpha: skill only. |
 | 3 | Max stands up. | Max (startled) | That was strategy, not luck! |
-| 4 | — | Partner | Strategy you can't repeat is luck. Your skill: zero dollars. |
-| 5 | A dashed line appears across the chart, labeled "Hiring bar: $420." | Partner | We hire only above this line. No exceptions. |
-| 6 | Max sits down slowly and takes off their sunglasses. | Partner | Max, you're not ready. You're out. |
+| 4 | — | Ms. Chen | Strategy you can't repeat is luck. Your skill: zero dollars. |
+| 5 | A dashed line appears across the chart, labeled "Hiring bar: $420." | Ms. Chen | We hire only above this line. No exceptions. |
+| 6 | Max sits down slowly and takes off their sunglasses. | Ms. Chen | Max, you're not ready. You're out. |
 
 ### B4. Win ending (bright and warm)
 
 | # | Visual | Speaker | Line |
 |---|---|---|---|
-| 7 | Your bar rises past the dashed line. Confetti made of tiny receipts. | Partner | Your skill earned $[X]. You cleared the bar. The job is yours. |
-| 8 | The two cards again: [CHAIN] and Mango's bodega. The student taps one. | Partner | Your first call. Where does our money go? |
-| 9 | If the student taps [CHAIN]: | Mango (unimpressed) | Really? Try again. I'm watching you. |
+| 7 | Your bar rises past the dashed line. Confetti made of tiny receipts. | Ms. Chen | Your skill earned $[X]. You cleared the bar. The job is yours. |
+| 8 | The two cards again: MegaDose and Mango's bodega. The student taps one. | Ms. Chen | Your first call. Where does our money go? |
+| 9 | If the student taps MegaDose: | Mango (unimpressed) | Really? Try again. I'm watching you. |
 | 10 | Morning. The bodega has a new awning, a bigger window, and neighbors outside. | Mango (proud) | New awning. New freezer. Same cat. |
 | 11 | Mango naps in the sun on a new stool. | Mango (proud) | You did the math. I did the attitude. |
 | 12 | Button: "Write your reflection" | — | — |
@@ -125,11 +128,11 @@ In the full game this beat moves to the milestone triggers (5, 15, 30, 42 pieces
 
 | # | Visual | Speaker | Line |
 |---|---|---|---|
-| 7 | Your bar stops below the dashed line. The gap is labeled "$[gap]." | Partner | Your skill earned $[X]. Close, but not over the bar yet. |
-| 8 | — | Partner | We're not hiring anyone this round. |
+| 7 | Your bar stops below the dashed line. The gap is labeled "$[gap]." | Ms. Chen | Your skill earned $[X]. Close, but not over the bar yet. |
+| 8 | — | Ms. Chen | We're not hiring anyone this round. |
 | 9 | Max's phone buzzes. Max smirks at the screen. | Max | My client found another lender. The drugstore goes ahead anyway. |
 | 10 | Mango, on your shoulder. | Mango (unimpressed) | Max didn't win. Max just didn't lose alone. |
-| 11 | Dawn. A crane at the bodega. The awning comes down. A [CHAIN] banner goes up. | — | — |
+| 11 | Dawn. A crane at the bodega. The awning comes down. A MegaDose banner goes up. | — | — |
 | 12 | Mango on the curb beside a cardboard box. | Mango | Well. I always wanted to see Queens. |
 | 13 | Mango turns to face you. A gold card fades in. | Card | Not over. Go back and clear more pieces. |
 | 14 | — | Mango (smug) | Your credit stays. Clear the bar and the firm funds us. |
