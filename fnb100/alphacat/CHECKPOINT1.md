@@ -8,6 +8,7 @@ Status: waiting for Brett. Nothing past this checkpoint has been built.
 - Score meaning: **final mastery** (Dec 8). Unlimited retries with fresh numbers; credit carries over. Scores are expected to bunch near the top. This holds even if the game becomes a required summative final.
 - Integrity: **accept the AI-copying risk** (Dec 8), and rely on engagement. No timer. One speed bump: problem numbers cannot be highlighted or selected (CSS), while screen-reader labels stay. This does not block the clipboard, so it fits brief Section 12, item 5.
 - Course terms (Dec 8): **"holding period return" and "annualized return"** in Level 1. Use the correct finance term and define it in plain words the first time it appears: alpha and benchmark (opening line 9), leverage (line 11).
+- Rival name: **Max**, ungendered (Dec 8). On-screen lines use the name; "they/their" only where it reads clearly.
 - Results-page line: **no grade words** (Dec 8): "Your score counts every piece you cleared, whether or not you got the job."
 
 Names in **[brackets]** are placeholders until Brett picks them (brief Section 15). Every on-screen line in this file is at most 15 words. I checked that by script.
@@ -63,10 +64,10 @@ Format: each line is one tap. "Visual" lines are not shown as text. Each beat wi
 | 8 | A map of the city unfolds behind her with 14 dots. | Partner | Visit 14 businesses. Make the calls a portfolio manager makes. |
 | 9 | Two lines on a chart: "Benchmark (index fund)" and "You." The gap between them glows. | Partner | We judge you on alpha: your return above the benchmark, an index fund. |
 | 10 | The gap shrinks and grows like dice rolling. | Partner | Skill earns alpha. Luck moves the results, but we don't grade luck. |
-| 11 | The elevator opens. [RIVAL]: tall, slick hair, sunglasses indoors, phone out. | [RIVAL] | Relax. I borrowed $40,000 extra. It's called leverage. |
-| 12 | He taps his card: $10,000 becomes $50,000. | [RIVAL] | Bigger bets, bigger returns. That's the whole job. |
-| 13 | Mango, unimpressed, on your shoulder. | Mango (unimpressed) | Bigger losses too. He skipped that part. |
-| 14 | [RIVAL] glances at the small shop card. | [RIVAL] | That corner store? My client wants that block. Nothing personal. |
+| 11 | The elevator opens. Max: tall, slick hair, sharp suit, sunglasses indoors, phone out. | Max | Relax. I borrowed $40,000 extra. It's called leverage. |
+| 12 | Max taps their card: $10,000 becomes $50,000. | Max | Bigger bets, bigger returns. That's the whole job. |
+| 13 | Mango, unimpressed, on your shoulder. | Mango (unimpressed) | Bigger losses too. Max skipped that part. |
+| 14 | Max glances at the small shop card. | Max | That corner store? My client wants that block. Nothing personal. |
 | 15 | Back at the bodega. Mango jumps onto the map. | Mango (smug) | I know every corner of this city. Always right, never free. |
 | 16 | The map screen. Pin 1 glows. | Caption | Tap a pin to start. |
 
@@ -77,24 +78,24 @@ Notes:
 
 ### B2. Rival interruption after Level 1 (slice only)
 
-Visual: a text message slides down over the map. [RIVAL]'s chat bubble sits beside a tiny chart of his portfolio jumping up. Then Mango answers in her own bubble. The BROCK chip on the status bar then counts up past YOU.
+Visual: a text message slides down over the map. Max's chat bubble sits beside a tiny chart of Max's portfolio jumping up. Then Mango answers in her own bubble. The MAX chip on the status bar then counts up past YOU.
 
 The game picks the first matching case from the top:
 
-| Case | [RIVAL] | Mango |
+| Case | Max | Mango |
 |---|---|---|
-| Market luck was good for you | Nice luck today. Don't confuse luck with skill. | Funny. That's exactly his problem. |
+| Market luck was good for you | Nice luck today. Don't confuse luck with skill. | Funny. That's exactly Max's problem. |
 | Market luck was bad for you | Down already? You should borrow more, like me. | Borrowing more makes losses bigger too. Your skill still counted. |
 | Used one or more hints | You paid the cat for help? I never pay for advice. | Paying $50 for help is cheap. Being wrong with $50,000 isn't. |
 | Missed a piece | Missed one? I already picked out my new desk. | Retries are free, and the numbers are new. Go again. |
-| Cleared all 3, no hints | Three for three? Cute. I made $1,900 today. | He made it with borrowed money. You made it with math. |
+| Cleared all 3, no hints | Three for three? Cute. I made $1,900 today. | Max made it with borrowed money. You made it with math. |
 
 Alternate lines for repeat play (same cases, in order):
-- Good luck: "Lucky day, huh? Enjoy it. It won't last." / Mango: "He's right about luck. He just never applies it to himself."
-- Bad luck: "Ouch. Maybe finance isn't a careful person's game." / Mango: "Careful is the game. Ask him again in a month."
-- Hints: "Asking a cat for help. Bold strategy." / Mango: "I'm the best help in Brooklyn. He's just jealous."
-- Missed: "Take your time. I'll keep your seat warm. Wait, it's mine." / Mango: "Ignore him. A miss costs nothing here. Try again."
-- All 3: "Fine. You can do math. Can you take risks?" / Mango: "He thinks risk is a skill. It's a cost."
+- Good luck: "Lucky day, huh? Enjoy it. It won't last." / Mango: "Max is right about luck. Just never about Max."
+- Bad luck: "Ouch. Maybe finance isn't a careful person's game." / Mango: "Careful is the game. Ask Max again in a month."
+- Hints: "Asking a cat for help. Bold strategy." / Mango: "I'm the best help in Brooklyn. Max is just jealous."
+- Missed: "Take your time. I'll keep your seat warm. Wait, it's mine." / Mango: "Ignore Max. A miss costs nothing here. Try again."
+- All 3: "Fine. You can do math. Can you take risks?" / Mango: "Max thinks risk is a skill. It's a cost."
 
 In the full game this beat moves to the milestone triggers (5, 15, 30, 42 pieces). The slice only has 3 pieces, so it fires at the end of Level 1 instead.
 
@@ -102,12 +103,12 @@ In the full game this beat moves to the milestone triggers (5, 15, 30, 42 pieces
 
 | # | Visual | Speaker | Line |
 |---|---|---|---|
-| 1 | The boardroom. Two tall bars: realized value for you and for [RIVAL]. His is taller. | Partner | These bars show results. Results include luck. |
-| 2 | The bars turn into expected alpha. His bar drops to zero. | Partner | Now we remove the luck. This is expected alpha: skill only. |
-| 3 | [RIVAL] stands up. | [RIVAL] (startled) | That was strategy, not luck! |
+| 1 | The boardroom. Two tall bars: realized value for you and for Max. Max's is taller. | Partner | These bars show results. Results include luck. |
+| 2 | The bars turn into expected alpha. Max's bar drops to zero. | Partner | Now we remove the luck. This is expected alpha: skill only. |
+| 3 | Max stands up. | Max (startled) | That was strategy, not luck! |
 | 4 | — | Partner | Strategy you can't repeat is luck. Your skill: zero dollars. |
 | 5 | A dashed line appears across the chart, labeled "Hiring bar: $420." | Partner | We hire only above this line. No exceptions. |
-| 6 | [RIVAL] sits down slowly and takes off his sunglasses. | Partner | [RIVAL], you're not ready. You're out. |
+| 6 | Max sits down slowly and takes off their sunglasses. | Partner | Max, you're not ready. You're out. |
 
 ### B4. Win ending (bright and warm)
 
@@ -126,15 +127,15 @@ In the full game this beat moves to the milestone triggers (5, 15, 30, 42 pieces
 |---|---|---|---|
 | 7 | Your bar stops below the dashed line. The gap is labeled "$[gap]." | Partner | Your skill earned $[X]. Close, but not over the bar yet. |
 | 8 | — | Partner | We're not hiring anyone this round. |
-| 9 | [RIVAL]'s phone buzzes. He smirks at the screen. | [RIVAL] | My client found another lender. The drugstore goes ahead anyway. |
-| 10 | Mango, on your shoulder. | Mango (unimpressed) | He didn't win. He just didn't lose alone. |
+| 9 | Max's phone buzzes. Max smirks at the screen. | Max | My client found another lender. The drugstore goes ahead anyway. |
+| 10 | Mango, on your shoulder. | Mango (unimpressed) | Max didn't win. Max just didn't lose alone. |
 | 11 | Dawn. A crane at the bodega. The awning comes down. A [CHAIN] banner goes up. | — | — |
 | 12 | Mango on the curb beside a cardboard box. | Mango | Well. I always wanted to see Queens. |
 | 13 | Mango turns to face you. A gold card fades in. | Card | Not over. Go back and clear more pieces. |
 | 14 | — | Mango (smug) | Your credit stays. Clear the bar and the firm funds us. |
 | 15 | Two buttons: "Back to the map" and "Write your reflection." | — | — |
 
-Note: the rival's expected alpha is fixed at $0 (decided Dec 8). His whole lead was leverage and luck. It never affects the student's grade or ending.
+Note: the rival's expected alpha is fixed at $0 (decided Dec 8). Their whole lead was leverage and luck. It never affects the student's grade or ending.
 
 ### B6. Reflection and results (exempt from the 20-word limit)
 
