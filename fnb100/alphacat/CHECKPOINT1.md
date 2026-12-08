@@ -7,6 +7,7 @@ Status: waiting for Brett. Nothing past this checkpoint has been built.
 - Rival story gap: **no hire below the bar** (Dec 8). The rival's expected alpha is $0; below the bar, neither finalist is hired and the chain finds another lender.
 - Score meaning: **final mastery** (Dec 8). Unlimited retries with fresh numbers; credit carries over. Scores are expected to bunch near the top. This holds even if the game becomes a required summative final.
 - Integrity: **accept the AI-copying risk** (Dec 8), and rely on engagement. No timer. One speed bump: problem numbers cannot be highlighted or selected (CSS), while screen-reader labels stay. This does not block the clipboard, so it fits brief Section 12, item 5.
+- Course terms (Dec 8): **"holding period return," "annualized return," "index fund"** on screen. "Alpha" and "leverage" are game terms, defined on first use. No "benchmark" on screen.
 - Results-page line: **no grade words** (Dec 8): "Your score counts every piece you cleared, whether or not you got the job."
 
 Names in **[brackets]** are placeholders until Brett picks them (brief Section 15). Every on-screen line in this file is at most 15 words. I checked that by script.
@@ -60,7 +61,7 @@ Format: each line is one tap. "Visual" lines are not shown as text. Each beat wi
 | 6 | Partner gestures at a screen: two cards, [CHAIN] and a small shop. | Partner | That includes a loan for a drugstore chain, or a corner store. |
 | 7 | Two portfolio cards appear, each "$10,000." | Partner | Each finalist gets a $10,000 practice portfolio. |
 | 8 | A map of the city unfolds behind her with 14 dots. | Partner | Visit 14 businesses. Make the calls a portfolio manager makes. |
-| 9 | Two lines on a chart: "Benchmark: an index fund" and "You." The gap between them glows. | Partner | We judge you on alpha: the return you earn above an index fund. |
+| 9 | Two lines on a chart: "Index fund" and "You." The gap between them glows. | Partner | We judge you on alpha: the return you earn above an index fund. |
 | 10 | The gap shrinks and grows like dice rolling. | Partner | Skill earns alpha. Luck moves the results, but we don't grade luck. |
 | 11 | The elevator opens. [RIVAL]: tall, slick hair, sunglasses indoors, phone out. | [RIVAL] | Relax. I borrowed $40,000 extra. It's called leverage. |
 | 12 | He taps his card: $10,000 becomes $50,000. | [RIVAL] | Bigger bets, bigger returns. That's the whole job. |
@@ -71,7 +72,7 @@ Format: each line is one tap. "Visual" lines are not shown as text. Each beat wi
 
 Notes:
 - Line 15 is the spec's front-page "Mango can help" line, worded for a paid adviser ("Always right, never free").
-- Line 9 defines alpha the first time it appears. "Benchmark" appears once on screen, attached to "index fund."
+- Line 9 defines alpha the first time it appears. The word "benchmark" never appears on screen; the game says "index fund," which is the course's term.
 - Line 11 defines leverage by example ("borrowed $40,000 extra"). That is the only definition the student needs before the rival scenes.
 
 ### B2. Rival interruption after Level 1 (slice only)
@@ -148,7 +149,7 @@ Note: the rival's expected alpha is fixed at $0 (decided Dec 8). His whole lead 
 1. **Rival story gap: decided (Dec 8).** Fix 2: the firm hires only above the bar. Below it, no one is hired, and the chain finds another lender. Written into B3 to B5.
 2. **Placeholder names.** I need the rival, the chain, the firm and the partner. I have not checked any name against real businesses. Please pick names, and I will check them before Checkpoint 2.
 3. **Results-page wording: decided (Dec 8).** No grade words, so it follows the spec: "Your score counts every piece you cleared, whether or not you got the job."
-4. **Course terms (spec rule added Nov 26).** "Alpha," "benchmark," "expected alpha," and "leverage" are game terms, and I don't know whether the FNB 100 textbook or slides use them. I also need the Module 1 slides' exact terms for "holding period return" and "annualized return" before I write Level 1's on-screen labels.
+4. **Course terms: decided (Dec 8).** Level 1 uses "holding period return" and "annualized return." The course uses "index fund" but not "alpha," "benchmark," or "leverage." Alpha and leverage are defined on first use (opening lines 9 and 11) and will be listed in the build report as non-course terms. "Benchmark" is replaced by "index fund" on screen.
 5. **Your uploaded `GAME_DESIGN_SYSTEM.md` is older** (Nov 22) than the repo copy (Nov 26). I followed the repo copy.
 6. **Borough balance (a push-back, not needed for the slice).** The brief puts 5 of the 14 locations in Brooklyn and none in Queens or Staten Island. Many BMCC students live in Queens and the Bronx. You could move one or two Brooklyn locations (for example, the kitchen table or the rent-to-own store) to Queens. The samples above put rent-to-own in Queens to show the idea.
 7. **For later (Level 9 research):** the Fed's rate-setting committee meets in Washington, not at the New York Fed. A "Conference room at the Fed" in Manhattan would need checking or rewording. This does not affect the slice.
