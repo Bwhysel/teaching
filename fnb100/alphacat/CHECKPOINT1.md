@@ -7,6 +7,7 @@ Status: waiting for Brett. Nothing past this checkpoint has been built.
 - Rival story gap: **no hire below the bar** (Dec 8). The rival's expected alpha is $0; below the bar, neither finalist is hired and the chain finds another lender.
 - Score meaning: **final mastery** (Dec 8). Unlimited retries with fresh numbers; credit carries over. Scores are expected to bunch near the top. This holds even if the game becomes a required summative final.
 - Integrity: **accept the AI-copying risk** (Dec 8), and rely on engagement. No timer. One speed bump: problem numbers cannot be highlighted or selected (CSS), while screen-reader labels stay. This does not block the clipboard, so it fits brief Section 12, item 5.
+- Results-page line: **no grade words** (Dec 8): "Your score counts every piece you cleared, whether or not you got the job."
 
 Names in **[brackets]** are placeholders until Brett picks them (brief Section 15). Every on-screen line in this file is at most 15 words. I checked that by script.
 
@@ -137,7 +138,7 @@ Note: the rival's expected alpha is fixed at $0 (decided Dec 8). His whole lead 
 ### B6. Reflection and results (exempt from the 20-word limit)
 
 - **Reflection prompt:** "In 2 to 3 sentences: describe a moment in the game when a good result was not the same as a good decision. What would you do differently with real money?"
-- **Results line on the grade:** "Your extra credit depends only on your expected alpha. The ending does not change it."
+- **Results line on the score (decided Dec 8):** "Your score counts every piece you cleared, whether or not you got the job." No grade words, and no word "ending."
 - **Screenshot line:** "Take a screenshot of this page and submit it in Brightspace. ⓘ" (the spec's screenshot-help ⓘ for iPhone, Android, Windows, Mac, Chromebook).
 
 ---
@@ -146,7 +147,7 @@ Note: the rival's expected alpha is fixed at $0 (decided Dec 8). His whole lead 
 
 1. **Rival story gap: decided (Dec 8).** Fix 2: the firm hires only above the bar. Below it, no one is hired, and the chain finds another lender. Written into B3 to B5.
 2. **Placeholder names.** I need the rival, the chain, the firm and the partner. I have not checked any name against real businesses. Please pick names, and I will check them before Checkpoint 2.
-3. **Spec conflict: "no grade language" on the results page.** The design system says results pages use no grade language. The brief requires the line "Your extra credit depends only on your expected alpha." I kept the brief's line because it prevents a real misunderstanding. Please confirm.
+3. **Results-page wording: decided (Dec 8).** No grade words, so it follows the spec: "Your score counts every piece you cleared, whether or not you got the job."
 4. **Course terms (spec rule added Nov 26).** "Alpha," "benchmark," "expected alpha," and "leverage" are game terms, and I don't know whether the FNB 100 textbook or slides use them. I also need the Module 1 slides' exact terms for "holding period return" and "annualized return" before I write Level 1's on-screen labels.
 5. **Your uploaded `GAME_DESIGN_SYSTEM.md` is older** (Nov 22) than the repo copy (Nov 26). I followed the repo copy.
 6. **Borough balance (a push-back, not needed for the slice).** The brief puts 5 of the 14 locations in Brooklyn and none in Queens or Staten Island. Many BMCC students live in Queens and the Bronx. You could move one or two Brooklyn locations (for example, the kitchen table or the rent-to-own store) to Queens. The samples above put rent-to-own in Queens to show the idea.
