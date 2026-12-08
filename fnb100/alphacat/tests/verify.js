@@ -221,7 +221,7 @@ async function typeFormula(page, cell, formula) {
     ok('a hint costs $50 once, even on a double tap', before - after === 50, `${before} -> ${after}`);
     // piece a
     await placeChip(page, 'PAID', 'A1'); await placeChip(page, 'SOLD', 'A2');
-    ok('guide moves to step 2 after placing a tag', (await page.textContent('#scene')).includes('2. In another cell'));
+    ok('guide moves to step 2 after placing a tag', (await page.textContent('#scene')).includes('2. In an empty cell'));
     await typeFormula(page, 'A3', '=(A2-A1)/A1');
     ok('sheet computes the formula', Math.abs(await page.evaluate(() => AC.makeSheet(AC.S.attempt.cells).value('A3')) - d.hpr) < 1e-9);
     ok('cell display fits the column (8 characters or fewer)', (await page.textContent('button[data-ref="A3"]')).trim().length <= 8);

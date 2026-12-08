@@ -222,7 +222,7 @@ textarea { width: 100%; min-height: 150px; border: 2.5px solid var(--ink); borde
     </div>
     <div class="panel">
       <div class="mango-face" id="mapMango" aria-hidden="true"></div>
-      <div class="bubble left" id="mapLine" aria-live="polite">Map's yours. Pick a stop. I'll be right here, judging.</div>
+      <div class="bubble left" id="mapLine" aria-live="polite">Pick a stop on the map. I'll be right here, judging you.</div>
     </div>
   </section>
 
@@ -714,7 +714,7 @@ function sceneSVG(name, ctx) {
     case 'crane': bg = '#e3d3c4'; body = skyline(260, '#c4b3a3') + `<path d="M250 380V40H70 M250 40l40 0 M250 70L90 40" stroke="#d1a21a" stroke-width="10" fill="none"/><path d="M110 40v120" stroke="${INK}" stroke-width="3"/><circle cx="110" cy="180" r="22" fill="#4a413a" stroke="${INK}" stroke-width="3"/>` +
       storefront(60, 230, 160, 140, { sign: "MANGO'S" }).replace('<g>', '<g opacity=".75">') + `<rect x="40" y="198" width="230" height="36" rx="4" fill="#1f6f6f" stroke="${INK}" stroke-width="3"/><text x="155" y="221" text-anchor="middle" font-size="15" font-weight="900" fill="#fff">COMING SOON: MegaDose</text><rect x="0" y="370" width="360" height="50" fill="#9c958a"/>`; break;
     case 'curb': bg = '#e3d3c4'; body = `<rect x="0" y="300" width="360" height="120" fill="#9c958a" stroke="${INK}" stroke-width="3"/><rect x="0" y="290" width="360" height="16" fill="#c4bcb0" stroke="${INK}" stroke-width="2"/><rect x="200" y="220" width="110" height="80" fill="#c99a5b" stroke="${INK}" stroke-width="3"/><path d="M200 220l20-20h70l20 20" fill="#d9ad6f" stroke="${INK}" stroke-width="3"/>`; break;
-    case 'gold': bg = '#f4ecdc'; body = `<rect x="50" y="110" width="260" height="170" rx="14" fill="#d1a21a" stroke="${INK}" stroke-width="4"/><text x="180" y="185" text-anchor="middle" font-size="26" font-weight="900">Not over.</text><text x="180" y="222" text-anchor="middle" font-size="15" font-weight="800">Go back and clear more pieces.</text>`; break;
+    case 'gold': bg = '#f4ecdc'; body = `<rect x="50" y="110" width="260" height="170" rx="14" fill="#d1a21a" stroke="${INK}" stroke-width="4"/><text x="180" y="185" text-anchor="middle" font-size="26" font-weight="900">It's not over.</text><text x="180" y="222" text-anchor="middle" font-size="15" font-weight="800">Go back and clear more pieces.</text>`; break;
     case 'text': bg = '#dfe9ee'; body = office(false) + `<rect x="30" y="40" width="300" height="230" rx="16" fill="#fffaf0" stroke="${INK}" stroke-width="3"/><circle cx="62" cy="76" r="18" fill="#d7e4f2" stroke="${INK}" stroke-width="2"/><text x="62" y="81" text-anchor="middle" font-size="14">🕶</text><text x="90" y="82" font-size="15" font-weight="900">Max</text>
       <path d="M60 230 L110 200 L150 215 L200 150 L240 170 L300 100" stroke="#b3261e" stroke-width="5" fill="none"/><path d="M290 100h12v12" stroke="#b3261e" stroke-width="5" fill="none"/>`; break;
   }
@@ -766,31 +766,31 @@ function pick(arr, key) { // random variant, avoiding the last one shown
    ===================================================================== */
 const OPENING = [
   { s: 'bodegaNight', title: true, line: '', who: '' },
-  { s: 'bodegaIn', pen: true, who: 'Mango', line: 'Quiet night. My favorite kind.', chars: [{ c: 'mango', pose: 'smug', x: 110, y: 200, s: 140 }] },
-  { s: 'notice', who: 'Mango', line: 'Demolition? They want a drugstore where my counter is?', chars: [{ c: 'mango', pose: 'startled', x: 240, y: 300, s: 110 }] },
-  { s: 'phone', who: 'Mango', line: "Hey. That's you. You're a finalist.", chars: [{ c: 'mango', pose: 'smug', x: 250, y: 300, s: 100 }] },
-  { s: 'lobby', who: 'Ms. Chen', line: "The new hire's first assignment: a memo on one loan request.", chars: [{ c: 'chen', x: 120, y: 140 }] },
-  { s: 'screen', who: 'Ms. Chen', line: 'MegaDose wants a loan to buy a Brooklyn block. Your memo guides our vote.', chars: [{ c: 'chen', pose: 'explain', x: 10, y: 170 }] },
-  { s: 'cards', who: 'Ms. Chen', line: 'Each finalist gets a $10,000 practice portfolio.' },
-  { s: 'citymap', who: 'Ms. Chen', line: 'Visit 14 businesses. Make the calls a good analyst makes.' },
-  { s: 'chart', who: 'Ms. Chen', line: 'We judge you on alpha: your return above the benchmark, an index fund.' },
-  { s: 'chartDice', who: 'Ms. Chen', line: "Skill earns alpha. Luck moves the results, but we don't grade luck." },
-  { s: 'elevator', who: 'Max', line: "Relax. I borrowed $40,000 extra. It's called leverage.", chars: [{ c: 'max', x: 120, y: 105 }] },
-  { s: 'card50k', who: 'Max', line: "Bigger bets, bigger returns. That's the whole job." },
-  { s: 'lobby', who: 'Mango', line: 'Bigger losses too. Max skipped that part.', chars: [{ c: 'max', x: 30, y: 140 }, { c: 'mango', pose: 'unimpressed', x: 220, y: 280, s: 120 }] },
-  { s: 'flashback', who: 'Max', line: 'That bodega? That cat ruined my best suit.' },
-  { s: 'lobby', who: 'Mango', line: 'One coffee. Three years ago. Let it go.', chars: [{ c: 'max', x: 30, y: 140, pose: 'startled' }, { c: 'mango', pose: 'unimpressed', x: 220, y: 280, s: 120 }] },
-  { s: 'lobby', who: 'Max', line: 'My memo will say whatever gets it torn down.', chars: [{ c: 'max', x: 120, y: 140 }] },
-  { s: 'lobby', who: 'Mango', line: "That's not analysis. That's making things up.", chars: [{ c: 'mango', pose: 'startled', x: 110, y: 230, s: 150 }] },
-  { s: 'bodegaIn', who: 'Mango', line: 'I know every corner of this city. Always right, never free.', chars: [{ c: 'mango', pose: 'smug', x: 110, y: 200, s: 140 }] },
-  { s: 'citymap', who: '', line: 'Tap a pin to start.' }
+  { s: 'bodegaIn', pen: true, who: 'Mango', line: 'Nice and quiet tonight. Just how I like it.', chars: [{ c: 'mango', pose: 'smug', x: 110, y: 200, s: 140 }] },
+  { s: 'notice', who: 'Mango', line: 'Demolition? They want to tear down my store for a drugstore?', chars: [{ c: 'mango', pose: 'startled', x: 240, y: 300, s: 110 }] },
+  { s: 'phone', who: 'Mango', line: "Hey, that's you! You made it to the final interview.", chars: [{ c: 'mango', pose: 'smug', x: 250, y: 300, s: 100 }] },
+  { s: 'lobby', who: 'Ms. Chen', line: 'Whoever we hire will start by writing a memo on one loan request.', chars: [{ c: 'chen', x: 120, y: 140 }] },
+  { s: 'screen', who: 'Ms. Chen', line: 'MegaDose wants a loan to buy a Brooklyn block. Your memo helps us decide.', chars: [{ c: 'chen', pose: 'explain', x: 10, y: 170 }] },
+  { s: 'cards', who: 'Ms. Chen', line: 'Each finalist gets $10,000 in a practice portfolio to invest.' },
+  { s: 'citymap', who: 'Ms. Chen', line: "You'll visit 14 businesses around the city and work out their numbers." },
+  { s: 'chart', who: 'Ms. Chen', line: 'We judge you on alpha: how much you beat the benchmark, an index fund.' },
+  { s: 'chartDice', who: 'Ms. Chen', line: 'Luck can push your results up or down. We only grade your skill.' },
+  { s: 'elevator', who: 'Max', line: "Relax. I borrowed another $40,000 to invest. That's called leverage.", chars: [{ c: 'max', x: 120, y: 105 }] },
+  { s: 'card50k', who: 'Max', line: "When you bet more, you can win more. That's how this job works." },
+  { s: 'lobby', who: 'Mango', line: 'You can also lose more. Max always forgets that part.', chars: [{ c: 'max', x: 30, y: 140 }, { c: 'mango', pose: 'unimpressed', x: 220, y: 280, s: 120 }] },
+  { s: 'flashback', who: 'Max', line: 'I know that bodega. Its cat spilled coffee all over my best suit.' },
+  { s: 'lobby', who: 'Mango', line: "That was one coffee, three years ago. You're still mad about it?", chars: [{ c: 'max', x: 30, y: 140, pose: 'startled' }, { c: 'mango', pose: 'unimpressed', x: 220, y: 280, s: 120 }] },
+  { s: 'lobby', who: 'Max', line: 'My memo will say whatever it takes to get that store torn down.', chars: [{ c: 'max', x: 120, y: 140 }] },
+  { s: 'lobby', who: 'Mango', line: "That's not analysis. That's making up numbers.", chars: [{ c: 'mango', pose: 'startled', x: 110, y: 230, s: 150 }] },
+  { s: 'bodegaIn', who: 'Mango', line: "I know this city well. I can help, but my hints aren't free.", chars: [{ c: 'mango', pose: 'smug', x: 110, y: 200, s: 140 }] },
+  { s: 'citymap', who: '', line: 'Tap the e-bike shop on the map to start.' }
 ];
 const RIVAL_LINES = {
-  goodLuck: [["Nice luck today. Don't confuse luck with skill.", "Funny. That's exactly Max's problem."], ["Lucky day, huh? Enjoy it. It won't last.", 'Max is right about luck. Just never about Max.']],
-  badLuck: [['Down already? You should borrow more, like me.', 'Borrowing more makes losses bigger too. Your skill still counted.'], ["Ouch. Maybe finance isn't a careful person's game.", 'Careful is the game. Ask Max again in a month.']],
-  hints: [['You paid the cat for help? I never pay for advice.', "Paying $50 for help is cheap. Being wrong with $50,000 isn't."], ['Asking a cat for help. Bold strategy.', "I'm the best help in Brooklyn. Max is just jealous."]],
-  missed: [['Missed one? I already picked out my new desk.', 'Retries are free, and the numbers are new. Go again.'], ["Take your time. I'll keep your seat warm. Wait, it's mine.", 'Ignore Max. A miss costs nothing here. Try again.']],
-  cleared: [['Two for two? Cute. I made $1,900 today.', 'Max made it with borrowed money. You made it with math.'], ['Fine. You can do math. Can you take risks?', "Max thinks risk is a skill. It's a cost."]]
+  goodLuck: [["You got lucky today. Don't mistake that for skill.", 'Max should take that advice. Max is the lucky one.'], ["Lucky day? Enjoy it. Luck doesn't last.", "Max is right: luck doesn't last. That includes Max's luck."]],
+  badLuck: [['Down already? You should borrow more, like I do.', 'Borrowing makes losses bigger too. Your skill still counts.'], ["Ouch. Maybe finance isn't for careful people.", 'Careful people last longer. Ask Max again in a month.']],
+  hints: [['You paid the cat for help? I never pay for advice.', 'A $50 hint is cheap. A $50,000 mistake is not.'], ['You asked a cat for help? Interesting choice.', "I'm the best help in Brooklyn. Max is just jealous."]],
+  missed: [['Missed one? I already picked out my new desk.', 'You can retry for free, with new numbers. Go again.'], ["Take your time. I'm already planning my first week here.", 'Ignore Max. A miss costs you nothing here. Try again.']],
+  cleared: [['Both right? Cute. I made $1,900 today.', 'Max made it with borrowed money. You made it with math.'], ['Fine. You can do math. Can you take risks?', 'Max thinks taking risks is a skill. Risk is a cost.']]
 };
 function rivalBeats(summary) {
   const k = summary.luck >= C.LUCK_SWING ? 'goodLuck' : summary.luck <= -C.LUCK_SWING ? 'badLuck' : summary.hints > 0 ? 'hints' : summary.missed > 0 ? 'missed' : 'cleared';
@@ -802,31 +802,31 @@ function revealBeats(st) {
   const you = expectedAlpha(st), youReal = realizedValue(st), maxReal = st.maxValue;
   const real = { mode: 'realized', youReal, maxReal }, alp = { mode: 'alpha', youAlpha: you, maxAlpha: C.RIVAL_ALPHA };
   const b = [
-    { s: 'boardroom', ctx: real, who: 'Ms. Chen', line: 'These bars show results. Results include luck.', hold: 900 },
-    { s: 'boardroom', ctx: alp, who: 'Ms. Chen', line: 'Now we remove the luck. This is expected alpha: skill only.', hold: 1400 },
-    { s: 'boardroom', ctx: alp, who: 'Max', line: 'That was strategy, not luck!', chars: [{ c: 'max', x: 255, y: 230, pose: 'startled', w: 78, h: 178 }] },
-    { s: 'boardroom', ctx: alp, who: 'Ms. Chen', line: "Strategy you can't repeat is luck. Your skill: zero dollars.", chars: [{ c: 'chen', pose: 'explain', x: 248, y: 218, w: 86, h: 190 }] },
-    { s: 'memo', who: 'Ms. Chen', line: 'We also checked your draft memo. The numbers were made up.' },
-    { s: 'boardroom', ctx: Object.assign({ showBar: true }, alp), who: 'Ms. Chen', line: 'We hire only above this line. No exceptions.', hold: 1200 },
-    { s: 'lobby', who: 'Ms. Chen', line: "Max, you're not ready. You're out.", chars: [{ c: 'max', x: 30, y: 150, pose: 'bare' }, { c: 'chen', pose: 'explain', x: 210, y: 140 }] }
+    { s: 'boardroom', ctx: real, who: 'Ms. Chen', line: "These bars show each portfolio's results. Results include luck.", hold: 900 },
+    { s: 'boardroom', ctx: alp, who: 'Ms. Chen', line: "Now we take out the luck. What's left is expected alpha: pure skill.", hold: 1400 },
+    { s: 'boardroom', ctx: alp, who: 'Max', line: "That wasn't luck. That was strategy!", chars: [{ c: 'max', x: 255, y: 230, pose: 'startled', w: 78, h: 178 }] },
+    { s: 'boardroom', ctx: alp, who: 'Ms. Chen', line: "If you can't repeat it, it's luck. Your skill earned zero dollars.", chars: [{ c: 'chen', pose: 'explain', x: 248, y: 218, w: 86, h: 190 }] },
+    { s: 'memo', who: 'Ms. Chen', line: 'We also read your draft memo, Max. You made up the numbers.' },
+    { s: 'boardroom', ctx: Object.assign({ showBar: true }, alp), who: 'Ms. Chen', line: 'We only hire people above this line. No exceptions.', hold: 1200 },
+    { s: 'lobby', who: 'Ms. Chen', line: "Max, you're not ready. We won't be hiring you.", chars: [{ c: 'max', x: 30, y: 150, pose: 'bare' }, { c: 'chen', pose: 'explain', x: 210, y: 140 }] }
   ];
   if (outcome(st) === 'win') {
     b.push(
-      { s: 'win', confetti: true, who: 'Ms. Chen', line: `Your skill earned ${money(you)}. You cleared the bar. The job is yours.`, hold: 1200 },
-      { s: 'choice', who: 'Ms. Chen', line: 'Your first memo. Which loan should we make?', choice: [{ t: 'Fund MegaDose', wrong: true }, { t: "Lend to Mango's" }] },
-      { s: 'win', who: 'Mango', line: 'New awning. New freezer. Same cat.', chars: [{ c: 'mango', pose: 'proud', x: 120, y: 290, s: 110 }] },
-      { s: 'win', who: 'Mango', line: 'You did the math. I did the attitude.', chars: [{ c: 'mango', pose: 'proud', x: 120, y: 290, s: 110 }] });
+      { s: 'win', confetti: true, who: 'Ms. Chen', line: `Your skill earned ${money(you)}. That's above the bar. You're hired.`, hold: 1200 },
+      { s: 'choice', who: 'Ms. Chen', line: 'Time for your first memo. Which loan should we approve?', choice: [{ t: 'Fund MegaDose', wrong: true }, { t: "Lend to Mango's" }] },
+      { s: 'win', who: 'Mango', line: 'New awning, new freezer, same cat.', chars: [{ c: 'mango', pose: 'proud', x: 120, y: 290, s: 110 }] },
+      { s: 'win', who: 'Mango', line: 'You did the math. I supplied the attitude.', chars: [{ c: 'mango', pose: 'proud', x: 120, y: 290, s: 110 }] });
   } else {
     const gap = Math.max(0, C.BAR - you);
     b.push(
-      { s: 'boardroom', ctx: Object.assign({ showBar: true }, alp), who: 'Ms. Chen', line: `Your skill earned ${money(you)}. Close, but not over the bar yet.`, hold: 1200 },
+      { s: 'boardroom', ctx: Object.assign({ showBar: true }, alp), who: 'Ms. Chen', line: `Your skill earned ${money(you)}. That's close, but still below the bar.`, hold: 1200 },
       { s: 'lobby', who: 'Ms. Chen', line: "We're not hiring anyone this round.", chars: [{ c: 'chen', x: 120, y: 140 }] },
-      { s: 'lobby', who: 'Max', line: 'MegaDose found another lender. The drugstore goes ahead anyway.', chars: [{ c: 'max', x: 120, y: 140 }] },
-      { s: 'lobby', who: 'Mango', line: "Max didn't win. Max just didn't lose alone.", chars: [{ c: 'mango', pose: 'unimpressed', x: 110, y: 230, s: 150 }] },
+      { s: 'lobby', who: 'Max', line: 'MegaDose got a loan from another bank. The drugstore is getting built anyway.', chars: [{ c: 'max', x: 120, y: 140 }] },
+      { s: 'lobby', who: 'Mango', line: "Max lost too. That doesn't save my store.", chars: [{ c: 'mango', pose: 'unimpressed', x: 110, y: 230, s: 150 }] },
       { s: 'crane', who: '', line: '', hold: 1600 },
-      { s: 'curb', who: 'Mango', line: 'Well. I always wanted to see Queens.', chars: [{ c: 'mango', pose: 'unimpressed', x: 70, y: 200, s: 120 }] },
-      { s: 'gold', who: '', line: 'Not over. Go back and clear more pieces.' },
-      { s: 'curb', who: 'Mango', line: 'Your credit stays. Clear the bar and you write that memo.', chars: [{ c: 'mango', pose: 'smug', x: 70, y: 200, s: 120 }], gap });
+      { s: 'curb', who: 'Mango', line: 'Well, I always wanted to see Queens.', chars: [{ c: 'mango', pose: 'unimpressed', x: 70, y: 200, s: 120 }] },
+      { s: 'gold', who: '', line: "It's not over. Go back and clear more pieces." },
+      { s: 'curb', who: 'Mango', line: 'Your cleared pieces still count. Get above the bar, and you write the memo.', chars: [{ c: 'mango', pose: 'smug', x: 70, y: 200, s: 120 }], gap });
   }
   return b;
 }
@@ -860,7 +860,7 @@ function renderBeat() {
     $('btnNext').style.display = 'none'; $('cutHint').textContent = 'Choose one.';
     b.choice.forEach(o => { const btn = document.createElement('button'); btn.className = 'btn' + (o.wrong ? '' : ' primary'); btn.textContent = o.t;
       btn.onclick = e => { e.stopPropagation(); SND.play('tap');
-        if (o.wrong) { $('who').textContent = 'Mango'; $('line').textContent = "Really? Try again. I'm watching you."; }
+        if (o.wrong) { $('who').textContent = 'Mango'; $('line').textContent = 'Really? After all that? Try again.'; }
         else advance(true); };
       ch.appendChild(btn); });
   } else { $('btnNext').style.display = ''; $('cutHint').textContent = 'Tap to continue'; }
@@ -927,10 +927,10 @@ function drawMap() {
 }
 function mapLineFor() {
   const n = piecesCleared();
-  if (!S.introSeen) return "Map's yours. Pick a stop. I'll be right here, judging.";
+  if (!S.introSeen) return "Pick a stop on the map. I'll be right here, judging you.";
   if (n === 0) return "Start at the e-bike shop. The other stops open later.";
-  if (n === 1) return 'One piece cleared. The e-bike shop still has one for you.';
-  return 'Both pieces cleared. The other stops open later. Finish anytime at my place.';
+  if (n === 1) return 'One piece done. The e-bike shop has one more for you.';
+  return 'Both pieces done. More stops open later. Finish at my store anytime.';
 }
 function showMap() {
   drawMap(); updateStatus(); $('mapMango').innerHTML = mango(piecesCleared() > 0 ? 'proud' : 'smug'); $('mapLine').textContent = mapLineFor(); show('map');
@@ -945,7 +945,7 @@ function tapPin(n) {
   startLevel();
 }
 function askFinish() {
-  openOverlay(`<h2>Finish at Mango's?</h2><p>Your pieces so far count. You can come back and clear more later.</p>
+  openOverlay(`<h2>Finish at Mango's?</h2><p>Every piece you've cleared counts. You can come back later to clear more.</p>
     <div class="row"><button class="btn" id="ovNo">Not yet</button><button class="btn primary" id="ovYes">Finish</button></div>`, '#ovYes');
   $('ovNo').onclick = closeOverlay; $('ovYes').onclick = () => { closeOverlay(); runEnding(S); };
 }
@@ -954,18 +954,18 @@ function askFinish() {
    LEVEL 1: E-BIKE REPAIR SHOP
    ===================================================================== */
 const HINTS = {
-  a: ['Start with your gain: what you sold it for, minus what you paid.', 'Now divide the gain by what you paid. Not by the sale price.'],
-  b: ['Turn months into years first: months divided by 12.', 'Then (1 + return) ^ (1 ÷ years), minus 1.']
+  a: ['First find your gain: the sale price minus what you paid.', 'Then divide the gain by what you paid, not by the sale price.'],
+  b: ['First turn months into years: divide the months by 12.', 'Then use (1 + return) ^ (1 ÷ years), and subtract 1.']
 };
 const PROMPTS = {
-  a: d => `You paid ${money(d.paid)}, fixed it, sold for ${money(d.sold)}. Your holding period return?`,
-  b: d => `You held it ${d.months} months. What's the annualized return?`
+  a: d => `You paid ${money(d.paid)} and sold for ${money(d.sold)}. What's your holding period return?`,
+  b: d => `You owned it for ${d.months} months. What's your annualized return?`
 };
 const DEFS = {
-  a: 'Holding period return: your return over the whole time you held it.',
-  b: 'Annualized return: the same return, stated per year.'
+  a: 'Holding period return: your total return for the whole time you owned it.',
+  b: 'Annualized return: that same return, converted to a yearly rate.'
 };
-const GUIDE = ['1. Tap a price tag, then tap a cell.', '2. In another cell, type a formula that starts with =.', '3. Tap Send, then Check.'];
+const GUIDE = ['1. Tap a price tag, then tap a cell.', '2. In an empty cell, type a formula starting with =.', '3. Tap Send, then Check.'];
 let LV = null; // live level view state
 
 function startLevel() {
@@ -1018,9 +1018,9 @@ function advanceGuide(step) {
 function askHint() {
   const p = curPiece(), used = S.attempt.hints[p] || 0;
   SND.play('tap');
-  if (used >= C.HINTS_PER_PIECE) return mangoSay("That's all I've got. You can do this.");
+  if (used >= C.HINTS_PER_PIECE) return mangoSay('That was my last hint for this one. You can do it.');
   const old = $('scene').querySelector('.mbubble'); if (old) old.remove();
-  $('scene').insertAdjacentHTML('beforeend', `<div class="mbubble" role="dialog" aria-label="Buy a hint">A hint costs ${money(C.HINT_COST)}. Want it?<div class="acts"><button class="btn" id="hNo">No</button><button class="btn primary" id="hYes">Buy</button></div></div>`);
+  $('scene').insertAdjacentHTML('beforeend', `<div class="mbubble" role="dialog" aria-label="Buy a hint">A hint costs ${money(C.HINT_COST)}. Buy one?<div class="acts"><button class="btn" id="hNo">No</button><button class="btn primary" id="hYes">Buy</button></div></div>`);
   $('hYes').focus();
   $('hNo').onclick = () => $('scene').querySelector('.mbubble').remove();
   $('hYes').onclick = () => {
@@ -1128,7 +1128,7 @@ function sendAnswer() {
 function shake(el) { if (REDUCED || !el) return; el.classList.remove('shake'); void el.offsetWidth; el.classList.add('shake'); }
 function checkAnswer() {
   const a = S.attempt, p = curPiece(); if (!a || !p || LV.wrong) return;
-  if (a.answer == null) return toast('Send a number to the answer first.');
+  if (a.answer == null) return toast('Send a number to the answer box first.');
   if ($('btnCheck').dataset.busy) return; $('btnCheck').dataset.busy = 1; setTimeout(() => delete $('btnCheck').dataset.busy, 400);
   advanceGuide(2);
   const ok = isCorrect(a.answer, answerFor(a.data, p), p);
@@ -1137,11 +1137,11 @@ function checkAnswer() {
     a.results[p] = 'cleared'; const rec = pieceRec('1' + p); rec.cleared = true;
     S.positions.push({ key: '1' + p, noise: a.data.noise[p === 'a' ? 0 : 1], revealed: false });
     save(); SND.play('ok'); coinsBurst(); mangoFace('proud');
-    mangoSay(pick(['Clean work. Coins in the bank.', 'Look at you. Real skill.', "That's how it's done in Brooklyn."], 'okline'));
+    mangoSay(pick(["Nice work. That's money in the bank.", "Look at you. That's real skill.", "That's how it's done in Brooklyn."], 'okline'));
     nextAfter(1300);
   } else if (a.checks[p] < C.CHECKS) {
     save(); SND.play('miss'); buzz(60); shake($('scene')); mangoFace('unimpressed');
-    mangoSay(`Not yet. ${C.CHECKS - a.checks[p]} check left. Look at your formula again.`);
+    mangoSay(`Not quite. You have ${C.CHECKS - a.checks[p]} check left. Look at your formula again.`);
     renderChecks();
   } else {
     a.results[p] = 'missed'; save(); SND.play('miss'); buzz(120); shake($('scene'));
@@ -1152,8 +1152,8 @@ function mangoFace(pose) { const b = $('btnMango'); if (b) { b.innerHTML = mango
 function showWrong(p, d) {
   LV.wrong = true;
   const html = p === 'a'
-    ? `<div>Missed this time.</div><div class="eq">Gain = ${money(d.sold)} − ${money(d.paid)}</div><div class="eq">Return = gain ÷ ${money(d.paid)} paid</div>`
-    : `<div>Missed this time.</div><div class="eq">Years = ${d.months} ÷ 12</div><div class="eq">(1 + return) ^ (1 ÷ years) − 1</div>`;
+    ? `<div>Not this time. Here's the method:</div><div class="eq">Gain = ${money(d.sold)} − ${money(d.paid)}</div><div class="eq">Return = gain ÷ ${money(d.paid)} paid</div>`
+    : `<div>Not this time. Here's the method:</div><div class="eq">Years = ${d.months} ÷ 12</div><div class="eq">(1 + return) ^ (1 ÷ years) − 1</div>`;
   $('scene').insertAdjacentHTML('beforeend', `<div class="wrongviz" role="status"><div class="wv-text">${html}</div><button class="btn primary" id="btnWrongNext">Next</button></div>`);
   $('btnWrongNext').focus(); $('btnWrongNext').onclick = () => { LV.wrong = false; nextPiece(); };
 }
@@ -1183,7 +1183,7 @@ function endLevel() {
   S.attempt = null; save();
   const rows = fresh.map((p, i) => `<div class="posrow"><span>Position ${i + 1}<br><span class="luckv">expected +${money(C.POSITION * (C.BENCH_RETURN + C.ALPHA))}</span></span><span style="text-align:right"><b data-final="${C.POSITION * (C.BENCH_RETURN + C.ALPHA + p.noise)}">$0</b><br><span class="luckv" data-luck="${C.POSITION * p.noise}"></span></span></div>`).join('');
   openOverlay(`<h2>E-bike shop: done</h2>
-    ${fresh.length ? `<p>Each cleared piece put ${money(C.POSITION)} to work. Here's how the market treated it.</p>${rows}` : '<p>No new positions this time. Retries are free, with new numbers.</p>'}
+    ${fresh.length ? `<p>You invested ${money(C.POSITION)} for each piece you cleared. Here's how each one did.</p>${rows}` : '<p>No new investments this time. You can retry for free with new numbers.</p>'}
     <div class="row"><button class="btn primary" id="ovNext">Next</button></div>`, '#ovNext');
   const els = [...$('ovlCard').querySelectorAll('[data-final]')];
   let running = true;
