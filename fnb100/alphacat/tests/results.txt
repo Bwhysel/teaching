@@ -1,182 +1,164 @@
-PASS  sheet example =(168-120)/120 = 0.4
-PASS  sheet example =(1+0.4)^(1/1.5)-1 = 0.2515
-PASS  sheet example =FV(0.05,3,0,-2000) = 2315.25
-PASS  sheet example =RATE(6,0,-5000,8000) = 0.0815
-PASS  sheet example =NPER(0.06,0,-1,2) = 11.9
-PASS  sheet example =PMT(0.005,60,-10000) = 193.33
-PASS  sheet example =PV(0.04,5,0,-1000) = 821.93
-PASS  sheet example =PV(0.06,10,50,1000) = -926.4
-PASS  sheet example =2*(1+0.04)/(0.09-0.04) = 41.6
-PASS  sheet example =0.04+1.2*0.06 = 0.112
-PASS  sheet example =(1+0.12/12)^12-1 = 0.1268
-PASS  sheet example =(1+0.08)/(1+0.03)-1 = 0.0485
-PASS  sheet example =0.032/(1-0.32) = 0.0471
-PASS  sheet example =(5000*(1.05)^0)*0+SQRT(16) = 4
-PASS  sheet example =LN(EXP(2)) = 2
-PASS  sheet operators =5%*200 = 10
-PASS  sheet operators =-2^2 = 4
-PASS  sheet operators =2^3^2 = 64
-PASS  sheet operators =2+3*4 = 14
-PASS  sheet operators =(2+3)*4 = 20
-PASS  sheet operators =10/4 = 2.5
-PASS  sheet operators =-(3) = -3
-PASS  sheet operators =50% = 0.5
-PASS  percent and currency entry (5%, $1,200, 0.05)
-PASS  sheet error =1/0 -> #DIV/0!
-PASS  sheet error =FOO(1) -> #NAME?
-PASS  sheet error =A9 -> #REF!
-PASS  sheet error =E1 -> #REF!
-PASS  sheet error =SQRT(-1) -> #NUM!
-PASS  sheet error =LN(0) -> #NUM!
-PASS  sheet error =A1*2 -> #VALUE!
-PASS  sheet error =AVERAGE(B1:B3) -> #DIV/0!
-PASS  sheet error =3+ -> #NAME?
-PASS  sheet error =((2) -> #NAME?
-PASS  sheet error =PMT(1) -> #VALUE!
-PASS  sheet error =abc -> #NAME?
-PASS  SUM/AVERAGE ranges skip text, follow references
-PASS  circular reference shows 0 and is flagged
-PASS  4,000 random malformed formulas never crash
-PASS  generator: 20,000 seeds all in range (hpr>=10%, annualized<=250%, never 12 months)
-PASS  checker accepts correct answers and alternate roundings
-PASS  checker rejects common wrong methods (divide by sale price, simple annualizing, distractor)
-PASS  sheet formulas reproduce the answers for 2,000 seeds
-PASS  brief worked example: $120 to $168 over 18 months = 40%, 25.15%
-PASS  generator variety: 11707 distinct problems in 20,000 seeds
-PASS  expected alpha = $20 per cleared piece minus $1 per hint (20,000 runs)
-PASS  realized alpha averages near the clear-based expectation (mean real 284 vs 282)
-PASS  luck is visible: realized alpha std. dev. $347 across runs
-PASS  hint costs never push a score below zero (50 hints on one piece = $0)
-PASS  grade and ending ignore luck (luck flipped and tripled: same grade, same ending)
-PASS  max $560, hiring bar $280
-PASS  title 360: no sideways scroll (360 <= 360)
-PASS  title 360: tap targets >= 44px
-PASS  title 360: no text block over 20 words
-PASS  sound is off by default
-PASS  sound toggle turns sound on
-PASS  opening plays on first Start
-PASS  cutscene 360: no sideways scroll (360 <= 360)
-PASS  cutscene 360: tap targets >= 44px
-PASS  cutscene 360: no text block over 20 words
-PASS  opening has 19 beats and reaches the map (19)
-PASS  map 360: no sideways scroll (360 <= 360)
-PASS  map 360: tap targets >= 44px
-PASS  map 360: no text block over 20 words
-PASS  locked pin shows "coming soon"
-PASS  Level 1 opens
-PASS  first round shows guided step 1
-PASS  neutral start: no answer chosen
-PASS  level 360: no sideways scroll (360 <= 360)
-PASS  level 360: tap targets >= 44px
-PASS  level 360: no text block over 20 words
-PASS  a hint costs $50 once, even on a double tap
-PASS  guide moves to step 2 after placing a tag
-PASS  sheet computes the formula
-PASS  cell display fits the column (8 characters or fewer)
-PASS  formula bar shows the formula
+PASS  math: 100,000 seeds generate a round (failures: 0)
+PASS  math: every round valid and unambiguous, exactly one correct pick
+PASS  math: returns stay within 2%–75% (min 2.90%, max 75.00%)
+PASS  math: Pass rounds 24.9% (target 25%)
+PASS  math: trap share of invest rounds 66.9% (target 66.7%)
+PASS  number: all accepted formats work (46.41, 46.4, 46.41%, 0.4641, 0.464)
+PASS  number: 1% tolerance edges at 46.41% (accept 45.96/46.86/0.46, reject 45.9/46.9/0.45)
+PASS  number: 0.1-point floor at 7.85% (accept 7.76/7.94, reject 7.7/8.0)
+PASS  number: a student who rounds HPR to 8.3% is accepted
+PASS  number: junk entries are rejected, not crashed
+PASS  scoring: points never negative
+PASS  scoring: $40 correct, $30 with hint, $0 otherwise, for every pick/number/hint combination
+PASS  cases: all 7 result cases reachable (goodNoTrap, goodNumWrong, goodPass, goodTrap, poorHpr, poorOther, poorPass)
+PASS  cases: every case has a Max line and two "Why?" lines
+PASS  cases: Mango's consequence never shows an above-benchmark deal as worse than the index fund
+PASS  copy: relative rows move, $-anchored rows stay, functions survive
+PASS  copy: formulas with typed numbers are detected
+PASS  sheet engine: =(1+0.1)^(12/3)-1 gives 0.4641
+PASS  no on-screen line mentions luck or alpha
+PASS  discriminates: full solver earns the maximum
+PASS  discriminates: careful rounder (8.3%) still earns the maximum
+PASS  discriminates: blind guesser earns about $0
+PASS  discriminates: "Highest-HPR shortcut" reaches the bar at most 15% of the time (3.7%)
+PASS  discriminates: "One-deal checker, always invests" reaches the bar at most 15% of the time (3.8%)
+PASS  discriminates: "One-deal checker, uses the benchmark" reaches the bar at most 15% of the time (14.4%)
+PASS  discriminates: "Avoids Max's deal (biggest gain), guesses among the rest" reaches the bar at most 15% of the time (4.0%)
+PASS  discriminates: "Does not annualize (uses HPR)" reaches the bar at most 15% of the time (0.0%)
+PASS  discriminates: "Simple annualizing (HPR x 12 / months)" reaches the bar at most 15% of the time (1.4%)
+PASS  discriminates: "Default accepter (always taps the first button)" reaches the bar at most 15% of the time (0.0%)
+PASS  start 360x640: no sideways scroll (360 <= 360)
+PASS  start 360x640: tap targets >= 44px
+PASS  start 360x640: every visible line is 15 words or fewer
+PASS  intro: no sideways scroll (360 <= 360)
+PASS  intro: tap targets >= 44px
+PASS  intro: every visible line is 15 words or fewer
+PASS  intro + Max: no sideways scroll (360 <= 360)
+PASS  intro + Max: tap targets >= 44px
+PASS  intro + Max: every visible line is 15 words or fewer
+PASS  level 360x640 (start): no sideways scroll (360 <= 360)
+PASS  level 360x640 (start): tap targets >= 44px
+PASS  level 360x640 (start): every visible line is 15 words or fewer
+PASS  reading load: level screen about 200 words or fewer (119)
+PASS  copy button fills all three deals with the right annualized returns
 PASS  keypad never covers the active cell
-PASS  correct answer clears piece a
-PASS  double tap on Check does not add a check
-PASS  piece b loads with fresh sheet
-PASS  simple annualizing is marked "not yet" with 1 check left
-PASS  reload resumes inside the level on the same piece
-PASS  check limit survives reload
-PASS  sheet survives reload
-PASS  correct annualized return clears piece b
-PASS  expected alpha after one hint = $39
-PASS  level-end card shows positions
-PASS  fast tap on the result finishes the count but stays on it
-PASS  level end 360: no sideways scroll (360 <= 360)
-PASS  level end 360: tap targets >= 44px
-PASS  level end 360: no text block over 20 words
-PASS  Max interrupts after Level 1
-PASS  Max interruption fires once and returns to the map
-PASS  map shows 2 / 28 pieces
-PASS  cleared level does not reopen
-PASS  not-yet ending leads to the reflection
-PASS  reflection 360: no sideways scroll (360 <= 360)
-PASS  reflection 360: tap targets >= 44px
-PASS  reflection needs two sentences
-PASS  results screen shows
-PASS  results: score $39 of $560
-PASS  results: says score does not depend on the job
-PASS  results: not hired yet, hints 1, screenshot line
-PASS  results 360: no sideways scroll (360 <= 360)
-PASS  results 360: tap targets >= 44px
-PASS  300 more attempts: no repeated seed or problem (301/301)
-PASS  no script errors during play-through
-PASS  opening can be skipped
-PASS  two misses mark the piece missed and show what went wrong
-PASS  Max uses a "missed" line
-PASS  retry brings a new seed
-PASS  retry redoes only missed pieces (both missed: 2 pending)
-PASS  win ending offers the loan choice
-PASS  choosing MegaDose gets a Mango retry line
-PASS  win-360: ending reaches the reflection
-PASS  win-360: results show Hired
-PASS  win-360: preview does not save progress
-PASS  win-360: no script errors
-PASS  win ending offers the loan choice
-PASS  choosing MegaDose gets a Mango retry line
-PASS  win-1280: ending reaches the reflection
-PASS  win-1280: results show Hired
-PASS  win-1280: preview does not save progress
-PASS  win-1280: no script errors
-PASS  lose-360: ending reaches the reflection
-PASS  lose-360: results show Not hired yet
-PASS  lose-360: preview does not save progress
-PASS  lose-360: no script errors
-PASS  lose-1280: ending reaches the reflection
-PASS  lose-1280: results show Not hired yet
-PASS  lose-1280: preview does not save progress
-PASS  lose-1280: no script errors
-PASS  grade is computed the same way whichever ending shows
-PASS  map 320x568: no sideways scroll (320 <= 320)
-PASS  map 320x568: no text block over 20 words
-PASS  level 320x568: no sideways scroll (320 <= 320)
-PASS  level 320x568: NOTE tap targets under 44px (spec checks 44px only at 360+): 25
-PASS  level 320x568: no text block over 20 words
-PASS  320x568: keypad never covers the active cell
-PASS  320x568: no script errors
-PASS  map 390x844: no sideways scroll (390 <= 390)
-PASS  map 390x844: tap targets >= 44px
-PASS  map 390x844: no text block over 20 words
-PASS  level 390x844: no sideways scroll (390 <= 390)
-PASS  level 390x844: tap targets >= 44px
-PASS  level 390x844: no text block over 20 words
-PASS  390x844: keypad never covers the active cell
-PASS  390x844: no script errors
-PASS  map 768x1024: no sideways scroll (768 <= 768)
-PASS  map 768x1024: tap targets >= 44px
-PASS  map 768x1024: no text block over 20 words
+PASS  level 360x640 (number step): no sideways scroll (360 <= 360)
+PASS  level 360x640 (number step): tap targets >= 44px
+PASS  level 360x640 (number step): every visible line is 15 words or fewer
+PASS  Send cell copies the sheet value into the answer box
+PASS  result: buttons wait, so fast tapping cannot skip the result
+PASS  result: full solver sees "Pick: good" and "Number: correct" (Pick: goodNumber: correct)
+PASS  result: full solver earns $40 ($40)
+PASS  result: shelf shows 4 of 4 blocks (4)
+PASS  result: "Why?" opens on tap and names Max's shortcut
+PASS  result 360x640: no sideways scroll (360 <= 360)
+PASS  result 360x640: tap targets >= 44px
+PASS  result 360x640: every visible line is 15 words or fewer
+PASS  replay: fresh numbers (new seed)
+PASS  replay: guided steps do not return
+PASS  number: first wrong try shows Mango's "Not yet" line
+PASS  number: a double tap with the same wrong number cannot use up the second try
+PASS  replay: new result replaces the old one (Pick: poorNumber: not correct, $0)
+PASS  replay: only one replay is offered
+PASS  seeds: never repeated
+PASS  reflection: no sideways scroll (360 <= 360)
+PASS  reflection: tap targets >= 44px
+PASS  reflection: every visible line is 15 words or fewer
+PASS  reflection: cannot continue with an empty answer
+PASS  reflection: one sentence is not enough
+PASS  results: 14 level tiles, Level 1 filled, 13 "not built yet"
+PASS  results: total points, play time, replays and grade line shown
+PASS  results: Level 1 shows wrong, no hint, replay used (Level 1: wrong, no hint, replay used)
+PASS  results: the rating and comment appear inside the box students screenshot
+PASS  results: the box to screenshot fits on one phone screen (636 px <= 640)
+PASS  results 360x640: no sideways scroll (360 <= 360)
+PASS  results 360x640: tap targets >= 44px
+PASS  results 360x640: every visible line is 15 words or fewer
+PASS  screenshot help: no sideways scroll (360 <= 360)
+PASS  screenshot help: tap targets >= 44px
+PASS  screenshot help: every visible line is 15 words or fewer
+PASS  UI run 4a: no script errors
+PASS  hint offer: no sideways scroll (360 <= 360)
+PASS  hint offer: tap targets >= 44px
+PASS  hint offer: every visible line is 15 words or fewer
+PASS  hint: shows formulas, no answer; correct pick with hint earns $30 ($30)
+PASS  hint: shelf shows 3 of 4 blocks for $30 (3)
+PASS  UI run 4b-0: no script errors
+PASS  pass: wrong Pass names the deal that beat the index fund (Deal B beat the index fund. The bodega missed that money.)
+PASS  UI run 4b-1: no script errors
+PASS  UI run 4b-2: no script errors
+PASS  UI run 4b-3: no script errors
+PASS  UI run 4b-4: no script errors
+PASS  UI run 4b-5: no script errors
+PASS  UI run 4b-6: no script errors
+PASS  UI run 4b-7: no script errors
+PASS  UI run 4b-8: no script errors
+PASS  UI run 4b-9: no script errors
+PASS  UI run 4b-10: no script errors
+PASS  UI run 4b-11: no script errors
+PASS  pass: asks for the best deal's annualized return
+PASS  pass: correct Pass shows the safe-savings consequence and Max's action-bias line
+PASS  UI run 4b-12: no script errors
+PASS  pass rounds were reached in UI testing
+PASS  good pick + wrong number: Pick good, Number not correct, $0, bank line (Your number is not correct. This pick earns no points. Right pick, but the bank needs your number. No loan this time.)
+PASS  good pick + wrong number: store follows points (0 blocks)
+PASS  locked cells: typing on a deal's number shows a message and changes nothing
+PASS  copy: typed numbers show the "will not change" message
+PASS  reload mid-level: same deals, revealed cards, sheet, pick and tries
+PASS  reload mid-level: shows 1 try left after one wrong try
+PASS  UI run 4d: no script errors
+PASS  play time counts while visible (1948 ms after 2.2 s)
+PASS  play time pauses while hidden (1948 -> 1948 over 3.2 s)
+PASS  play time resumes when visible again (1948 -> 3399)
+PASS  ?preview=win shows the win ending as plain text
+PASS  ending win: no sideways scroll (360 <= 360)
+PASS  ending win: tap targets >= 44px
+PASS  ending win: every visible line is 15 words or fewer
+PASS  ?preview=lose shows the lose ending as plain text
+PASS  ending lose: no sideways scroll (360 <= 360)
+PASS  ending lose: tap targets >= 44px
+PASS  ending lose: every visible line is 15 words or fewer
+PASS  level 320x640: no sideways scroll (320 <= 320)
+PASS  level 320x640: every visible line is 15 words or fewer
+PASS  320x640: no script errors
 PASS  level 768x1024: no sideways scroll (768 <= 768)
 PASS  level 768x1024: tap targets >= 44px
-PASS  level 768x1024: no text block over 20 words
-PASS  768x1024: keypad never covers the active cell
+PASS  level 768x1024: every visible line is 15 words or fewer
 PASS  768x1024: no script errors
-PASS  map 1280x800: no sideways scroll (1280 <= 1280)
-PASS  map 1280x800: tap targets >= 44px
-PASS  map 1280x800: no text block over 20 words
 PASS  level 1280x800: no sideways scroll (1280 <= 1280)
 PASS  level 1280x800: tap targets >= 44px
-PASS  level 1280x800: no text block over 20 words
-PASS  1280x800: keypad never covers the active cell
+PASS  level 1280x800: every visible line is 15 words or fewer
 PASS  1280x800: no script errors
-PASS  map 640x360: no sideways scroll (640 <= 640)
-PASS  map 640x360: tap targets >= 44px
-PASS  map 640x360: no text block over 20 words
 PASS  level 640x360: no sideways scroll (640 <= 640)
 PASS  level 640x360: tap targets >= 44px
-PASS  level 640x360: no text block over 20 words
-PASS  640x360: keypad never covers the active cell
+PASS  level 640x360: every visible line is 15 words or fewer
 PASS  640x360: no script errors
 PASS  keyboard: Start works with Enter
-PASS  keyboard: opening advances with Enter
-PASS  keyboard: a map pin opens with Enter
+PASS  keyboard: a deal card opens with Enter
 PASS  keyboard: typing into the sheet works
-PASS  reduced motion: no script errors
-PASS  every dialogue line is 15 words or fewer
 PASS  single file: no external src/href/import/url()
+PASS  no art: no <svg>, <img> or audio in the file
 PASS  no text highlighting: user-select none on body
+PASS  every written line is 15 words or fewer
 
-180 of 180 passed
+142 of 142 passed
+
+Notes
+Deal pool: 294 possible deals; 241 can lead an invest round; only 28 can appear in Pass rounds.
+
+Persona results (simulated 20,000 runs of 14 levels, each level like Level 1):
+Persona | correct picks | avg per level | avg of $560 | reaches $280 bar
+Full solver | 100% | $40.0 | $560 | 100.0%
+Full solver who buys the hint | 100% | $30.0 | $420 | 100.0%
+Careful, rounds HPR to 8.3% first | 100% | $40.0 | $560 | 100.0%
+Rounds HPR to a whole percent first | 100% | $20.8 | $292 | 66.2%
+Simple annualizing (HPR x 12 / months) | 90% | $8.3 | $116 | 1.4%
+Does not annualize (uses HPR) | 27% | $2.3 | $32 | 0.0%
+Highest-HPR shortcut | 25% | $10.0 | $140 | 3.7%
+One-deal checker, always invests | 25% | $10.0 | $140 | 3.8%
+One-deal checker, uses the benchmark | 50% | $13.3 | $186 | 14.4%
+Avoids Max's deal (biggest gain), guesses among the rest | 25% | $10.0 | $140 | 4.0%
+Blind guesser / fast tapper | 25% | $0.1 | $1 | 0.0%
+Default accepter (always taps the first button) | 25% | $0.1 | $2 | 0.0%
+Reading load: level screen has about 119 words outside the sheet and keypad (target about 200).
+Results box height at 360px wide: 636 px (one phone screen is about 640 px).
