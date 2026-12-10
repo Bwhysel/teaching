@@ -313,6 +313,9 @@ const L = {
   tapToSee: 'Tap to see',
   sheetTip: 'Start a formula with =',
   choose: 'Your choice',
+  confirmInvest: d => `Invest in Deal ${d}?`,
+  confirmPass: 'Pass and earn 8% in the index fund?',
+  confirmFinal: 'You cannot change your choice after this.',
   askChosen: d => `Type the annualized return of Deal ${d}.`,
   askPass: 'Type the annualized return of the best deal.',
   round2: 'Round to 2 decimals.',
@@ -835,7 +838,7 @@ function renderDecide() {
   if (lv.phase === 'deal') {
     d.innerHTML = `<h2>${L.choose}</h2><div class="picks">` + NAMES.map((n, i) => `<button class="btn" data-p="${i}">Invest in ${n}</button>`).join('') +
       `<button class="btn" data-p="pass">${esc(L.passBtn)}</button></div>`;
-    d.querySelectorAll('[data-p]').forEach(b => b.onclick = () => choose(b.dataset.p === 'pass' ? 'pass' : +b.dataset.p));
+    d.querySelectorAll('[data-p]').forEach(b => b.onclick = () => confirmPick(b.dataset.p === 'pass' ? 'pass' : +b.dataset.p, b));
     return;
   }
   const chosen = lv.pick === 'pass' ? 'You chose Pass.' : `You chose Deal ${NAMES[lv.pick]}.`;
@@ -846,7 +849,7 @@ function renderDecide() {
     <button class="btn primary" id="btnCheck">Check</button></div>
     <p class="muted">${L.triesLeft(C.TRIES - lv.tries)}</p>
     <p class="msg" id="numMsg">${lv.tries > 0 ? esc(L.wrong1) : ''}</p>
-    ${lv.tries === 0 ? '<button class="ghost" id="btnChange">Change pick</button>' : ''}`;
+`;
   const inp = $('numIn');
   const sync = () => { $('btnCheck').disabled = lv.lastWrong != null && inp.value.trim() === lv.lastWrong; };
   inp.oninput = () => { lv.entry = inp.value; save(); sync(); };
@@ -858,8 +861,15 @@ function renderDecide() {
     inp.value = String(parseFloat(v.toPrecision(10))); lv.entry = inp.value; save(); sync();
   };
   $('btnCheck').onclick = check;
-  if ($('btnChange')) $('btnChange').onclick = () => { lv.pick = null; lv.phase = 'deal'; save(); renderDecide(); d.querySelector('button').focus(); };
   sync();
+}
+// The pick is final once confirmed: the next screen names "annualized return", so changing the pick would give away the trap.
+function confirmPick(p, opener) {
+  if (S.lv.phase !== 'deal') return;
+  const q = p === 'pass' ? L.confirmPass : L.confirmInvest(NAMES[p]);
+  openOverlay(`<h2 id="ovlH">${esc(q)}</h2><p>${esc(L.confirmFinal)}</p><div class="row"><button class="btn" id="oNo">No</button><button class="btn primary" id="oYes">Yes</button></div>`, opener);
+  $('oNo').onclick = closeOverlay;
+  $('oYes').onclick = () => { $('ovl').classList.toggle('on', false); choose(p); };
 }
 function choose(p) {
   if (S.lv.phase !== 'deal') return;
