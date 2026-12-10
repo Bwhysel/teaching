@@ -49,7 +49,7 @@ Do **not** use the words "alpha," "expected alpha" or "luck" on screen.
    - **Copy button:** after the student writes a formula in one deal's row, "Copy to other deals" applies the same formula to the other two rows, adjusting cell references. It copies only the student's own formula and never suggests one.
    - If the formula uses typed numbers instead of cells, say: "This formula uses typed numbers. The copy will not change for each deal."
    - The sheet never reveals answers or suggests formulas.
-6. **Choose.** Invest in A, B or C, or Pass (index fund, 8%).
+6. **Choose.** Invest in A, B or C, or Pass (index fund, 8%). A Yes/No confirmation asks "Invest in Deal B?" (or "Pass and earn 8% in the index fund?") and "You cannot change your choice after this." **Once confirmed, the pick is locked** (Brett decided Dec 10): the next screen names "annualized return," so changing the pick would give away the trap. The game does not tell students to choose by annualized return.
 7. **Enter the number.** "Type the annualized return of the deal you chose." If the student chose Pass: "Type the annualized return of the best deal." The student may type it or **Send it from a sheet cell.** Show a fixed "%" after the box and the line "Round to 2 decimals." **2 tries.**
 8. **Result screen.** The two labels, Max's line with a **"Why?" button**, Mango's consequence line, the points, and the store shelf.
 9. **Replay.** One replay, with fresh numbers. The new result replaces the old one. Never reuse a seed.

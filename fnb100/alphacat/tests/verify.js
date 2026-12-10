@@ -25,7 +25,7 @@ const round = page => page.evaluate(() => AC.getRound());
 async function revealAll(page) { for (let i = 0; i < 3; i++) await page.click(`.deal[data-i="${i}"]`); }
 async function typeFormula(page, ref, f) { await page.click(`button[data-ref="${ref}"]`); await page.keyboard.type(f); await page.keyboard.press('Enter'); }
 async function solveSheet(page) { await revealAll(page); await typeFormula(page, 'E2', '=(C2/B2)^(12/D2)-1'); await page.click('button[data-ref="E2"]'); await page.click('#btnCopy'); }
-async function pickBtn(page, p) { await page.click(p === 'pass' ? '[data-p="pass"]' : `[data-p="${p}"]`); }
+async function pickBtn(page, p) { await page.click(p === 'pass' ? '[data-p="pass"]' : `[data-p="${p}"]`); await page.click('#oYes'); }
 async function enterNumber(page, txt) { await page.fill('#numIn', txt); await page.click('#btnCheck'); }
 
 async function screenChecks(page, label, opts) {
@@ -228,8 +228,13 @@ async function screenChecks(page, label, opts) {
     const cover = await page.evaluate(() => { const a = document.querySelector('table.sheet button.active').getBoundingClientRect(), k = document.getElementById('keypad').getBoundingClientRect(); return a.bottom > k.top && a.top < k.bottom; });
     ok('keypad never covers the active cell', !cover);
     const best = rd.kind === 'pass' ? 'pass' : rd.best;
+    await page.click(best === 'pass' ? '[data-p="pass"]' : `[data-p="${best}"]`);
+    await screenChecks(page, 'pick confirmation');
+    await page.click('#oNo');
+    ok('pick: "No" in the confirmation leaves the choice open', (await page.$$('[data-p]')).length === 4);
     await pickBtn(page, best);
     await screenChecks(page, 'level 360x640 (number step)');
+    ok('pick: locked once confirmed (no Change pick button)', !(await page.$('#btnChange')) && !/Change pick/.test(await page.textContent('#decide')));
     // Send the best deal's cell
     await page.click(`button[data-ref="E${rd.best + 2}"]`); await page.click('#btnSend');
     const sent = await page.inputValue('#numIn');

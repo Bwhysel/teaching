@@ -59,6 +59,7 @@ A single combined formula, such as `=(C2/B2)^(12/D2)-1`, is also correct.
 2. If the highest beats 8%, the correct pick is that deal.
 3. Otherwise, the correct pick is Pass.
 4. The number to type is the chosen deal's annualized return, or the best deal's if the student passes.
+5. The pick is locked once the student confirms it. The screen never says to choose by annualized return; the benchmark line ("8% a year") sets the yardstick.
 
 ## Number checking
 
