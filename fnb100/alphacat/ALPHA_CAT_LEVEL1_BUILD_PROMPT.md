@@ -41,15 +41,15 @@ Do **not** use the words "alpha," "expected alpha" or "luck" on screen.
 ## The loop (one level)
 
 1. **Start screen.** Title, two plain lines of story, a Start button.
-2. **Mango defines the benchmark** (one line).
+2. **Mango explains the benchmark through Pass** (two lines): "If you pass, your money goes into an index fund." / "It earns 8% a year. A deal must beat that to be worth it." The lead line reads "Invest in the best deal, or pass and earn 8% in an index fund." The Pass button reads "Pass: index fund, 8%".
 3. **Max's interruption** (one line). It shows Max's overconfidence but **never names a deal.**
 4. **Deal screen.** Three deal cards, each showing a name and a product ("Deal A · Batteries"). One line explains the deals: "Each deal: buy a batch of parts now, sell it over the months." (Selling parts stock over time is a real shop practice; e-bikes themselves lose value, so they are not the deal.) **Tapping a card reveals its buy price, sell price and months held.** Revealed facts stay visible.
 5. **The sheet: one row per deal.** Rows A, B and C, with columns Buy, Sell and Months. Tapping a deal card fills that deal's row. Empty columns to the right are for the student's formulas.
-   - **The distractor** (for example, a repair cost) is a chip in the data tray, not in any row. A student can pull it into a formula by mistake.
+   - **No distractor** (Brett decided Dec 10: a rent figure was too obviously irrelevant to test anything). The data tray holds only the index fund chip (8% a year).
    - **Copy button:** after the student writes a formula in one deal's row, "Copy to other deals" applies the same formula to the other two rows, adjusting cell references. It copies only the student's own formula and never suggests one.
    - If the formula uses typed numbers instead of cells, say: "This formula uses typed numbers. The copy will not change for each deal."
    - The sheet never reveals answers or suggests formulas.
-6. **Choose.** Invest in A, B or C, or Pass.
+6. **Choose.** Invest in A, B or C, or Pass (index fund, 8%).
 7. **Enter the number.** "Type the annualized return of the deal you chose." If the student chose Pass: "Type the annualized return of the best deal." The student may type it or **Send it from a sheet cell.** Show a fixed "%" after the box and the line "Round to 2 decimals." **2 tries.**
 8. **Result screen.** The two labels, Max's line with a **"Why?" button**, Mango's consequence line, the points, and the store shelf.
 9. **Replay.** One replay, with fresh numbers. The new result replaces the old one. Never reuse a seed.

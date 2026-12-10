@@ -168,7 +168,7 @@ table.lvls td.nb { color: var(--ink2); }
 <section class="screen" id="intro" aria-labelledby="iH">
   <div class="page">
     <h2 id="iH" tabindex="-1">Level 1: E-bike repair shop, Brooklyn</h2>
-    <div class="say mango"><div class="who">Mango</div><p id="introMango"></p></div>
+    <div class="say mango"><div class="who">Mango</div><p id="introMango"></p><p id="introMango2"></p></div>
     <div class="say max" id="introMaxBox" hidden><div class="who">Max</div><p id="introMax"></p></div>
     <div class="row"><button class="btn primary big" id="btnIntroNext">Next</button></div>
   </div>
@@ -186,7 +186,7 @@ table.lvls td.nb { color: var(--ink2); }
       <p id="dealWhat"></p>
       <div class="guide" id="guide" aria-live="polite"></div>
       <div class="deals" id="deals" role="group" aria-label="Deals"></div>
-      <div class="tray" id="tray" role="group" aria-label="Other numbers"></div>
+      <div class="tray" id="tray" role="group" aria-label="Benchmark"></div>
       <div class="row">
         <button class="btn" id="btnHint"></button>
         <button class="btn" id="btnWords">ⓘ Words</button>
@@ -291,7 +291,6 @@ const C = {
   INVEST_MARGIN: 0.03,    // invest rounds: best deal at least 3 points above the benchmark
   PASS_MARGIN: 0.005,     // pass rounds: best deal at least 0.5 point below the benchmark
   BEST_GAP: 0.01,         // best deal beats the second best by at least 1 point
-  RENT_MIN: 2500, RENT_MAX: 4500, RENT_STEP: 100, // distractor: shop rent a month (unverified)
   SHELF_BLOCKS: 4,
   RESULT_HOLD_MS: 900,    // result buttons wait this long, so fast taps cannot skip the result
   STORE_KEY: 'alphacat-l1-v2'
@@ -304,9 +303,11 @@ const L = {
   story1: 'You are a finalist for an analyst job in New York.',
   story2: "Win the job, and Mango's bodega gets its loan.",
   mangoHelp: 'Mango can help. Always right, never free.',
-  introMango: 'The benchmark is an index fund. It earns 8% a year.',
+  introMango: 'If you pass, your money goes into an index fund.',
+  introMango2: 'It earns 8% a year. A deal must beat that to be worth it.',
   introMax: 'My return is 90% a year. Trust me.',
-  lead: 'The shop offers three deals. Invest in the best one, or pass.',
+  lead: 'Invest in the best deal, or pass and earn 8% in an index fund.',
+  passBtn: 'Pass: index fund, 8%',
   dealWhat: 'Each deal: buy a batch of parts now, sell it over the months.',
   guide: ['1. Tap each deal to see its numbers.', '2. Write a formula in row 2. Tap Copy for the other deals.', '3. Choose a deal, or Pass.'],
   tapToSee: 'Tap to see',
@@ -406,11 +407,9 @@ function genRound(seed) {
     const hi = [0, 1, 2].reduce((m, i) => d[i].hpr > d[m].hpr ? i : m, 0);
     if (kind === 'pass') { if (d[best].ann > C.BENCH - C.PASS_MARGIN) continue; }
     else { if (d[best].ann < C.BENCH + C.INVEST_MARGIN) continue; if ((hi !== best) !== (kind === 'trap')) continue; }
-    const nRent = Math.floor((C.RENT_MAX - C.RENT_MIN) / C.RENT_STEP) + 1;
-    const rent = C.RENT_MIN + C.RENT_STEP * Math.floor(r() * nRent);
     const prods = PRODUCTS.slice(); for (let i = prods.length - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [prods[i], prods[j]] = [prods[j], prods[i]]; }
     d = d.map((x, i) => Object.assign({}, x, { product: prods[i] }));
-    return { seed, kind, deals: d, best, hi, rent, sig: d.map(x => x.buy + '-' + x.sell + '-' + x.months).join('|') };
+    return { seed, kind, deals: d, best, hi, sig: d.map(x => x.buy + '-' + x.sell + '-' + x.months).join('|') };
   }
   return null;
 }
@@ -826,7 +825,7 @@ function renderDeals() {
   });
 }
 function renderTray() {
-  const chips = [{ t: `Index fund ${(C.BENCH * 100).toFixed(0)}% a year`, v: String(C.BENCH) }, { t: `Shop rent ${money(RD.rent)} a month`, v: String(RD.rent) }];
+  const chips = [{ t: `Index fund ${(C.BENCH * 100).toFixed(0)}% a year`, v: String(C.BENCH) }];
   $('tray').innerHTML = chips.map(c => `<button class="chip" data-v="${c.v}" aria-label="${esc(c.t)}. Tap, then tap a cell to use it.">${esc(c.t)}</button>`).join('');
   $('tray').querySelectorAll('.chip').forEach(ch => ch.onclick = () => tapChip(ch));
 }
@@ -835,7 +834,7 @@ function renderDecide() {
   const d = $('decide'), lv = S.lv;
   if (lv.phase === 'deal') {
     d.innerHTML = `<h2>${L.choose}</h2><div class="picks">` + NAMES.map((n, i) => `<button class="btn" data-p="${i}">Invest in ${n}</button>`).join('') +
-      `<button class="btn" data-p="pass">Pass</button></div>`;
+      `<button class="btn" data-p="pass">${esc(L.passBtn)}</button></div>`;
     d.querySelectorAll('[data-p]').forEach(b => b.onclick = () => choose(b.dataset.p === 'pass' ? 'pass' : +b.dataset.p));
     return;
   }
@@ -1004,7 +1003,7 @@ $('btnStart').onclick = () => {
   S.introStep = 0; save(); showIntro();
 };
 function showIntro() {
-  $('introMango').textContent = L.introMango; $('introMax').textContent = L.introMax;
+  $('introMango').textContent = L.introMango; $('introMango2').textContent = L.introMango2; $('introMax').textContent = L.introMax;
   $('introMaxBox').hidden = S.introStep < 1;
   $('btnIntroNext').textContent = S.introStep < 1 ? 'Next' : 'Start Level 1';
   show('intro');

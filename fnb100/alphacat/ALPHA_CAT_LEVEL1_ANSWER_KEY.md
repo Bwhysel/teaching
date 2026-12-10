@@ -85,7 +85,7 @@ Why this tolerance (checked against all possible deals): a student who rounds th
   - **No trap (about 1 in 3):** the highest-HPR deal **is** the best.
   - Choose the kind at random each round. Never alternate.
 - **Pass rounds (about 1 in 4):** the best annualized return is at least 0.5 point below 8% and at least 1 point above the second best. The best deal may or may not have the highest HPR.
-- **One distractor** chip in the data tray (for example, a repair cost).
+- **No distractor** (removed Dec 10). The data tray holds only the index fund chip.
 - **Seeds:** stored; never repeated.
 
 ## Result screen: every case
@@ -112,7 +112,9 @@ The **story and store follow points.** Show Pick and Number labels, Max's line w
 
 ## Other lines [DRAFT]
 
-- **Mango, benchmark:** "The benchmark is an index fund. It earns 8% a year."
+- **Mango, benchmark (two lines):** "If you pass, your money goes into an index fund." / "It earns 8% a year. A deal must beat that to be worth it."
+- **Lead line:** "Invest in the best deal, or pass and earn 8% in an index fund."
+- **Pass button:** "Pass: index fund, 8%"
 - **Max, interruption (names no deal):** "My return is 90% a year. Trust me."
 - **Mango's hint ($10, one per level):**
   - "Holding period return = (sell − buy) ÷ buy."
