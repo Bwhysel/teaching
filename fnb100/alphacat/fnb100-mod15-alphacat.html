@@ -1,0 +1,1044 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Alpha Cat</title>
+<style>
+:root {
+  --paper: #f6f1e7; --card: #fffdf8; --ink: #1f1a17; --ink2: #4a413a; --line: #cfc4ae;
+  --orange: #c4520f; --teal: #1f7a7a; --purple: #6b4fa0; --green: #2f6f3a; --red: #a32019; --gold: #e2b42c;
+  --soft: #ebe2cf; --peach: #ffe2bd; --blue: #dbe7f3;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { min-height: 100%; background: var(--paper); }
+body {
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; color: var(--ink); font-size: 16px; line-height: 1.35;
+  -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; -webkit-tap-highlight-color: transparent;
+}
+input, textarea { -webkit-user-select: text; user-select: text; -webkit-touch-callout: default; font: inherit; color: inherit; }
+button { font: inherit; color: inherit; cursor: pointer; touch-action: manipulation; }
+button:focus-visible, [tabindex]:focus-visible, textarea:focus-visible, input:focus-visible { outline: 3px solid var(--purple); outline-offset: 2px; }
+h1, h2, h3 { line-height: 1.15; }
+h1:focus, h2:focus { outline: none; }
+.screen { display: none; min-height: 100vh; }
+.screen.on { display: block; }
+.page { width: min(600px, 100%); margin: 0 auto; padding: 16px; display: flex; flex-direction: column; gap: 12px; }
+.btn { min-height: 44px; min-width: 44px; padding: 8px 14px; border: 2px solid var(--ink); border-radius: 8px; background: var(--card); font-weight: 700; font-size: 16px; }
+.btn.primary { background: var(--orange); border-color: var(--orange); color: #fff; }
+.btn.big { min-height: 52px; font-size: 18px; padding: 10px 22px; }
+.btn[disabled] { opacity: .45; cursor: default; }
+.btn.chosen { background: var(--ink); color: #fff; }
+.ghost { min-height: 44px; min-width: 44px; background: none; border: none; font-weight: 700; text-decoration: underline; padding: 8px 6px; }
+.info { min-width: 44px; min-height: 44px; border: none; background: none; font-size: 18px; font-weight: 700; }
+.row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+.say { border: 2px solid var(--ink); border-radius: 10px; background: var(--card); padding: 10px 12px; }
+.say .who { font-size: 12px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; color: var(--ink2); }
+.say.mango .who { color: var(--orange); } .say.max .who { color: var(--purple); }
+.say p { font-weight: 600; }
+.why { margin-top: 6px; padding: 8px 10px; background: var(--blue); border-radius: 8px; }
+.why b { display: block; }
+.muted { color: var(--ink2); font-size: 14px; }
+
+/* Title */
+#title .page { min-height: 100vh; justify-content: center; text-align: center; align-items: center; }
+#title h1 { font-size: 48px; font-weight: 900; }
+#title .story { font-size: 18px; font-weight: 600; max-width: 24em; }
+
+/* Level */
+.lvbar { position: sticky; top: 0; z-index: 5; display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 8px 12px; background: var(--ink); color: #fff; font-size: 15px; }
+.lvbar .pts { font-weight: 800; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.lvbody { display: grid; grid-template-areas: "info" "sheet" "decide"; gap: 12px; padding: 12px; width: min(1100px, 100%); margin: 0 auto; }
+.a-info { grid-area: info; display: flex; flex-direction: column; gap: 10px; }
+.a-sheet { grid-area: sheet; display: flex; flex-direction: column; gap: 6px; }
+.a-decide { grid-area: decide; }
+@media (min-width: 820px) {
+  .lvbody { grid-template-columns: 1fr 1fr; grid-template-areas: "info sheet" "decide sheet"; align-items: start; }
+}
+.guide { border: 2px dashed var(--orange); border-radius: 10px; padding: 8px 10px; background: var(--card); }
+.guide ol { padding-left: 0; list-style: none; display: flex; flex-direction: column; gap: 2px; }
+.guide li { color: var(--ink2); }
+.guide li.now { color: var(--ink); font-weight: 800; }
+.guide li.done { text-decoration: line-through; }
+.deals { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.deal { min-height: 96px; border: 2px solid var(--ink); border-radius: 10px; background: var(--card); padding: 8px 6px; text-align: center; display: flex; flex-direction: column; justify-content: center; gap: 2px; }
+.deal b { font-size: 17px; }
+.deal .f { font-size: 15px; font-variant-numeric: tabular-nums; }
+.deal.shown { background: var(--peach); cursor: default; }
+.tray { display: flex; gap: 8px; flex-wrap: wrap; }
+.chip { min-height: 44px; padding: 4px 10px; border: 2px solid var(--ink); border-radius: 8px; background: var(--soft); font-weight: 700; font-size: 15px; }
+.chip.armed { background: var(--gold); outline: 3px dashed var(--ink); outline-offset: 2px; }
+.decide { border: 2px solid var(--ink); border-radius: 10px; background: var(--card); padding: 10px; display: flex; flex-direction: column; gap: 10px; }
+.decide h2 { font-size: 18px; }
+.picks { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
+.numrow { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
+.numbox { display: flex; align-items: center; border: 2px solid var(--ink); border-radius: 8px; background: #fff; min-height: 44px; padding: 0 8px; }
+.numbox input { width: 7em; border: none; outline: none; font-size: 18px; min-height: 44px; background: none; font-variant-numeric: tabular-nums; }
+.numbox span { font-weight: 800; font-size: 18px; }
+.msg { font-weight: 700; color: var(--red); min-height: 1em; }
+
+/* Sheet */
+.fbar { display: flex; align-items: center; gap: 6px; border: 2px solid var(--ink); border-radius: 6px; background: var(--card); min-height: 38px; padding: 2px 8px; font-variant-numeric: tabular-nums; }
+.fbar .nm { font-weight: 900; min-width: 26px; }
+.fbar .tx { flex: 1; font-size: 16px; white-space: nowrap; overflow-x: auto; font-family: ui-monospace, 'SF Mono', Menlo, Consolas, monospace; }
+.fbar .tx.editing:after { content: '|'; }
+.gridwrap { border: 2px solid var(--ink); border-radius: 6px; background: var(--card); overflow: hidden; }
+table.sheet { border-collapse: collapse; width: 100%; table-layout: fixed; }
+table.sheet th { background: var(--soft); font-size: 12px; height: 22px; border-right: 1px solid #b9ad97; border-bottom: 1.5px solid var(--ink); }
+table.sheet th.rh, table.sheet td.rh { width: 20px; background: var(--soft); font-size: 12px; text-align: center; font-weight: 700; border-right: 1.5px solid var(--ink); }
+table.sheet th.ca { width: 46px; }
+table.sheet td { border-right: 1px solid var(--line); border-bottom: 1px solid var(--line); padding: 0; }
+table.sheet td button { width: 100%; height: 44px; border: none; background: none; text-align: right; padding: 0 3px; font-size: 13px; font-variant-numeric: tabular-nums; white-space: nowrap; overflow: hidden; font-family: ui-monospace, 'SF Mono', Menlo, Consolas, monospace; }
+table.sheet td button.lock { background: #f3ede0; color: var(--ink2); }
+table.sheet td button.head { text-align: center; font-family: inherit; font-weight: 800; font-size: 12px; padding: 0 1px; }
+table.sheet td button.active { outline: 3px solid var(--teal); outline-offset: -3px; background: #e6f4f2; }
+table.sheet td button.err { color: var(--red); font-weight: 700; }
+.sheettools { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+.sheetmsg { font-size: 14px; font-weight: 700; color: var(--red); min-height: 1em; }
+.keypad { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; }
+.keypad button { min-height: 44px; border: 2px solid var(--ink); border-radius: 6px; background: var(--card); font-weight: 800; font-size: 17px; padding: 0; }
+.keypad button.op { background: var(--soft); } .keypad button.go { background: var(--teal); color: #fff; border-color: var(--teal); } .keypad button.fx { background: var(--blue); }
+.keypad button.w3 { grid-column: span 3; }
+.fxlist { display: grid; grid-template-columns: repeat(5, 1fr); gap: 4px; }
+.fxlist button { min-height: 44px; border: 2px solid var(--ink); border-radius: 6px; background: var(--blue); font-weight: 800; font-size: 14px; }
+
+/* Result */
+.labels { display: flex; gap: 8px; flex-wrap: wrap; }
+.label { border: 2px solid var(--ink); border-radius: 999px; padding: 4px 12px; font-weight: 800; background: var(--card); }
+.label.good { background: #dcefdc; } .label.poor { background: #f6d9d6; }
+.pointsbig { font-size: 30px; font-weight: 900; font-variant-numeric: tabular-nums; }
+.shelf { display: flex; gap: 6px; align-items: flex-end; }
+.shelf .blk { width: 44px; height: 30px; border: 2px solid var(--ink); border-radius: 4px; background: #fff; }
+.shelf .blk.full { background: var(--gold); }
+table.cmp { border-collapse: collapse; width: 100%; font-variant-numeric: tabular-nums; }
+table.cmp th, table.cmp td { border-bottom: 1px solid var(--line); padding: 6px 4px; text-align: right; font-size: 15px; }
+table.cmp th:first-child, table.cmp td:first-child { text-align: left; }
+table.cmp tr.best td { font-weight: 800; }
+
+/* Results page */
+textarea { width: 100%; min-height: 140px; border: 2px solid var(--ink); border-radius: 8px; padding: 10px; font-size: 16px; line-height: 1.4; background: #fff; resize: vertical; }
+.name { width: 100%; min-height: 46px; border: 2px solid var(--ink); border-radius: 8px; padding: 8px 10px; font-size: 17px; background: #fff; }
+.receipt { background: #fff; border: 2px solid var(--ink); border-radius: 10px; padding: 10px 12px; display: flex; flex-direction: column; gap: 5px; }
+.receipt .score { font-size: 28px; font-weight: 900; font-variant-numeric: tabular-nums; }
+.kv { display: flex; justify-content: space-between; gap: 10px; font-size: 15px; border-bottom: 1px dashed #b9ad97; padding-bottom: 2px; font-variant-numeric: tabular-nums; }
+.kv b { text-align: right; }
+table.lvls { border-collapse: collapse; width: 100%; font-size: 14px; }
+table.lvls th, table.lvls td { border-bottom: 1px solid var(--line); padding: 3px 4px; text-align: left; }
+table.lvls td.nb { color: var(--ink2); }
+.stars { display: flex; gap: 4px; }
+.stars button { min-width: 44px; min-height: 44px; border: 2px solid var(--ink); border-radius: 8px; background: #fff; font-size: 20px; }
+.stars button.on { background: var(--gold); }
+.tiles { display: grid; grid-template-columns: repeat(7, 1fr); gap: 3px; }
+.tile { border: 1.5px solid var(--ink); border-radius: 4px; text-align: center; font-size: 12px; line-height: 1.15; padding: 2px 0; background: #fff; font-variant-numeric: tabular-nums; }
+.tile b { display: block; font-size: 15px; }
+.tile.nb { background: #efe8da; color: var(--ink2); border-color: #b9ad97; }
+.tile.right { background: #dcefdc; } .tile.wrong { background: #f6d9d6; }
+.receipt .small { font-size: 13px; color: var(--ink2); }
+.refl { white-space: pre-wrap; font-size: 15px; background: #faf6ee; border-left: 4px solid var(--teal); padding: 6px 10px; }
+.preview-tag { background: var(--purple); color: #fff; font-weight: 900; text-align: center; padding: 4px; border-radius: 6px; }
+
+/* Overlay */
+.overlay { position: fixed; inset: 0; background: rgba(31,26,23,.55); display: none; align-items: center; justify-content: center; padding: 16px; z-index: 20; }
+.overlay.on { display: flex; }
+.card { background: var(--card); border: 2px solid var(--ink); border-radius: 12px; padding: 16px; width: min(440px, 100%); max-height: 100%; overflow-y: auto; display: flex; flex-direction: column; gap: 10px; }
+.card h2 { font-size: 20px; }
+.card .row { justify-content: flex-end; }
+.calc { font-family: ui-monospace, 'SF Mono', Menlo, Consolas, monospace; font-size: 15px; background: var(--soft); border-radius: 6px; padding: 6px 8px; }
+.toast { position: fixed; left: 50%; bottom: 18px; transform: translateX(-50%); background: var(--ink); color: #fff; padding: 10px 14px; border-radius: 8px; font-weight: 700; font-size: 15px; z-index: 30; max-width: 90%; text-align: center; display: none; }
+.toast.on { display: block; }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+</style>
+</head>
+<body>
+
+<!-- START -->
+<section class="screen" id="title" aria-labelledby="tH">
+  <div class="page">
+    <h1 id="tH" tabindex="-1">Alpha Cat</h1>
+    <p class="story" id="story1"></p>
+    <p class="story" id="story2"></p>
+    <p class="muted" id="mangoHelp"></p>
+    <div class="row" style="justify-content:center">
+      <button class="btn primary big" id="btnStart">Start</button>
+    </div>
+  </div>
+</section>
+
+<!-- INTRO -->
+<section class="screen" id="intro" aria-labelledby="iH">
+  <div class="page">
+    <h2 id="iH" tabindex="-1">Level 1: E-bike repair shop, Brooklyn</h2>
+    <div class="say mango"><div class="who">Mango</div><p id="introMango"></p><p id="introMango2"></p></div>
+    <div class="say max" id="introMaxBox" hidden><div class="who">Max</div><p id="introMax"></p></div>
+    <div class="row"><button class="btn primary big" id="btnIntroNext">Next</button></div>
+  </div>
+</section>
+
+<!-- LEVEL -->
+<section class="screen" id="level" aria-label="Level 1">
+  <header class="lvbar">
+    <span><b>Level 1</b> · E-bike repair shop</span>
+    <span class="pts" id="ptsBar"></span>
+  </header>
+  <div class="lvbody">
+    <div class="a-info">
+      <h2 id="lH" tabindex="-1" style="font-size:18px"></h2>
+      <p id="dealWhat"></p>
+      <div class="guide" id="guide" aria-live="polite"></div>
+      <div class="deals" id="deals" role="group" aria-label="Deals"></div>
+      <div class="tray" id="tray" role="group" aria-label="Benchmark"></div>
+      <div class="row">
+        <button class="btn" id="btnHint"></button>
+        <button class="btn" id="btnWords">ⓘ Words</button>
+      </div>
+    </div>
+    <div class="a-sheet" aria-label="Spreadsheet">
+      <div class="fbar"><span class="nm" id="fName">E2</span><span class="tx" id="fText" aria-live="polite"></span></div>
+      <div class="gridwrap" id="gridwrap"></div>
+      <div class="sheettools">
+        <button class="btn" id="btnCopy">Copy to other deals</button>
+        <span class="muted" id="sheetTip"></span>
+      </div>
+      <div class="sheetmsg" id="sheetMsg" aria-live="polite"></div>
+      <div class="keypad" id="keypad"></div>
+    </div>
+    <div class="a-decide"><div class="decide" id="decide" aria-live="polite"></div></div>
+  </div>
+</section>
+
+<!-- RESULT -->
+<section class="screen" id="result" aria-labelledby="rH">
+  <div class="page">
+    <h2 id="rH" tabindex="-1">Level 1 result</h2>
+    <div class="labels" id="rLabels"></div>
+    <div><div class="muted">Points this level</div><div class="pointsbig" id="rPoints"></div></div>
+    <div class="say max"><div class="who">Max</div><p id="rMax"></p>
+      <button class="ghost" id="btnWhy" aria-expanded="false" aria-controls="rWhy">Why?</button>
+      <div class="why" id="rWhy" hidden></div>
+    </div>
+    <div class="say mango"><div class="who">Mango</div><p id="rMango"></p></div>
+    <div><div class="muted">Mango's shelf</div><div class="shelf" id="rShelf" aria-label=""></div></div>
+    <button class="ghost" id="btnSeeDeals" aria-expanded="false" aria-controls="rDeals">See all three deals</button>
+    <div id="rDeals" hidden></div>
+    <div class="row" id="rActions"></div>
+  </div>
+</section>
+
+<!-- REFLECTION -->
+<section class="screen" id="reflect" aria-labelledby="fH">
+  <div class="page">
+    <h2 id="fH" tabindex="-1">Think about it</h2>
+    <p id="refl1"></p>
+    <p id="refl2"></p>
+    <p class="muted" id="refl3"></p>
+    <label class="sr" for="reflText">Your answer</label>
+    <textarea id="reflText"></textarea>
+    <p class="muted" id="reflCount" aria-live="polite"></p>
+    <div class="row"><button class="btn primary big" id="btnReflDone" disabled>See my results</button></div>
+  </div>
+</section>
+
+<!-- RESULTS PAGE -->
+<section class="screen" id="results" aria-labelledby="sH">
+  <div class="page">
+    <div class="preview-tag" id="previewTag" hidden>PREVIEW: not saved</div>
+    <h2 id="sH" tabindex="-1">Your results</h2>
+    <label for="nameIn" class="muted">Your name</label>
+    <input class="name" id="nameIn" autocomplete="name">
+    <div>
+      <div class="muted">How much did you like this level?</div>
+      <div class="stars" id="stars" role="group" aria-label="Rating, 1 to 5 stars"></div>
+    </div>
+    <label for="commentIn" class="muted">Comment (optional)</label>
+    <textarea id="commentIn" style="min-height:70px"></textarea>
+    <div class="row"><span id="shotLine" style="font-weight:700"></span><button class="info" id="btnShotHelp" aria-label="How to take a screenshot">ⓘ</button></div>
+    <div class="receipt" id="receipt"></div>
+  </div>
+</section>
+
+<!-- ENDING (preview only in this build) -->
+<section class="screen" id="ending" aria-labelledby="eH">
+  <div class="page">
+    <div class="preview-tag">PREVIEW: ending screen</div>
+    <h2 id="eH" tabindex="-1"></h2>
+    <p id="e1"></p><p id="e2"></p><p class="muted" id="e3"></p>
+  </div>
+</section>
+
+<div class="overlay" id="ovl" role="dialog" aria-modal="true" aria-labelledby="ovlH"><div class="card" id="ovlCard"></div></div>
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+/* =====================================================================
+   TUNABLE NUMBERS (change these, not the code)
+   ===================================================================== */
+const C = {
+  BENCH: 0.08,            // benchmark (index fund) yearly return
+  POINTS: 40,             // points for a correct pick with a correct number
+  HINT_COST: 10,          // Mango's hint, subtracted from this level's points
+  LEVELS: 14,             // levels in the full game
+  MAX_POINTS: 560,        // 14 x 40
+  BAR: 280,               // good ending: 7 of 14 correct picks
+  TRIES: 2,               // tries to type the number
+  REPLAYS: 1,             // replays per level
+  TOL_REL: 0.01,          // number check: within 1% of the correct answer...
+  TOL_ABS_PP: 0.1,        // ...or 0.1 percentage point, whichever is wider
+  PRICE_MIN: 300, PRICE_MAX: 900, PRICE_STEP: 50,
+  MONTHS: [3, 6, 9, 12, 18, 24],
+  ANN_MIN: 0.02, ANN_MAX: 0.75,   // every deal's annualized return stays in this range
+  PASS_SHARE: 0.25,       // share of Pass rounds
+  TRAP_SHARE: 2 / 3,      // share of invest rounds with a trap
+  INVEST_MARGIN: 0.03,    // invest rounds: best deal at least 3 points above the benchmark
+  PASS_MARGIN: 0.005,     // pass rounds: best deal at least 0.5 point below the benchmark
+  BEST_GAP: 0.01,         // best deal beats the second best by at least 1 point
+  SHELF_BLOCKS: 4,
+  RESULT_HOLD_MS: 900,    // result buttons wait this long, so fast taps cannot skip the result
+  STORE_KEY: 'alphacat-l1-v2'
+};
+
+/* =====================================================================
+   ALL ON-SCREEN LINES (each 15 words or fewer) [DRAFT wording]
+   ===================================================================== */
+const L = {
+  story1: 'You are a finalist for an analyst job in New York.',
+  story2: "Win the job, and Mango's bodega gets its loan.",
+  mangoHelp: 'Mango can help. Always right, never free.',
+  introMango: 'If you pass, your money goes into an index fund.',
+  introMango2: 'It earns 8% a year. A deal must beat that to be worth it.',
+  introMax: 'My return is 90% a year. Trust me.',
+  lead: 'Invest in the best deal, or pass and earn 8% in an index fund.',
+  passBtn: 'Pass: index fund, 8%',
+  dealWhat: 'Each deal: buy a batch of parts now, sell it over the months.',
+  guide: ['1. Tap each deal to see its numbers.', '2. Write a formula in row 2. Tap Copy for the other deals.', '3. Choose a deal, or Pass.'],
+  tapToSee: 'Tap to see',
+  sheetTip: 'Start a formula with =',
+  choose: 'Your choice',
+  askChosen: d => `Type the annualized return of Deal ${d}.`,
+  askPass: 'Type the annualized return of the best deal.',
+  round2: 'Round to 2 decimals.',
+  triesLeft: n => n === 1 ? '1 try left' : `${n} tries left`,
+  wrong1: 'Not yet. Check the formula. You have one more try.',
+  wrong2: 'Your number is not correct. This pick earns no points.',
+  noNumber: 'Type a number first.',
+  copyTyped: 'This formula uses typed numbers. The copy will not change for each deal.',
+  copyNeedRow: "Write the formula in a deal's row first.",
+  copyNeedFormula: 'Copy works on a formula. Start it with =.',
+  copied: 'Copied to the other deals.',
+  locked: "This cell holds the deal's numbers.",
+  sendNeedNumber: 'Pick a cell that shows a number, then tap Send.',
+  badFormula: "There's a problem with this formula.",
+  circ: 'Circular reference: a formula uses its own cell.',
+  hintAsk: "Mango's hint costs $10 of this level's points.",
+  hintAsk2: 'It shows the formulas, not the answer.',
+  hintF1: 'Holding period return = (sell − buy) ÷ buy',
+  hintF2: 'Annualized return = (1 + holding period return) ^ (12 ÷ months) − 1',
+  words: [
+    ['Holding period return:', 'your gain or loss as a share of what you paid.'],
+    ['Annualized return:', 'the holding period return turned into a yearly rate.'],
+    ['Benchmark:', 'an index fund that earns 8% a year. A deal must beat it.']
+  ],
+  replayAsk: 'Play again with new numbers?',
+  replayAsk2: 'Your new result will replace this one.',
+  max: {
+    goodNoTrap: 'Same deal I picked. And I did no math.',
+    goodTrap: 'Too slow. I picked the biggest gain in one second.',
+    goodPass: 'You bought nothing? Boring. I always buy something.',
+    goodNumWrong: 'See? Numbers are a waste of time.',
+    poorHpr: 'Good. You picked the biggest gain, like me.',
+    poorOther: 'Math is slow. Next time, go with your gut.',
+    poorPass: 'You missed a good deal. I never miss a deal.'
+  },
+  why: {
+    goodNoTrap: ["Max's shortcut: picking the biggest gain.", 'It worked this time. It will not always work.'],
+    goodTrap: ["Max's shortcut: answering an easier question.", 'Max asked which gain is biggest, not which yearly rate is biggest.'],
+    goodPass: ["Max's shortcut: action bias.", 'Max thinks doing something beats doing nothing, even when nothing is best.'],
+    goodNumWrong: ["Max's shortcut: skipping the math.", 'A good pick still needs a number to prove it.'],
+    poorHpr: ["Max's shortcut: answering an easier question.", 'Max asked which gain is biggest, not which yearly rate is biggest.'],
+    poorOther: ["Max's shortcut: trusting a gut feeling.", 'A gut feeling skips the yearly rate. Checking every deal does not.'],
+    poorPass: ["Max's shortcut: overconfidence.", 'Max is sure without checking. Checking every deal finds the good one.']
+  },
+  mango: {
+    good: 'Good pick. Mango stocks a new shelf.',
+    goodPass: "No deal beat the index fund. Mango's savings stay safe.",
+    goodNumWrong: 'Right pick, but the bank needs your number. No loan this time.',
+    missedBest: d => `Deal ${d} earned more per year. The bodega missed that money.`,
+    belowBench: 'The index fund would have earned more. The shelf stays empty.',
+    missedPass: d => `Deal ${d} beat the index fund. The bodega missed that money.`
+  },
+  refl: ['Think of a real money choice, such as a loan, savings, or a purchase.',
+         'How could annualized return help you compare your choices?', 'Write 2 or 3 sentences.'],
+  reflNeed: n => n >= 2 ? 'Thank you.' : `Write at least 2 sentences. You have ${n}.`,
+  gradeLine: 'Your grade comes from your points. It does not depend on the ending.',
+  shotLine: 'Take a screenshot of the box below. Submit it in Brightspace.',
+  legend: '✓ right, ✗ wrong, H hint, R replay, – not built yet',
+  shotSteps: [['iPhone:', 'press the side button and volume up together.'], ['Android:', 'press power and volume down together.'],
+              ['Windows:', 'press Windows + Shift + S.'], ['Mac:', 'press Shift + Command + 4.'], ['Chromebook:', 'press Ctrl + Show windows.']],
+  comment: { 40: 'You found the best choice and proved it.', 30: 'Right choice, with help from Mango.', 0: 'This level did not earn points.' },
+  endWin: ['You got the job', "Ms. Chen: 'You checked every deal. The job is yours.'", "Mango's bodega gets its loan. The shelves are full."],
+  endLose: ['Not this time', "Ms. Chen: 'Not this time. Too many picks missed.'", "Max gets the job. Mango's bodega still needs a loan."]
+};
+
+/* =====================================================================
+   RANDOM NUMBERS AND THE DEAL GENERATOR
+   ===================================================================== */
+function mulberry32(a) { return function () { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+const NAMES = ['A', 'B', 'C'];
+const PRODUCTS = ['Batteries', 'Tires', 'Helmets', 'Brake pads', 'Chains', 'Bike lights'];
+const POOL = [];
+for (let b = C.PRICE_MIN; b <= C.PRICE_MAX; b += C.PRICE_STEP)
+  for (let s = b + C.PRICE_STEP; s <= C.PRICE_MAX; s += C.PRICE_STEP)
+    for (const m of C.MONTHS) {
+      const hpr = (s - b) / b, ann = Math.pow(1 + hpr, 12 / m) - 1;
+      if (ann >= C.ANN_MIN && ann <= C.ANN_MAX) POOL.push({ buy: b, sell: s, months: m, hpr, ann });
+    }
+const POOL_HI = POOL.filter(d => d.ann >= C.BENCH + C.INVEST_MARGIN);
+const POOL_LO = POOL.filter(d => d.ann <= C.BENCH - C.PASS_MARGIN);
+function genRound(seed) {
+  const r = mulberry32(seed);
+  const kind = r() < C.PASS_SHARE ? 'pass' : (r() < C.TRAP_SHARE ? 'trap' : 'notrap');
+  const from = a => a[Math.floor(r() * a.length)];
+  for (let k = 0; k < 20000; k++) {
+    let d = kind === 'pass' ? [from(POOL_LO), from(POOL_LO), from(POOL_LO)] : [from(POOL_HI), from(POOL), from(POOL)];
+    for (let i = 2; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [d[i], d[j]] = [d[j], d[i]]; }
+    if (new Set(d.map(x => x.buy + '-' + x.sell + '-' + x.months)).size < 3) continue;
+    if (new Set(d.map(x => x.hpr.toFixed(9))).size < 3) continue;
+    const ord = [0, 1, 2].sort((i, j) => d[j].ann - d[i].ann), best = ord[0];
+    if (d[best].ann - d[ord[1]].ann < C.BEST_GAP) continue;
+    const hi = [0, 1, 2].reduce((m, i) => d[i].hpr > d[m].hpr ? i : m, 0);
+    if (kind === 'pass') { if (d[best].ann > C.BENCH - C.PASS_MARGIN) continue; }
+    else { if (d[best].ann < C.BENCH + C.INVEST_MARGIN) continue; if ((hi !== best) !== (kind === 'trap')) continue; }
+    const prods = PRODUCTS.slice(); for (let i = prods.length - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [prods[i], prods[j]] = [prods[j], prods[i]]; }
+    d = d.map((x, i) => Object.assign({}, x, { product: prods[i] }));
+    return { seed, kind, deals: d, best, hi, sig: d.map(x => x.buy + '-' + x.sell + '-' + x.months).join('|') };
+  }
+  return null;
+}
+function correctPick(rd) { return rd.kind === 'pass' ? 'pass' : rd.best; }
+function isCorrectPick(rd, pick) { return pick === correctPick(rd); }
+function targetFor(rd, pick) { return pick === 'pass' ? rd.deals[rd.best].ann : rd.deals[pick].ann; }
+// Entry rules: "46.41", "46.41%", "0.4641". An entry below 1 without % is read as a decimal.
+function parseEntry(raw) {
+  let s = String(raw == null ? '' : raw).replace(/[,$]/g, '').trim().replace(/\s+%$/, '%'); if (!s) return null;
+  let pct = false; if (s.endsWith('%')) { pct = true; s = s.slice(0, -1); }
+  if (!/^[+-]?(\d+\.?\d*|\.\d+)$/.test(s)) return null;
+  let v = parseFloat(s); if (!pct && Math.abs(v) < 1) v *= 100; return v;
+}
+function numberOk(entryPct, targetDec) {
+  if (entryPct == null || !isFinite(entryPct)) return false;
+  const t = targetDec * 100; return Math.abs(entryPct - t) <= Math.max(C.TOL_ABS_PP, C.TOL_REL * Math.abs(t));
+}
+function scoreFor(rd, pick, numOk, hint) { return isCorrectPick(rd, pick) && numOk ? Math.max(0, C.POINTS - (hint ? C.HINT_COST : 0)) : 0; }
+function caseFor(rd, pick, numOk) {
+  if (isCorrectPick(rd, pick)) return !numOk ? 'goodNumWrong' : pick === 'pass' ? 'goodPass' : rd.hi === rd.best ? 'goodNoTrap' : 'goodTrap';
+  if (pick === 'pass') return 'poorPass';
+  return pick === rd.hi ? 'poorHpr' : 'poorOther';
+}
+function mangoLine(rd, pick, numOk) {
+  const cs = caseFor(rd, pick, numOk), bestName = NAMES[rd.best];
+  if (cs === 'goodNoTrap' || cs === 'goodTrap') return L.mango.good;
+  if (cs === 'goodPass') return L.mango.goodPass;
+  if (cs === 'goodNumWrong') return L.mango.goodNumWrong;
+  if (cs === 'poorPass') return L.mango.missedPass(bestName);
+  return rd.deals[pick].ann > C.BENCH ? L.mango.missedBest(bestName) : L.mango.belowBench;
+}
+
+/* =====================================================================
+   MINI SPREADSHEET ENGINE (reused from the earlier build; Excel syntax)
+   ===================================================================== */
+const COLS = 'ABCDEF', NROWS = 6;
+class XErr { constructor(c) { this.c = c; } toString() { return this.c; } }
+class Syntax extends Error {}
+const isErr = v => v instanceof XErr;
+function tokenize(s) {
+  const t = []; let i = 0;
+  while (i < s.length) {
+    const ch = s[i];
+    if (/\s/.test(ch)) { i++; continue; }
+    if (/[0-9.]/.test(ch)) {
+      const m = s.slice(i).match(/^(\d+\.?\d*|\.\d+)([eE][+-]?\d+)?/);
+      if (!m) throw new Syntax('number'); t.push({ k: 'num', v: parseFloat(m[0]) }); i += m[0].length; continue;
+    }
+    if (/[A-Za-z_$]/.test(ch)) {
+      const m = s.slice(i).match(/^\$?[A-Za-z_][A-Za-z0-9_.]*(\$?[0-9]+)?/);
+      const w = m[0].replace(/\$/g, '').toUpperCase(); i += m[0].length;
+      t.push(/^[A-Z]{1,3}[0-9]+$/.test(w) ? { k: 'ref', v: w } : { k: 'id', v: w }); continue;
+    }
+    if ('+-*/^%(),:'.includes(ch)) { t.push({ k: 'op', v: ch }); i++; continue; }
+    throw new Syntax('char');
+  }
+  return t;
+}
+function parseFormula(src) {
+  const t = tokenize(src); let p = 0;
+  const peek = () => t[p], isOp = v => t[p] && t[p].k === 'op' && t[p].v === v;
+  const eat = v => { if (!isOp(v)) throw new Syntax('expected ' + v); p++; };
+  function expr() { let n = term(); while (isOp('+') || isOp('-')) { const o = t[p++].v; n = { k: 'bin', o, a: n, b: term() }; } return n; }
+  function term() { let n = power(); while (isOp('*') || isOp('/')) { const o = t[p++].v; n = { k: 'bin', o, a: n, b: power() }; } return n; }
+  function power() { let n = postfix(); while (isOp('^')) { p++; n = { k: 'bin', o: '^', a: n, b: postfix() }; } return n; }
+  function postfix() { let n = unary(); while (isOp('%')) { p++; n = { k: 'pct', a: n }; } return n; }
+  function unary() { if (isOp('-')) { p++; return { k: 'neg', a: unary() }; } if (isOp('+')) { p++; return unary(); } return primary(); }
+  function primary() {
+    const x = peek(); if (!x) throw new Syntax('end');
+    if (x.k === 'num') { p++; return { k: 'num', v: x.v }; }
+    if (x.k === 'ref') { p++; if (isOp(':')) { p++; const y = peek(); if (!y || y.k !== 'ref') throw new Syntax('range'); p++; return { k: 'range', a: x.v, b: y.v }; } return { k: 'ref', v: x.v }; }
+    if (x.k === 'id') {
+      p++; if (!isOp('(')) return { k: 'name', v: x.v };
+      p++; const args = [];
+      if (!isOp(')')) { args.push(expr()); while (isOp(',')) { p++; args.push(expr()); } }
+      eat(')'); return { k: 'fn', f: x.v, args };
+    }
+    if (isOp('(')) { p++; const n = expr(); eat(')'); return n; }
+    throw new Syntax('unexpected');
+  }
+  const n = expr(); if (p < t.length) throw new Syntax('extra'); return n;
+}
+function refOk(r) { const m = /^([A-Z]+)([0-9]+)$/.exec(r); return m && m[1].length === 1 && COLS.includes(m[1]) && +m[2] >= 1 && +m[2] <= NROWS; }
+function parseLiteral(raw) {
+  const s = String(raw).trim(); if (s === '') return null;
+  const c = s.replace(/[$,]/g, '');
+  if (/^[+-]?(\d+\.?\d*|\.\d+)([eE][+-]?\d+)?%$/.test(c)) return parseFloat(c) / 100;
+  if (/^[+-]?(\d+\.?\d*|\.\d+)([eE][+-]?\d+)?$/.test(c)) return parseFloat(c);
+  return s; // text
+}
+function makeSheet(cells) {
+  const ctx = { cells: cells || {}, circ: false };
+  ctx.value = function (ref, stack) {
+    stack = stack || new Set();
+    if (!refOk(ref)) return new XErr('#REF!');
+    const raw = ctx.cells[ref];
+    if (raw == null || raw === '') return null;
+    if (String(raw)[0] !== '=') return parseLiteral(raw);
+    if (stack.has(ref)) { ctx.circ = true; return 0; } // Excel shows 0 and warns about circular references
+    stack.add(ref);
+    let v; try { v = evalNode(parseFormula(String(raw).slice(1)), ctx, stack); } catch (e) { v = new XErr(e instanceof Syntax ? '#NAME?' : '#VALUE!'); }
+    stack.delete(ref);
+    if (typeof v === 'number' && !isFinite(v)) v = new XErr('#NUM!');
+    return v;
+  };
+  return ctx;
+}
+function num(v) { if (isErr(v)) return v; if (v == null) return 0; if (typeof v === 'number') return v; if (typeof v === 'string') { const p = parseLiteral(v); return typeof p === 'number' ? p : new XErr('#VALUE!'); } return new XErr('#VALUE!'); }
+function rangeRefs(a, b) {
+  if (!refOk(a) || !refOk(b)) return null;
+  const c1 = Math.min(COLS.indexOf(a[0]), COLS.indexOf(b[0])), c2 = Math.max(COLS.indexOf(a[0]), COLS.indexOf(b[0]));
+  const r1 = Math.min(+a.slice(1), +b.slice(1)), r2 = Math.max(+a.slice(1), +b.slice(1)); const out = [];
+  for (let c = c1; c <= c2; c++) for (let r = r1; r <= r2; r++) out.push(COLS[c] + r); return out;
+}
+function evalNode(n, ctx, stack) {
+  switch (n.k) {
+    case 'num': return n.v;
+    case 'ref': { const v = ctx.value(n.v, stack); return v == null ? 0 : v; }
+    case 'name': return new XErr('#NAME?');
+    case 'range': return new XErr('#VALUE!');
+    case 'neg': { const a = num(evalNode(n.a, ctx, stack)); return isErr(a) ? a : -a; }
+    case 'pct': { const a = num(evalNode(n.a, ctx, stack)); return isErr(a) ? a : a / 100; }
+    case 'bin': {
+      const a = num(evalNode(n.a, ctx, stack)); if (isErr(a)) return a;
+      const b = num(evalNode(n.b, ctx, stack)); if (isErr(b)) return b;
+      if (n.o === '+') return a + b; if (n.o === '-') return a - b; if (n.o === '*') return a * b;
+      if (n.o === '/') return b === 0 ? new XErr('#DIV/0!') : a / b;
+      if (n.o === '^') { if (a === 0 && b < 0) return new XErr('#DIV/0!'); const r = Math.pow(a, b); return isNaN(r) ? new XErr('#NUM!') : r; }
+    }
+    case 'fn': return callFn(n.f, n.args, ctx, stack);
+  }
+  return new XErr('#VALUE!');
+}
+function listVals(args, ctx, stack) {
+  const out = [];
+  for (const a of args) {
+    if (a.k === 'range') {
+      const refs = rangeRefs(a.a, a.b); if (!refs) return new XErr('#REF!');
+      for (const r of refs) { const v = ctx.value(r, stack); if (isErr(v)) return v; if (typeof v === 'number') out.push(v); }
+    } else { const v = num(evalNode(a, ctx, stack)); if (isErr(v)) return v; out.push(v); }
+  }
+  return out;
+}
+const FNS = ['SUM', 'AVERAGE', 'SQRT', 'LN', 'EXP', 'FV', 'PV', 'PMT', 'NPER', 'RATE'];
+function fv(r, n, pmt, pv, type) { if (r === 0) return -(pv + pmt * n); const g = Math.pow(1 + r, n); return -(pv * g + pmt * (1 + r * type) * (g - 1) / r); }
+function callFn(f, args, ctx, stack) {
+  if (!FNS.includes(f)) return new XErr('#NAME?');
+  if (f === 'SUM' || f === 'AVERAGE') {
+    const l = listVals(args, ctx, stack); if (isErr(l)) return l;
+    const s = l.reduce((x, y) => x + y, 0);
+    if (f === 'SUM') return s; return l.length ? s / l.length : new XErr('#DIV/0!');
+  }
+  const v = []; for (const a of args) { const x = num(evalNode(a, ctx, stack)); if (isErr(x)) return x; v.push(x); }
+  const need = { SQRT: [1, 1], LN: [1, 1], EXP: [1, 1], FV: [3, 5], PV: [3, 5], PMT: [3, 5], NPER: [3, 5], RATE: [3, 6] }[f];
+  if (v.length < need[0] || v.length > need[1]) return new XErr('#VALUE!');
+  const d = (i, def) => v[i] === undefined ? def : v[i];
+  switch (f) {
+    case 'SQRT': return v[0] < 0 ? new XErr('#NUM!') : Math.sqrt(v[0]);
+    case 'LN': return v[0] <= 0 ? new XErr('#NUM!') : Math.log(v[0]);
+    case 'EXP': return Math.exp(v[0]);
+    case 'FV': return fv(v[0], v[1], v[2], d(3, 0), d(4, 0) ? 1 : 0);
+    case 'PV': { const [r, n, pmt] = v, f2 = d(3, 0), t = d(4, 0) ? 1 : 0; if (r === 0) return -(f2 + pmt * n); const g = Math.pow(1 + r, n); return -(f2 + pmt * (1 + r * t) * (g - 1) / r) / g; }
+    case 'PMT': { const [r, n, pv] = v, f2 = d(3, 0), t = d(4, 0) ? 1 : 0; if (n === 0) return new XErr('#NUM!'); if (r === 0) return -(pv + f2) / n; const g = Math.pow(1 + r, n); return -(r * (f2 + pv * g)) / ((1 + r * t) * (g - 1)); }
+    case 'NPER': {
+      const [r, pmt, pv] = v, f2 = d(3, 0), t = d(4, 0) ? 1 : 0;
+      if (r === 0) return pmt === 0 ? new XErr('#NUM!') : -(pv + f2) / pmt;
+      const a = pmt * (1 + r * t) - f2 * r, b = pmt * (1 + r * t) + pv * r;
+      if (b === 0 || a / b <= 0) return new XErr('#NUM!'); return Math.log(a / b) / Math.log(1 + r);
+    }
+    case 'RATE': {
+      const [n, pmt, pv] = v, f2 = d(3, 0), t = d(4, 0) ? 1 : 0; let r = d(5, 0.1);
+      const F = x => Math.abs(x) < 1e-12 ? pv + pmt * n + f2 : pv * Math.pow(1 + x, n) + pmt * (1 + x * t) * (Math.pow(1 + x, n) - 1) / x + f2;
+      for (let i = 0; i < 100; i++) {
+        const y = F(r), h = 1e-7, dy = (F(r + h) - F(r - h)) / (2 * h);
+        if (!isFinite(y) || !isFinite(dy) || dy === 0) break;
+        const nr = r - y / dy; if (Math.abs(nr - r) < 1e-12) return nr; r = nr; if (r <= -1) r = -0.99;
+      }
+      return Math.abs(F(r)) < 1e-6 ? r : new XErr('#NUM!');
+    }
+  }
+}
+function formatCell(v) {
+  if (v == null) return '';
+  if (isErr(v)) return v.c;
+  if (typeof v === 'string') return v;
+  if (Object.is(v, -0)) v = 0;
+  if (Number.isInteger(v) && Math.abs(v) < 1e11) return String(v);
+  const a = Math.abs(v);
+  if (a !== 0 && (a < 1e-5 || a >= 1e11)) return v.toExponential(4).replace('e+', 'E+').replace('e-', 'E-');
+  return String(parseFloat(v.toPrecision(10)));
+}
+function fitCell(v) { // like Excel: show as many digits as fit in the column
+  let t = formatCell(v); if (typeof v !== 'number' || t.length <= 6) return t;
+  for (let p = 6; p >= 1; p--) { const u = String(parseFloat(v.toPrecision(p))); if (u.length <= 6) return u; }
+  return v.toExponential(2).replace('e+', 'E+').replace('e-', 'E-');
+}
+function evalExpr(formula, cells) { const s = makeSheet(Object.assign({}, cells || {}, { F6: formula })); return s.value("F6"); } // test helper
+
+/* =====================================================================
+   SAVED STATE
+   ===================================================================== */
+const Q = new URLSearchParams(location.search);
+const PREVIEW = ['win', 'lose'].includes(Q.get('preview')) ? Q.get('preview') : null;
+function freshState() {
+  return { v: 2, seeds: [], sigs: [], screen: 'title', introStep: 0, guideDone: false, hintUsed: false, replaysUsed: 0,
+    lv: null, rec: null, playMs: 0, timing: false, reflection: '', reflDone: false, name: '', rating: 0, comment: '', resultsSeen: false };
+}
+let S = freshState(), storageOk = true;
+function load() {
+  try { const raw = localStorage.getItem(C.STORE_KEY); if (raw) { const o = JSON.parse(raw); if (o && o.v === 2) S = Object.assign(freshState(), o); } }
+  catch (e) { storageOk = false; }
+}
+function save() { if (PREVIEW) return; try { localStorage.setItem(C.STORE_KEY, JSON.stringify(S)); } catch (e) { storageOk = false; } }
+function newRound() {
+  for (let k = 0; k < 1000; k++) {
+    const s = crypto.getRandomValues(new Uint32Array(1))[0] >>> 0;
+    if (S.seeds.includes(s)) continue;
+    const rd = genRound(s); if (!rd || S.sigs.includes(rd.sig)) continue;
+    S.seeds.push(s); S.sigs.push(rd.sig); return s;
+  }
+  throw new Error('No fresh round');
+}
+let RD = null; // the current round, rebuilt from its seed
+function startAttempt(n) {
+  const seed = newRound();
+  S.lv = { attempt: n, seed, revealed: [false, false, false], cells: {}, pick: null, phase: 'deal', tries: 0, entry: '', lastWrong: null, copied: false };
+  RD = genRound(seed); LV.active = 'E2'; LV.editing = false; LV.buf = ''; LV.armed = null;
+  save();
+}
+
+/* =====================================================================
+   HELPERS
+   ===================================================================== */
+const $ = id => document.getElementById(id);
+const money = n => '$' + Math.round(n).toLocaleString('en-US');
+const pct = v => (v * 100).toFixed(2) + '%';
+function esc(s) { return String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c])); }
+let toastT = null;
+function toast(t) { const el = $('toast'); el.textContent = t; el.classList.add('on'); clearTimeout(toastT); toastT = setTimeout(() => el.classList.remove('on'), 2600); }
+function show(id) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.toggle('on', s.id === id));
+  if (!PREVIEW && ['title', 'intro', 'level', 'result', 'reflect', 'results'].includes(id)) { S.screen = id; save(); }
+  window.scrollTo(0, 0);
+  const h = document.querySelector('#' + id + ' [tabindex="-1"]'); if (h) h.focus({ preventScroll: true });
+}
+let ovlReturn = null;
+function openOverlay(html, opener) {
+  ovlReturn = opener || document.activeElement; $('ovlCard').innerHTML = html; $('ovl').classList.add('on');
+  const f = $('ovlCard').querySelector('button'); if (f) f.focus();
+}
+function closeOverlay() { $('ovl').classList.remove('on'); if (ovlReturn && ovlReturn.focus) ovlReturn.focus(); }
+$('ovl').addEventListener('click', e => { if (e.target.id === 'ovl') closeOverlay(); });
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && $('ovl').classList.contains('on')) closeOverlay(); });
+
+/* =====================================================================
+   PLAY TIME (counts only while the page is visible)
+   ===================================================================== */
+let lastTick = performance.now();
+setInterval(() => {
+  const now = performance.now();
+  if (!document.hidden && S.timing) { S.playMs += Math.min(now - lastTick, 2000); save(); }
+  lastTick = now;
+}, 1000);
+document.addEventListener('visibilitychange', () => { lastTick = performance.now(); });
+function fmtTime(ms) { const s = Math.round(ms / 1000); return Math.floor(s / 60) + ' min ' + String(s % 60).padStart(2, '0') + ' s'; }
+
+/* =====================================================================
+   SHEET (one row per deal; facts fill in when a deal is tapped)
+   ===================================================================== */
+const LV = { active: 'E2', editing: false, buf: '', armed: null, fx: false };
+const HEAD = { A1: 'Deal', B1: 'Buy', C1: 'Sell', D1: 'Months' };
+function isLocked(ref) { return 'ABCD'.includes(ref[0]) && +ref.slice(1) <= 4; }
+function factCells() {
+  const o = Object.assign({}, HEAD);
+  for (let i = 0; i < 3; i++) {
+    const r = i + 2; o['A' + r] = NAMES[i];
+    if (S.lv.revealed[i]) { const d = RD.deals[i]; o['B' + r] = String(d.buy); o['C' + r] = String(d.sell); o['D' + r] = String(d.months); }
+  }
+  return o;
+}
+function sheetCtx() { return makeSheet(Object.assign({}, S.lv.cells, factCells())); }
+function renderSheet() {
+  const ctx = sheetCtx();
+  let h = '<table class="sheet" role="grid" aria-label="Spreadsheet"><thead><tr><th class="rh"></th>' +
+    [...COLS].map(c => `<th scope="col"${c === 'A' ? ' class="ca"' : ''}>${c}</th>`).join('') + '</tr></thead><tbody>';
+  for (let r = 1; r <= NROWS; r++) {
+    h += `<tr><td class="rh">${r}</td>`;
+    for (const c of COLS) {
+      const ref = c + r, isA = ref === LV.active, lock = isLocked(ref), head = lock && (r === 1 || c === 'A');
+      const v = ctx.value(ref);
+      const disp = isA && LV.editing ? LV.buf : fitCell(v);
+      const err = !(isA && LV.editing) && isErr(v);
+      h += `<td><button data-ref="${ref}" class="${isA ? 'active' : ''} ${err ? 'err' : ''} ${lock ? 'lock' : ''} ${head ? 'head' : ''}" aria-label="Cell ${ref}: ${esc(disp || 'empty')}">${esc(disp)}</button></td>`;
+    }
+    h += '</tr>';
+  }
+  $('gridwrap').innerHTML = h + '</tbody></table>';
+  $('gridwrap').querySelectorAll('button[data-ref]').forEach(b => b.onclick = () => tapCell(b.dataset.ref));
+  const raw = isLocked(LV.active) ? (factCells()[LV.active] || '') : (S.lv.cells[LV.active] || '');
+  $('fName').textContent = LV.active;
+  const tx = $('fText'); tx.textContent = LV.editing ? LV.buf : raw; tx.classList.toggle('editing', LV.editing);
+  if (ctx.circ) $('sheetMsg').textContent = L.circ;
+}
+function sheetMsg(t) { $('sheetMsg').textContent = t || ''; }
+function pointMode() { return LV.editing && LV.buf[0] === '=' && /[=+\-*/^(,:]$/.test(LV.buf); }
+function tapCell(ref) {
+  sheetMsg('');
+  if (LV.armed != null) {
+    if (LV.editing) commit(true);
+    if (isLocked(ref)) { sheetMsg(L.locked); return; }
+    S.lv.cells[ref] = String(LV.armed); LV.armed = null; LV.active = ref; clearArmed(); save(); renderSheet(); return;
+  }
+  if (pointMode()) { LV.buf += ref; renderSheet(); return; }
+  if (LV.editing && !commit()) return;
+  LV.active = ref; renderSheet();
+}
+function clearArmed() { document.querySelectorAll('.chip.armed').forEach(c => c.classList.remove('armed')); }
+function tapChip(ch) {
+  if (LV.editing) { LV.buf += ch.dataset.v; renderSheet(); return; }
+  const was = ch.classList.contains('armed'); clearArmed();
+  if (was) { LV.armed = null; return; }
+  ch.classList.add('armed'); LV.armed = ch.dataset.v;
+}
+function keyInput(k) {
+  sheetMsg('');
+  if (k === 'ENTER') { if (LV.editing) { if (commit()) moveActive(0, 1); } else moveActive(0, 1); return; }
+  if (k === 'ESC') { LV.editing = false; LV.buf = ''; renderSheet(); return; }
+  if (k === 'FX') { LV.fx = !LV.fx; renderKeypad(); return; }
+  if (isLocked(LV.active)) { sheetMsg(L.locked); return; }
+  if (k === 'BK') { if (LV.editing) LV.buf = LV.buf.slice(0, -1); else { delete S.lv.cells[LV.active]; save(); } renderSheet(); return; }
+  if (k === 'CLR') { LV.editing = false; LV.buf = ''; delete S.lv.cells[LV.active]; save(); renderSheet(); return; }
+  if (!LV.editing) { LV.editing = true; LV.buf = ''; }
+  LV.buf += k; renderSheet();
+}
+function commit(silent) {
+  const raw = LV.buf.trim();
+  if (raw[0] === '=') {
+    try { parseFormula(raw.slice(1)); } catch (e) { if (!silent) sheetMsg(L.badFormula); return false; }
+  }
+  if (raw === '') delete S.lv.cells[LV.active]; else S.lv.cells[LV.active] = raw;
+  LV.editing = false; LV.buf = ''; save(); renderSheet(); renderGuide();
+  return true;
+}
+function moveActive(dc, dr) {
+  const c = COLS.indexOf(LV.active[0]), r = +LV.active.slice(1);
+  LV.active = COLS[Math.min(COLS.length - 1, Math.max(0, c + dc))] + Math.min(NROWS, Math.max(1, r + dr)); renderSheet();
+}
+// Copy a formula to the other two deal rows, moving relative row references (like Excel fill-down).
+const REF_RE = /(^|[^A-Za-z0-9_$])(\$?)([A-Za-z])(\$?)(\d+)(?![\d(A-Za-z])/g;
+function hasRefs(f) { REF_RE.lastIndex = 0; const t = REF_RE.test(f); REF_RE.lastIndex = 0; return t; }
+function shiftRefs(f, dr) { return f.replace(REF_RE, (m, pre, dc, c, dR, r) => pre + dc + c.toUpperCase() + dR + (dR ? r : String(+r + dr))); }
+function copyDown() {
+  if (LV.editing && !commit()) return;
+  const src = LV.active, row = +src.slice(1), raw = S.lv.cells[src];
+  if (row < 2 || row > 4 || isLocked(src)) { sheetMsg(L.copyNeedRow); return; }
+  if (!raw || raw[0] !== '=') { sheetMsg(L.copyNeedFormula); return; }
+  for (let r = 2; r <= 4; r++) if (r !== row) S.lv.cells[src[0] + r] = shiftRefs(raw, r - row);
+  S.lv.copied = true; save(); renderSheet(); renderGuide();
+  sheetMsg(hasRefs(raw.slice(1)) ? '' : L.copyTyped);
+  if (hasRefs(raw.slice(1))) toast(L.copied);
+}
+function renderKeypad() {
+  const kp = $('keypad');
+  if (LV.fx) {
+    kp.className = 'fxlist'; kp.innerHTML = FNS.map(f => `<button data-k="${f}(">${f}</button>`).join('') + '<button data-k="FX" style="grid-column:span 5">Back to keys</button>';
+  } else {
+    kp.className = 'keypad';
+    const keys = [['7'], ['8'], ['9'], ['(', 'op'], [')', 'op'], ['^', 'op'], ['⌫', 'op', 'BK'], ['4'], ['5'], ['6'], ['*', 'op'], ['/', 'op'], ['%', 'op'], ['C', 'op', 'CLR'],
+      ['1'], ['2'], ['3'], ['+', 'op'], ['-', 'op'], [',', 'op'], ['fx', 'fx', 'FX'], ['0'], ['.'], ['=', 'op'], [':', 'op'], ['Enter ⏎', 'go w3', 'ENTER']];
+    kp.innerHTML = keys.map(([l, cls, k]) => `<button class="${cls || ''}" data-k="${k || l}" aria-label="${{ BK: 'Backspace', CLR: 'Clear cell', FX: 'Functions', ENTER: 'Enter' }[k] || l}">${l}</button>`).join('');
+  }
+  kp.querySelectorAll('button').forEach(b => b.onclick = () => { keyInput(b.dataset.k); if (b.dataset.k.endsWith('(') && LV.fx) { LV.fx = false; renderKeypad(); } });
+}
+document.addEventListener('keydown', e => {
+  if (!$('level').classList.contains('on') || !S.lv || $('ovl').classList.contains('on')) return;
+  const tag = (e.target.tagName || '').toLowerCase(); if (tag === 'textarea' || tag === 'input') return;
+  if (e.ctrlKey || e.metaKey || e.altKey) return;
+  const k = e.key;
+  if (k === 'Enter' && e.target.closest && e.target.closest('button') && !LV.editing && !e.target.closest('#gridwrap')) return;
+  if (/^[0-9a-zA-Z.+\-*/^%(),:=$]$/.test(k)) { e.preventDefault(); keyInput(k.toUpperCase()); return; }
+  if (k === 'Enter') { e.preventDefault(); keyInput('ENTER'); return; }
+  if (k === 'Backspace') { e.preventDefault(); keyInput('BK'); return; }
+  if (k === 'Delete') { e.preventDefault(); keyInput('CLR'); return; }
+  if (k === 'Escape') { keyInput('ESC'); return; }
+  if (!LV.editing && k.startsWith('Arrow')) { e.preventDefault(); moveActive(k === 'ArrowLeft' ? -1 : k === 'ArrowRight' ? 1 : 0, k === 'ArrowUp' ? -1 : k === 'ArrowDown' ? 1 : 0); }
+});
+
+/* =====================================================================
+   LEVEL SCREEN
+   ===================================================================== */
+function ptsNow() { return S.rec ? S.rec.points : 0; }
+function renderBar() { $('ptsBar').textContent = `Points: ${money(ptsNow())} of ${money(C.MAX_POINTS)}`; }
+function guideStep() {
+  if (!S.lv.revealed.every(Boolean)) return 0;
+  const rowsDone = ['E', 'F'].some(c => [2, 3, 4].every(r => (S.lv.cells[c + r] || '')[0] === '='));
+  if (!S.lv.copied && !rowsDone) return 1;
+  return 2;
+}
+function renderGuide() {
+  const g = $('guide');
+  if (S.guideDone || S.lv.attempt > 1) { g.hidden = true; return; }
+  g.hidden = false; const st = guideStep();
+  g.innerHTML = '<ol>' + L.guide.map((t, i) => `<li class="${i < st ? 'done' : i === st ? 'now' : ''}">${esc(t)}</li>`).join('') + '</ol>';
+}
+function renderDeals() {
+  $('deals').innerHTML = RD.deals.map((d, i) => S.lv.revealed[i]
+    ? `<button class="deal shown" data-i="${i}" aria-label="Deal ${NAMES[i]}, ${d.product}: buy ${money(d.buy)}, sell ${money(d.sell)}, ${d.months} months"><b>Deal ${NAMES[i]}</b><span class="muted">${d.product}</span><span class="f">Buy ${money(d.buy)}</span><span class="f">Sell ${money(d.sell)}</span><span class="f">${d.months} months</span></button>`
+    : `<button class="deal" data-i="${i}"><b>Deal ${NAMES[i]}</b><span class="muted">${d.product}</span><span class="muted">${L.tapToSee}</span></button>`).join('');
+  $('deals').querySelectorAll('.deal').forEach(b => b.onclick = () => {
+    const i = +b.dataset.i; if (S.lv.revealed[i]) return;
+    S.lv.revealed[i] = true; save(); renderDeals(); renderSheet(); renderGuide();
+    const nb = $('deals').querySelector(`[data-i="${i}"]`); if (nb) nb.focus();
+  });
+}
+function renderTray() {
+  const chips = [{ t: `Index fund ${(C.BENCH * 100).toFixed(0)}% a year`, v: String(C.BENCH) }];
+  $('tray').innerHTML = chips.map(c => `<button class="chip" data-v="${c.v}" aria-label="${esc(c.t)}. Tap, then tap a cell to use it.">${esc(c.t)}</button>`).join('');
+  $('tray').querySelectorAll('.chip').forEach(ch => ch.onclick = () => tapChip(ch));
+}
+function renderHintBtn() { $('btnHint').textContent = S.hintUsed ? "Mango's hint (bought)" : `Mango's hint · ${money(C.HINT_COST)}`; }
+function renderDecide() {
+  const d = $('decide'), lv = S.lv;
+  if (lv.phase === 'deal') {
+    d.innerHTML = `<h2>${L.choose}</h2><div class="picks">` + NAMES.map((n, i) => `<button class="btn" data-p="${i}">Invest in ${n}</button>`).join('') +
+      `<button class="btn" data-p="pass">${esc(L.passBtn)}</button></div>`;
+    d.querySelectorAll('[data-p]').forEach(b => b.onclick = () => choose(b.dataset.p === 'pass' ? 'pass' : +b.dataset.p));
+    return;
+  }
+  const chosen = lv.pick === 'pass' ? 'You chose Pass.' : `You chose Deal ${NAMES[lv.pick]}.`;
+  d.innerHTML = `<h2>${chosen}</h2><p>${esc(lv.pick === 'pass' ? L.askPass : L.askChosen(NAMES[lv.pick]))}</p>
+    <p class="muted">${L.round2}</p>
+    <div class="numrow"><label class="numbox"><span class="sr">Annualized return, in percent</span><input id="numIn" inputmode="decimal" autocomplete="off" value="${esc(lv.entry)}"><span aria-hidden="true">%</span></label>
+    <button class="btn" id="btnSend" aria-label="Send the selected sheet cell to the answer">Send cell</button>
+    <button class="btn primary" id="btnCheck">Check</button></div>
+    <p class="muted">${L.triesLeft(C.TRIES - lv.tries)}</p>
+    <p class="msg" id="numMsg">${lv.tries > 0 ? esc(L.wrong1) : ''}</p>
+    ${lv.tries === 0 ? '<button class="ghost" id="btnChange">Change pick</button>' : ''}`;
+  const inp = $('numIn');
+  const sync = () => { $('btnCheck').disabled = lv.lastWrong != null && inp.value.trim() === lv.lastWrong; };
+  inp.oninput = () => { lv.entry = inp.value; save(); sync(); };
+  inp.onkeydown = e => { if (e.key === 'Enter') { e.preventDefault(); check(); } };
+  $('btnSend').onclick = () => {
+    if (LV.editing && !commit()) return;
+    const v = sheetCtx().value(LV.active);
+    if (typeof v !== 'number') { $('numMsg').textContent = L.sendNeedNumber; return; }
+    inp.value = String(parseFloat(v.toPrecision(10))); lv.entry = inp.value; save(); sync();
+  };
+  $('btnCheck').onclick = check;
+  if ($('btnChange')) $('btnChange').onclick = () => { lv.pick = null; lv.phase = 'deal'; save(); renderDecide(); d.querySelector('button').focus(); };
+  sync();
+}
+function choose(p) {
+  if (S.lv.phase !== 'deal') return;
+  S.lv.pick = p; S.lv.phase = 'number'; S.guideDone = true; save(); renderGuide(); renderDecide();
+  const inp = $('numIn'); if (inp) inp.focus({ preventScroll: true });
+}
+let checking = false;
+function check() {
+  const lv = S.lv; if (checking || lv.phase !== 'number') return;
+  const inp = $('numIn'), raw = inp.value.trim(), v = parseEntry(raw);
+  if (v == null) { $('numMsg').textContent = L.noNumber; return; }
+  if (lv.lastWrong != null && raw === lv.lastWrong) return;
+  checking = true;
+  const ok = numberOk(v, targetFor(RD, lv.pick));
+  lv.tries++;
+  if (ok || lv.tries >= C.TRIES) finish(ok);
+  else { lv.lastWrong = raw; save(); renderDecide(); $('numIn').focus(); }
+  checking = false;
+}
+function finish(ok) {
+  const lv = S.lv;
+  S.rec = { pick: lv.pick, numOk: ok, points: scoreFor(RD, lv.pick, ok, S.hintUsed), hint: S.hintUsed, replay: lv.attempt > 1,
+            correct: isCorrectPick(RD, lv.pick), cs: caseFor(RD, lv.pick, ok), seed: lv.seed };
+  lv.phase = 'done'; save(); showResult();
+}
+function openHint() {
+  if (S.lv && S.lv.phase === 'done') return;
+  const formulas = () => openOverlay(`<h2 id="ovlH">Mango's hint</h2><p class="calc">${esc(L.hintF1)}</p><p class="calc">${esc(L.hintF2)}</p><div class="row"><button class="btn primary" id="oClose">Close</button></div>`, $('btnHint'));
+  if (S.hintUsed) { formulas(); $('oClose').onclick = closeOverlay; return; }
+  openOverlay(`<h2 id="ovlH">Mango's hint</h2><p>${esc(L.hintAsk)}</p><p>${esc(L.hintAsk2)}</p><div class="row"><button class="btn" id="oNo">No, thanks</button><button class="btn primary" id="oBuy">Buy for ${money(C.HINT_COST)}</button></div>`, $('btnHint'));
+  $('oNo').onclick = closeOverlay;
+  $('oBuy').onclick = () => { if (S.hintUsed) return; S.hintUsed = true; save(); renderHintBtn(); formulas(); $('oClose').onclick = closeOverlay; };
+}
+function openWords() {
+  openOverlay(`<h2 id="ovlH">Words</h2>` + L.words.map(([a, b]) => `<p><b>${esc(a)}</b> ${esc(b)}</p>`).join('') + `<div class="row"><button class="btn primary" id="oClose">Close</button></div>`, $('btnWords'));
+  $('oClose').onclick = closeOverlay;
+}
+function showLevel() {
+  RD = genRound(S.lv.seed);
+  $('lH').textContent = L.lead; $('dealWhat').textContent = L.dealWhat; $('sheetTip').textContent = L.sheetTip; sheetMsg('');
+  renderBar(); renderGuide(); renderDeals(); renderTray(); renderHintBtn(); renderSheet(); renderKeypad(); renderDecide();
+  show('level');
+}
+
+/* =====================================================================
+   RESULT
+   ===================================================================== */
+function shelfHTML(points) {
+  const full = Math.round(points / C.POINTS * C.SHELF_BLOCKS);
+  return { html: Array.from({ length: C.SHELF_BLOCKS }, (_, i) => `<span class="blk ${i < full ? 'full' : ''}"></span>`).join(''), full };
+}
+let holdT = null;
+function showResult() {
+  RD = genRound(S.lv.seed);
+  const r = S.rec, good = r.correct;
+  $('rLabels').innerHTML = `<span class="label ${good ? 'good' : 'poor'}">Pick: ${good ? 'good' : 'poor'}</span><span class="label ${r.numOk ? 'good' : 'poor'}">Number: ${r.numOk ? 'correct' : 'not correct'}</span>`;
+  $('rPoints').textContent = money(r.points);
+  $('rMax').textContent = L.max[r.cs];
+  $('rWhy').innerHTML = `<b>${esc(L.why[r.cs][0])}</b><span>${esc(L.why[r.cs][1])}</span>`;
+  $('rWhy').hidden = true; $('btnWhy').setAttribute('aria-expanded', 'false');
+  $('rMango').textContent = (r.numOk ? '' : L.wrong2 + ' ') + mangoLine(RD, r.pick, r.numOk);
+  const sh = shelfHTML(r.points); $('rShelf').innerHTML = sh.html; $('rShelf').setAttribute('aria-label', `Shelf: ${sh.full} of ${C.SHELF_BLOCKS} blocks full`);
+  $('rDeals').innerHTML = '<table class="cmp"><thead><tr><th>Deal</th><th>Buy</th><th>Sell</th><th>Months</th><th>Annualized</th></tr></thead><tbody>' +
+    RD.deals.map((d, i) => `<tr class="${i === RD.best ? 'best' : ''}"><td>${NAMES[i]}${i === RD.best ? ' (best)' : ''}</td><td>${money(d.buy)}</td><td>${money(d.sell)}</td><td>${d.months}</td><td>${pct(d.ann)}</td></tr>`).join('') +
+    `<tr><td>Index fund</td><td></td><td></td><td></td><td>${pct(C.BENCH)}</td></tr></tbody></table>`;
+  $('rDeals').hidden = true; $('btnSeeDeals').setAttribute('aria-expanded', 'false');
+  const canReplay = S.replaysUsed < C.REPLAYS;
+  $('rActions').innerHTML = (canReplay ? `<button class="btn" id="btnReplay">Play Level 1 again (${C.REPLAYS - S.replaysUsed} left)</button>` : '') + '<button class="btn primary big" id="btnCont">Continue</button>';
+  $('rActions').querySelectorAll('button').forEach(b => b.disabled = true);
+  clearTimeout(holdT); holdT = setTimeout(() => $('rActions').querySelectorAll('button').forEach(b => b.disabled = false), C.RESULT_HOLD_MS);
+  if (canReplay) $('btnReplay').onclick = askReplay;
+  $('btnCont').onclick = () => { if (S.reflDone) showResults(); else showReflect(); };
+  show('result');
+}
+$('btnWhy').onclick = () => { const w = $('rWhy'); w.hidden = !w.hidden; $('btnWhy').setAttribute('aria-expanded', String(!w.hidden)); };
+$('btnSeeDeals').onclick = () => { const w = $('rDeals'); w.hidden = !w.hidden; $('btnSeeDeals').setAttribute('aria-expanded', String(!w.hidden)); };
+function askReplay() {
+  openOverlay(`<h2 id="ovlH">${esc(L.replayAsk)}</h2><p>${esc(L.replayAsk2)}</p><div class="row"><button class="btn" id="oNo">Not now</button><button class="btn primary" id="oYes">Play again</button></div>`, $('btnReplay'));
+  $('oNo').onclick = closeOverlay;
+  $('oYes').onclick = () => {
+    if (S.replaysUsed >= C.REPLAYS) return;
+    S.replaysUsed++; closeOverlay(); startAttempt(2); showLevel();
+  };
+}
+
+/* =====================================================================
+   REFLECTION AND RESULTS PAGE
+   ===================================================================== */
+function sentences(t) { return String(t).split(/[.!?]+(?:\s|$)/).map(s => s.trim()).filter(s => s.split(/\s+/).filter(Boolean).length >= 3).length; }
+function updateRefl() { const n = sentences($('reflText').value); $('reflCount').textContent = L.reflNeed(n); $('btnReflDone').disabled = n < 2; }
+function showReflect() {
+  $('refl1').textContent = L.refl[0]; $('refl2').textContent = L.refl[1]; $('refl3').textContent = L.refl[2];
+  $('reflText').value = S.reflection; updateRefl(); show('reflect');
+}
+$('reflText').addEventListener('input', () => { S.reflection = $('reflText').value; save(); updateRefl(); });
+$('btnReflDone').onclick = () => { if (sentences($('reflText').value) < 2) return; S.reflDone = true; save(); showResults(); };
+function renderStars() {
+  $('stars').innerHTML = [1, 2, 3, 4, 5].map(n => `<button class="${n <= S.rating ? 'on' : ''}" aria-pressed="${S.rating === n}" aria-label="${n} star${n > 1 ? 's' : ''}" data-n="${n}">${n <= S.rating ? '★' : '☆'}</button>`).join('');
+  $('stars').querySelectorAll('button').forEach(b => b.onclick = () => { S.rating = +b.dataset.n; save(); renderStars(); renderReceipt(); $('stars').querySelector(`[data-n="${b.dataset.n}"]`).focus(); });
+}
+function renderReceipt() {
+  const r = S.rec, total = r ? r.points : 0;
+  const tiles = Array.from({ length: C.LEVELS }, (_, i) => {
+    if (i === 0 && r) { const right = r.correct && r.numOk; const marks = (r.hint ? 'H' : '') + (r.replay ? 'R' : '');
+      return `<div class="tile ${right ? 'right' : 'wrong'}" aria-label="Level 1: ${right ? 'right' : 'wrong'}, ${r.hint ? 'hint used' : 'no hint'}, ${r.replay ? 'replay used' : 'no replay'}">${i + 1}<b>${right ? '✓' : '✗'}</b>${marks || '&nbsp;'}</div>`; }
+    return `<div class="tile nb" aria-label="Level ${i + 1}: not built yet">${i + 1}<b>–</b>&nbsp;</div>`;
+  }).join('');
+  const d = new Date();
+  $('receipt').innerHTML = `
+    <div class="kv"><span id="rcName">${esc(S.name || 'Name: —')}</span><b>${d.toLocaleDateString('en-US', { year: 'numeric', month: 'short', day: 'numeric' })}</b></div>
+    <div><div class="muted">Total points</div><div class="score">${money(total)} of ${money(C.MAX_POINTS)}</div><div>${esc(L.comment[total] || L.comment[0])}</div></div>
+    <div class="tiles" role="list" aria-label="Levels">${tiles}</div>
+    <div class="small">${esc(L.legend)}</div>
+    <div class="kv"><span>Ending</span><b>${PREVIEW ? (PREVIEW === 'win' ? 'Got the job' : 'Not this time') : 'After all 14 levels'}</b></div>
+    <div class="kv"><span>Play time</span><b>${fmtTime(S.playMs)}</b></div>
+    <div class="kv"><span>Replays used</span><b>${S.replaysUsed}</b></div>
+    <div class="kv"><span>Rating</span><b id="rcStars">${S.rating ? '★'.repeat(S.rating) + '☆'.repeat(5 - S.rating) : '—'}</b></div>
+    <div class="small" id="rcComment">${S.comment ? 'Comment: ' + esc(S.comment) : ''}</div>
+    <div class="small">${esc(L.gradeLine)}</div>
+    <div><div class="muted">Your reflection</div><div class="refl">${esc(S.reflection || '—')}</div></div>`;
+}
+function showResults() {
+  S.timing = false; S.resultsSeen = true; save();
+  $('nameIn').value = S.name; $('commentIn').value = S.comment; $('shotLine').textContent = L.shotLine;
+  $('previewTag').hidden = !PREVIEW;
+  renderReceipt(); renderStars(); show('results');
+}
+$('nameIn').addEventListener('input', () => { S.name = $('nameIn').value; save(); const n = $('rcName'); if (n) n.textContent = S.name || 'Name: —'; });
+$('commentIn').addEventListener('input', () => { S.comment = $('commentIn').value; save(); const c = $('rcComment'); if (c) c.textContent = S.comment ? 'Comment: ' + S.comment : ''; });
+$('btnShotHelp').onclick = () => {
+  openOverlay(`<h2 id="ovlH">How to take a screenshot</h2>` + L.shotSteps.map(([a, b]) => `<p><b>${esc(a)}</b> ${esc(b)}</p>`).join('') + `<div class="row"><button class="btn primary" id="oClose">Close</button></div>`, $('btnShotHelp'));
+  $('oClose').onclick = closeOverlay;
+};
+
+/* =====================================================================
+   START, INTRO, BOOT
+   ===================================================================== */
+$('btnStart').onclick = () => {
+  if (!S.timing && !S.resultsSeen) { S.timing = true; lastTick = performance.now(); }
+  if (S.lv) return resume();
+  S.introStep = 0; save(); showIntro();
+};
+function showIntro() {
+  $('introMango').textContent = L.introMango; $('introMango2').textContent = L.introMango2; $('introMax').textContent = L.introMax;
+  $('introMaxBox').hidden = S.introStep < 1;
+  $('btnIntroNext').textContent = S.introStep < 1 ? 'Next' : 'Start Level 1';
+  show('intro');
+}
+$('btnIntroNext').onclick = () => {
+  if (S.introStep < 1) { S.introStep = 1; save(); showIntro(); $('btnIntroNext').focus(); return; }
+  if (!S.lv) startAttempt(1);
+  showLevel();
+};
+$('btnHint').onclick = openHint;
+$('btnWords').onclick = openWords;
+$('btnCopy').onclick = copyDown;
+function resume() {
+  if (S.resultsSeen) return showResults();
+  if (S.lv && S.lv.phase === 'done') { if (S.screen === 'reflect') return showReflect(); return showResult(); }
+  if (S.lv) return showLevel();
+  showIntro();
+}
+function boot() {
+  $('story1').textContent = L.story1; $('story2').textContent = L.story2; $('mangoHelp').textContent = L.mangoHelp;
+  if (PREVIEW) {
+    const e = PREVIEW === 'win' ? L.endWin : L.endLose;
+    $('eH').textContent = e[0]; $('e1').textContent = e[1]; $('e2').textContent = e[2]; $('e3').textContent = L.gradeLine;
+    show('ending'); return;
+  }
+  load();
+  if (S.lv) RD = genRound(S.lv.seed);
+  $('btnStart').textContent = S.lv ? 'Continue' : 'Start';
+  if (S.lv && S.screen !== 'title') { if (!S.resultsSeen) S.timing = true; return resume(); }
+  show('title');
+}
+// Test hooks (read-only use in automated checks)
+window.AC = { C, L, POOL, POOL_HI, POOL_LO, genRound, correctPick, isCorrectPick, targetFor, parseEntry, numberOk, scoreFor, caseFor, mangoLine,
+  evalExpr, shiftRefs, hasRefs, sentences, getState: () => S, getRound: () => RD };
+boot();
+</script>
+</body>
+</html>
