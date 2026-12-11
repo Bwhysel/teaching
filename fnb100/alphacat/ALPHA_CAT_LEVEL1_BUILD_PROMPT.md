@@ -53,7 +53,7 @@ Do **not** use the words "alpha," "expected alpha" or "luck" on screen.
 7. **Show the number (Brett decided Dec 11).** "Tap the cell with Deal B's annualized return. Then tap Check." (For Pass: "...the best deal's annualized return.") The answer box starts empty after the pick and shows "Your answer: cell E3, 52.42%" once a cell is tapped. A **"Type it instead"** link opens a box (fixed "%", "Round to 2 decimals") for students who worked on paper or a calculator. The game never searches the sheet for the right number on its own. **2 tries.**
 8. **Result screen.** The two labels, Max's line with a **"Why?" button**, Mango's consequence line, the points, and the store shelf.
 9. **Replay.** One replay, with fresh numbers. The new result replaces the old one. Never reuse a seed.
-10. **Results page** (screenshot for Brightspace), then the reflection.
+10. **Reflection, then results page** (screenshot for Brightspace). **In the full game, the reflection and the star rating come once, after Level 14 and the finale, not after each level** (Brett decided Dec 11). In this one-level build, Level 1 is the end, so they appear after it.
 
 ## Scoring (decided)
 
@@ -89,6 +89,8 @@ Max relies on **fast System 1 shortcuts and biases** and never stops to think it
 A CSS shelf of 4 blocks. Fill blocks by points earned so far. In this build, 0 or 4 blocks. It follows points only.
 
 ## Reflection (graded for completion only) [DRAFT]
+
+Asked once, at the end of the game (after Level 14 and the finale).
 
 - "Think of a real money choice, such as a loan, savings, or a purchase."
 - "How could annualized return help you compare your choices?"
