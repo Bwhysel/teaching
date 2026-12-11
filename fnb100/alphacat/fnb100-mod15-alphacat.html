@@ -290,7 +290,9 @@ table.lvls td.nb { color: var(--ink2); }
      mangoLine(rd, pick, numOk), table(rd) (the "see all" table),
      solve(row, rd) (a correct formula, for test mode), wrongPick(rd) (test mode).
    Optional: options (2 or 3 choices; default 3), label(i) (a choice's name;
-     default "Deal A"), unitFor(rd, pick) (when the answer type changes by round).
+     default "Deal A"), unitFor(rd, pick) (when the answer type changes by round),
+     absOk (accept a negative answer by its size, for Excel's PV, PMT, FV, NPER),
+     rowName(i) (column A's label for a choice; default A, B, C).
    ===================================================================== */
 
 /* =====================================================================
@@ -500,10 +502,573 @@ const LEVEL_1 = (() => {
 })();
 
 /* =====================================================================
+   SHARED ROUND BUILDER FOR LEVELS 2 AND UP
+   Each level gives: draw(r) (one random choice), score(d) (higher is
+   better), maxPick(deals) (the choice Max's shortcut picks), and gap rules.
+   Rounds: about PASS_SHARE are Pass rounds (levels with Pass); of the rest,
+   about TRAP_SHARE have Max's choice wrong. The best choice always beats
+   the next best by the level's gap.
+   ===================================================================== */
+function makeGen(o) {
+  const n = o.options || 3;
+  return function gen(seed) {
+    const r = mulberry32(seed);
+    const kind = o.pass && r() < o.PASS_SHARE ? 'pass' : (r() < (o.TRAP_SHARE == null ? 2 / 3 : o.TRAP_SHARE) ? 'trap' : 'notrap');
+    for (let k = 0; k < 40000; k++) {
+      const d = Array.from({ length: n }, () => o.draw(r, kind));
+      const sigs = d.map(o.sigOf);
+      if (new Set(sigs).size < n) continue;
+      const sc = d.map(o.score);
+      if (sc.some(v => !isFinite(v))) continue;
+      const ord = [...d.keys()].sort((i, j) => sc[j] - sc[i]), best = ord[0];
+      if (!o.gapOk(d[best], d[ord[1]], sc[best], sc[ord[1]])) continue;
+      const hi = o.maxPick(d);
+      if (hi == null) continue;
+      if (kind === 'pass') { if (!o.pass.passOk(sc[best], d[best])) continue; }
+      else {
+        if (o.pass && !o.pass.investOk(sc[best], d[best])) continue;
+        if ((hi !== best) !== (kind === 'trap')) continue;
+      }
+      if (o.extraOk && !o.extraOk(d, best, hi, kind)) continue;
+      const deals = o.decorate ? o.decorate(d, r) : d;
+      return { seed, kind, deals, best, hi, sig: sigs.join('|') };
+    }
+    return null;
+  };
+}
+// Max's choice: the index with the biggest (or smallest) value of one attribute. Ties mean no clear Max pick.
+function argBy(d, f, smallest) {
+  const v = d.map(f), m = smallest ? Math.min(...v) : Math.max(...v);
+  return v.filter(x => x === m).length === 1 ? v.indexOf(m) : null;
+}
+const step = (r, lo, hi, st) => +(lo + st * Math.floor(r() * (Math.round((hi - lo) / st) + 1))).toFixed(6);
+const pct0 = v => +(v * 100).toFixed(2) + '%';
+// The standard level parts: correct pick, cases for Max's lines, Mango's line, test-mode wrong pick.
+function standardLevel(cfg) {
+  const L = cfg.L, value = cfg.value;
+  const correctPick = rd => rd.kind === 'pass' ? 'pass' : rd.best;
+  const base = {
+    correctPick,
+    targetFor: (rd, pick) => value(rd.deals[pick === 'pass' ? rd.best : pick]),
+    caseFor(rd, pick, numOk) {
+      if (pick === correctPick(rd)) return !numOk ? 'goodNumWrong' : pick === 'pass' ? 'goodPass' : rd.hi === rd.best ? 'goodNoTrap' : 'goodTrap';
+      if (pick === 'pass') return 'poorPass';
+      return pick === rd.hi ? 'poorMax' : 'poorOther';
+    },
+    mangoLine(rd, pick, numOk) {
+      const cs = this.caseFor(rd, pick, numOk), bestName = NAMES[rd.best];
+      if (cs === 'goodNoTrap' || cs === 'goodTrap') return L.mango.good;
+      if (cs === 'goodPass') return L.mango.goodPass;
+      if (cs === 'goodNumWrong') return L.mango.goodNumWrong;
+      if (cs === 'poorPass') return L.mango.missedPass(bestName);
+      if (cfg.belowBench && cfg.belowBench(rd.deals[pick])) return L.mango.belowBench;
+      return L.mango.missedBest(bestName);
+    },
+    wrongPick: rd => { const right = correctPick(rd); if (right === 'pass') return rd.hi; return right === rd.hi ? (cfg.pass ? 'pass' : (rd.best + 1) % (cfg.options || 3)) : rd.hi; }
+  };
+  return Object.assign(base, cfg);
+}
+
+/* =====================================================================
+   LEVEL 2: Catering company, Brooklyn (Module 2: operating cash flow)
+   ===================================================================== */
+const LEVEL_2 = (() => {
+  const K = { PAYMENT: 6000, INVEST_MIN: 7000, PASS_MAX: 5500, GAP: 1000, PASS_SHARE: 0.25 };
+  const ocf = d => d.ni + d.dep - d.ar;
+  const L = {
+    introMango: 'Catering firms bill offices and get paid 30 days later.',
+    introMango2: 'Profit is not cash. A loan is paid in cash.',
+    introMax: 'Lend to the biggest profit. Profit pays the bills.',
+    lead: 'Each firm owes $6,000 in cash next month. Lend to the strongest cash flow.',
+    dealWhat: 'Operating cash flow: cash the business actually brought in from running it.',
+    guide: ['1. Tap each firm to see its numbers.', '2. Write a formula in row 2. Tap Copy for the other firms.', '3. Choose a firm, or Pass.'],
+    pickBtn: d => `Lend to ${d}`,
+    passBtn: 'Pass: no loan',
+    confirmInvest: d => `Lend to Firm ${d}?`,
+    confirmPass: 'Pass and make no loan?',
+    askChosen: d => `Type the operating cash flow of Firm ${d}.`,
+    askPass: 'Type the operating cash flow of the strongest firm.',
+    tapChosen: d => `Tap the cell with Firm ${d}'s operating cash flow. Then tap Check.`,
+    tapPass: "Tap the cell with the strongest firm's operating cash flow. Then tap Check.",
+    cellAnswer: (ref, v) => `Your answer: cell ${ref}, ${v}`,
+    numLabel: 'Operating cash flow, in dollars',
+    seeAll: 'See all three firms',
+    copyBtn: 'Copy to other firms', copied: 'Copied to the other firms.', copyNeedRow: "Write the formula in a firm's row first.",
+    copyTyped: 'This formula uses typed numbers. The copy will not change for each firm.',
+    locked: "This cell holds the firm's numbers.",
+    hint: ['Operating cash flow = net income + depreciation − increase in receivables'],
+    words: [
+      ['Operating cash flow:', 'cash brought in by running the business.'],
+      ['Depreciation:', 'a cost on paper. No cash leaves, so add it back.'],
+      ['Receivables:', 'money clients still owe. More owed means less cash now.']
+    ],
+    max: {
+      goodNoTrap: 'Same firm I picked. Biggest profit. No math needed.',
+      goodTrap: 'Lower profit? Odd pick. Lucky, I guess.',
+      goodPass: 'No loan at all? Those profits looked great.',
+      goodNumWrong: 'See? Nobody needs the cash flow number.',
+      poorMax: 'Biggest profit, like I said. Easy loan.',
+      poorOther: 'Just pick a big number. Next.',
+      poorPass: 'You passed on a safe loan. I never pass.'
+    },
+    why: {
+      goodNoTrap: ["Max's shortcut: judging by the headline number.", 'It worked this time. Profit and cash happened to match.'],
+      goodTrap: ["Max's shortcut: judging by the headline number.", 'The biggest profit was still waiting for clients to pay.'],
+      goodPass: ["Max's shortcut: action bias.", 'Max lends even when no firm has the cash to repay.'],
+      goodNumWrong: ["Max's shortcut: skipping the math.", 'A good pick still needs a number to prove it.'],
+      poorMax: ["Max's shortcut: judging by the headline number.", 'Profit counts sales not yet paid. A loan needs cash.'],
+      poorOther: ["Max's shortcut: trusting a gut feeling.", 'Only cash flow shows who can pay next month.'],
+      poorPass: ["Max's shortcut: overconfidence.", 'Max was sure without checking. Checking every firm finds the good one.']
+    },
+    mango: {
+      good: 'Good pick. The loan was paid on time.',
+      goodPass: 'No firm had the cash. Mango kept the money safe.',
+      goodNumWrong: 'Right firm, but the lender needs your number. No loan this time.',
+      missedBest: d => `Firm ${d} had more cash. Mango's fund took more risk than needed.`,
+      belowBench: 'They had profits but no cash. The payment bounced.',
+      missedPass: d => `Firm ${d} had the cash. A good loan was missed.`
+    }
+  };
+  const TYPES = ['Office lunches', 'Weddings', 'School events', 'Film sets', 'Conferences', 'Holiday parties'];
+  return standardLevel({
+    id: 2, title: 'Catering company, Brooklyn', short: 'Catering company', unit: 'money', C: K, L,
+    label: i => `Firm ${NAMES[i]}`,
+    value: ocf,
+    belowBench: d => ocf(d) < K.PAYMENT,
+    pass: true,
+    gen: makeGen({
+      pass: { passOk: s => s <= K.PASS_MAX, investOk: s => s >= K.INVEST_MIN }, PASS_SHARE: K.PASS_SHARE,
+      draw: r => ({ ni: step(r, 3000, 15000, 500), dep: step(r, 0, 3000, 250), ar: step(r, -2000, 14000, 500) }),
+      sigOf: d => d.ni + '-' + d.dep + '-' + d.ar,
+      score: ocf,
+      gapOk: (a, b, sa, sb) => sa - sb >= K.GAP,
+      maxPick: d => argBy(d, x => x.ni),
+      decorate: (d, r) => { const t = shuffle(TYPES.slice(), r); return d.map((x, i) => Object.assign({}, x, { type: t[i] })); }
+    }),
+    head: { A1: 'Firm', B1: 'Profit', C1: 'Deprec', D1: 'AR up' },
+    facts: d => [String(d.ni), String(d.dep), String(d.ar)],
+    card: d => ({ sub: d.type, lines: [`Net income ${money(d.ni)}`, `Depreciation ${money(d.dep)}`, `Receivables ${d.ar >= 0 ? 'up' : 'down'} ${money(Math.abs(d.ar))}`],
+                  aria: `${d.type}: net income ${money(d.ni)}, depreciation ${money(d.dep)}, receivables ${d.ar >= 0 ? 'up' : 'down'} ${money(Math.abs(d.ar))}` }),
+    chips: [{ t: 'Payment due $6,000', v: '6000' }],
+    table: rd => ({ head: ['Firm', 'Net income', 'Cash flow'],
+      rows: rd.deals.map((d, i) => [NAMES[i] + (i === rd.best ? ' (best)' : ''), money(d.ni), money(ocf(d))]),
+      extra: ['Payment due', '', money(K.PAYMENT)] }),
+    solve: r => `=B${r}+C${r}-D${r}`
+  });
+})();
+
+/* =====================================================================
+   LEVEL 3: Credit union, the Bronx (Module 3: DuPont, diagnose the lever)
+   The three choices are the levers. Each lever's row holds its top, its
+   bottom and the industry average. The weak lever has the smallest share.
+   ===================================================================== */
+const LEVEL_3 = (() => {
+  const K = { GAP: 0.15, TRAP_SHARE: 2 / 3 };
+  const LEVERS = ['Profit margin', 'Asset turnover', 'Equity multiplier'];
+  const L = {
+    introMango: 'A shop wants a loan. Its ROE trails similar shops.',
+    introMango2: 'Find the one lever that drags ROE down. Compare each to the industry.',
+    introMax: 'Margins are always the problem. Everyone knows that.',
+    lead: 'Which lever explains the low ROE? Compare each one to the industry average.',
+    dealWhat: 'ROE = profit margin × asset turnover × equity multiplier.',
+    guide: ['1. Tap each lever to see its numbers.', '2. Write a formula in row 2. Tap Copy for the other rows.', '3. Choose the weak lever.'],
+    pickBtn: d => ({ A: 'Margin is weak', B: 'Turnover is weak', C: 'Multiplier is weak' })[d],
+    confirmInvest: d => `Is ${({ A: 'profit margin', B: 'asset turnover', C: 'equity multiplier' })[d]} the weak lever?`,
+    askChosen: d => `Type the shop's ${({ A: 'profit margin', B: 'asset turnover', C: 'equity multiplier' })[d]}.`,
+    tapChosen: d => `Tap the cell with the shop's ${({ A: 'profit margin', B: 'asset turnover', C: 'equity multiplier' })[d]}. Then tap Check.`,
+    cellAnswer: (ref, v) => `Your answer: cell ${ref}, ${v}`,
+    numLabel: "The shop's value for this lever",
+    seeAll: 'See all three levers',
+    copyBtn: 'Copy to other rows', copied: 'Copied to the other rows.', copyNeedRow: "Write the formula in a lever's row first.",
+    copyTyped: 'This formula uses typed numbers. The copy will not change for each row.',
+    locked: "This cell holds the shop's numbers.",
+    hint: ['Profit margin = net income ÷ sales', 'Asset turnover = sales ÷ assets', 'Equity multiplier = assets ÷ equity'],
+    words: [
+      ['ROE:', 'return on equity. Profit as a share of the owners’ money.'],
+      ['Avg:', 'the industry average for shops like this one.'],
+      ['Weak lever:', 'the one furthest below its industry average.']
+    ],
+    max: {
+      goodNoTrap: 'Margin, like I said. I did not need numbers.',
+      goodTrap: 'Not the margin? It is always the margin. Usually.',
+      goodNumWrong: 'See? The number does not matter.',
+      poorMax: 'Margin is tiny. Obviously the problem. Next.',
+      poorOther: 'Levers, schmevers. Pick one and move on.'
+    },
+    why: {
+      goodNoTrap: ["Max's shortcut: comparing numbers without a benchmark.", 'It worked this time. Margin really was the weak lever.'],
+      goodTrap: ["Max's shortcut: comparing numbers without a benchmark.", 'A margin looks small next to turnover. Only the industry shows what is low.'],
+      goodNumWrong: ["Max's shortcut: skipping the math.", 'A good pick still needs a number to prove it.'],
+      poorMax: ["Max's shortcut: comparing numbers without a benchmark.", 'Margins are always small numbers. Compare each lever to its own average.'],
+      poorOther: ["Max's shortcut: trusting a gut feeling.", 'Only the comparison with the industry shows the weak lever.']
+    },
+    mango: {
+      good: 'Right lever. The shop fixed it, and the loan went through.',
+      goodNumWrong: 'Right lever, but the lender needs your number. No loan this time.',
+      missedBest: d => `The weak lever was ${['profit margin', 'asset turnover', 'equity multiplier'][NAMES.indexOf(d)]}. The fix missed it.`
+    }
+  };
+  // Raw numbers from ratios, then every ratio recomputed from the rounded raw numbers.
+  function draw(r, kind) {
+    const ind = { m: step(r, 0.05, 0.12, 0.01), t: step(r, 1.0, 2.2, 0.1), e: step(r, 1.5, 3.0, 0.1) };
+    const weak = kind === 'trap' ? 1 + Math.floor(r() * 2) : 0;
+    const share = [0, 1, 2].map(i => i === weak ? step(r, 0.45, 0.7, 0.05) : step(r, 0.9, 1.2, 0.05));
+    const eq = step(r, 60000, 150000, 10000);
+    const assets = Math.round(eq * ind.e * share[2] / 1000) * 1000;
+    const sales = Math.round(assets * ind.t * share[1] / 1000) * 1000;
+    const ni = Math.round(sales * ind.m * share[0] / 100) * 100;
+    const v = [ni / sales, sales / assets, assets / eq];
+    const sh = [v[0] / ind.m, v[1] / ind.t, v[2] / ind.e];
+    return { ni, sales, assets, eq, ind, v, sh };
+  }
+  // One draw holds the whole shop; the three "choices" are its levers.
+  function gen(seed) {
+    const r = mulberry32(seed);
+    const kind = r() < K.TRAP_SHARE ? 'trap' : 'notrap';
+    for (let k = 0; k < 40000; k++) {
+      const s = draw(r, kind);
+      if (s.sales > 999000 || s.assets > 999000 || s.ni <= 0) continue;
+      const ord = [0, 1, 2].sort((i, j) => s.sh[i] - s.sh[j]), best = ord[0];
+      if (s.sh[ord[1]] - s.sh[best] < K.GAP) continue;
+      if ((best !== 0) !== (kind === 'trap')) continue;
+      if (s.v[0] * s.v[1] * s.v[2] >= s.ind.m * s.ind.t * s.ind.e) continue;
+      if (Math.abs(s.v[1] - s.v[2]) < 0.05 * Math.max(s.v[1], s.v[2])) continue; // turnover and multiplier must not look alike
+      const deals = [0, 1, 2].map(i => ({ lever: i, top: [s.ni, s.sales, s.assets][i], bottom: [s.sales, s.assets, s.eq][i], avg: [s.ind.m, s.ind.t, s.ind.e][i], val: s.v[i], share: s.sh[i] }));
+      return { seed, kind, deals, best, hi: 0, sig: [s.ni, s.sales, s.assets, s.eq, s.ind.m, s.ind.t, s.ind.e].join('-') };
+    }
+    return null;
+  }
+  return standardLevel({
+    id: 3, title: 'Credit union, the Bronx', short: 'Credit union', unit: 'num', C: K, L,
+    unitFor: (rd, pick) => pick === 0 ? 'pct' : 'num',
+    label: i => LEVERS[i],
+    rowName: i => ['Margin', 'Turns', 'Mult'][i],
+    value: d => d.val,
+    gen,
+    head: { A1: 'Lever', B1: 'Top', C1: 'Bottom', D1: 'Avg' },
+    facts: d => [String(d.top), String(d.bottom), String(d.avg)],
+    card: d => {
+      const names = [['Net income', 'Sales'], ['Sales', 'Assets'], ['Assets', 'Equity']][d.lever];
+      const avg = d.lever === 0 ? pct0(d.avg) : d.avg.toFixed(1);
+      return { sub: ['Net income ÷ sales', 'Sales ÷ assets', 'Assets ÷ equity'][d.lever],
+        lines: [`${names[0]} ${money(d.top)}`, `${names[1]} ${money(d.bottom)}`, `Industry avg ${avg}`],
+        aria: `${names[0]} ${money(d.top)}, ${names[1]} ${money(d.bottom)}, industry average ${avg}` };
+    },
+    chips: [],
+    table: rd => ({ head: ['Lever', 'Shop', 'Industry', 'Share'],
+      rows: rd.deals.map((d, i) => [LEVERS[i] + (i === rd.best ? ' (weak)' : ''), i === 0 ? pct(d.val) : d.val.toFixed(2), i === 0 ? pct0(d.avg) : d.avg.toFixed(1), (d.share * 100).toFixed(0) + '%']) }),
+    solve: r => `=B${r}/C${r}`
+  });
+})();
+
+/* =====================================================================
+   LEVEL 4: Bank branch, Staten Island (Module 4: present value)
+   ===================================================================== */
+const LEVEL_4 = (() => {
+  const K = { RATE: 0.06, GAP_REL: 0.02, TRAP_SHARE: 2 / 3 };
+  const pv = d => d.amt / Math.pow(1 + K.RATE, d.yrs);
+  const L = {
+    introMango: 'A customer won a settlement. There are three ways to be paid.',
+    introMango2: 'Money later is worth less than money now. The bank uses 6% a year.',
+    introMax: 'Take the biggest check. A bigger number is a bigger number.',
+    lead: 'Pick the payout worth the most today, at 6% a year.',
+    dealWhat: 'Present value: what a future payment is worth today.',
+    guide: ['1. Tap each payout to see its numbers.', '2. Write a formula in row 2. Tap Copy for the other payouts.', '3. Choose a payout.'],
+    pickBtn: d => `Take ${d}`,
+    confirmInvest: d => `Take Payout ${d}?`,
+    askChosen: d => `Type the present value of Payout ${d}.`,
+    tapChosen: d => `Tap the cell with Payout ${d}'s present value. Then tap Check.`,
+    cellAnswer: (ref, v) => `Your answer: cell ${ref}, ${v}`,
+    numLabel: 'Present value, in dollars',
+    seeAll: 'See all three payouts',
+    copyBtn: 'Copy to other payouts', copied: 'Copied to the other payouts.', copyNeedRow: "Write the formula in a payout's row first.",
+    copyTyped: 'This formula uses typed numbers. The copy will not change for each payout.',
+    locked: "This cell holds the payout's numbers.",
+    hint: ['Present value = amount ÷ (1 + rate) ^ years', 'In the sheet: =PV(rate, years, 0, -amount)'],
+    words: [
+      ['Present value:', 'what a future payment is worth today.'],
+      ['Discount rate:', 'the yearly rate used to bring future money back to today.']
+    ],
+    max: {
+      goodNoTrap: 'Biggest check, like I said. Math is optional.',
+      goodTrap: 'You took the smaller check? Brave. Or lucky.',
+      goodNumWrong: 'See? Nobody needs present value.',
+      poorMax: 'Biggest check wins. Money is money.',
+      poorOther: 'Just grab one. They are all money.'
+    },
+    why: {
+      goodNoTrap: ["Max's shortcut: money illusion.", 'It worked this time. The biggest check was also worth the most.'],
+      goodTrap: ["Max's shortcut: money illusion.", 'Max compares dollars from different years as if they were the same.'],
+      goodNumWrong: ["Max's shortcut: skipping the math.", 'A good pick still needs a number to prove it.'],
+      poorMax: ["Max's shortcut: money illusion.", 'A dollar years from now is worth less than a dollar today.'],
+      poorOther: ["Max's shortcut: trusting a gut feeling.", 'Only present value compares payments made at different times.']
+    },
+    mango: {
+      good: 'Good pick. The customer got the most value.',
+      goodNumWrong: 'Right payout, but the bank needs your number. No deal this time.',
+      missedBest: d => `Payout ${d} was worth more today. The customer got less.`
+    }
+  };
+  return standardLevel({
+    id: 4, title: 'Bank branch, Staten Island', short: 'Bank branch', unit: 'money', absOk: true, C: K, L,
+    label: i => `Payout ${NAMES[i]}`,
+    value: pv,
+    gen: makeGen({
+      TRAP_SHARE: K.TRAP_SHARE,
+      draw: r => ({ amt: step(r, 8000, 15000, 250), yrs: [0, 1, 2, 3, 4, 5, 6, 8][Math.floor(r() * 8)] }),
+      sigOf: d => d.amt + '-' + d.yrs,
+      score: pv,
+      gapOk: (a, b, sa, sb) => sa - sb >= K.GAP_REL * sa,
+      maxPick: d => argBy(d, x => x.amt),
+      extraOk: d => new Set(d.map(x => x.yrs)).size === d.length && d.filter(x => x.yrs === 0).length <= 1
+    }),
+    head: { A1: 'Payout', B1: 'Amount', C1: 'Years' },
+    facts: d => [String(d.amt), String(d.yrs)],
+    card: d => ({ sub: d.yrs === 0 ? 'Paid now' : `Paid in ${d.yrs} year${d.yrs > 1 ? 's' : ''}`, lines: [money(d.amt), d.yrs === 0 ? 'Today' : `In ${d.yrs} year${d.yrs > 1 ? 's' : ''}`],
+                  aria: `${money(d.amt)}, ${d.yrs === 0 ? 'paid now' : 'paid in ' + d.yrs + ' years'}` }),
+    chips: [{ t: 'Rate 6% a year', v: '0.06' }],
+    table: rd => ({ head: ['Payout', 'Amount', 'Years', 'Worth today'],
+      rows: rd.deals.map((d, i) => [NAMES[i] + (i === rd.best ? ' (best)' : ''), money(d.amt), String(d.yrs), money2(pv(d))]) }),
+    solve: r => `=B${r}/(1+0.06)^C${r}`
+  });
+})();
+
+/* =====================================================================
+   LEVEL 5: Bank headquarters, Manhattan (Module 5: time to reach a goal)
+   ===================================================================== */
+const LEVEL_5 = (() => {
+  const K = { GOAL: 10000, GAP_YRS: 0.5, TRAP_SHARE: 2 / 3 };
+  const yrs = d => Math.log(K.GOAL / d.dep) / Math.log(1 + d.rate);
+  const L = {
+    introMango: 'A customer needs $10,000 for a down payment.',
+    introMango2: 'Three savings plans. The sooner the goal, the sooner the apartment.',
+    introMax: 'Highest rate gets there first. Obviously.',
+    lead: 'Pick the plan that reaches $10,000 soonest.',
+    dealWhat: 'Each plan: one deposit today, growing at a yearly rate.',
+    guide: ['1. Tap each plan to see its numbers.', '2. Write a formula in row 2. Tap Copy for the other plans.', '3. Choose a plan.'],
+    pickBtn: d => `Choose ${d}`,
+    confirmInvest: d => `Choose Plan ${d}?`,
+    askChosen: d => `Type the years Plan ${d} needs to reach $10,000.`,
+    tapChosen: d => `Tap the cell with Plan ${d}'s years. Then tap Check.`,
+    cellAnswer: (ref, v) => `Your answer: cell ${ref}, ${v} years`,
+    numLabel: 'Years to reach $10,000',
+    seeAll: 'See all three plans',
+    copyBtn: 'Copy to other plans', copied: 'Copied to the other plans.', copyNeedRow: "Write the formula in a plan's row first.",
+    copyTyped: 'This formula uses typed numbers. The copy will not change for each plan.',
+    locked: "This cell holds the plan's numbers.",
+    hint: ['Years = LN(goal ÷ deposit) ÷ LN(1 + rate)', 'In the sheet: =NPER(rate, 0, -deposit, goal)'],
+    words: [
+      ['Goal:', 'the amount the customer needs, $10,000.'],
+      ['Years to goal:', 'how long one deposit takes to grow to the goal.']
+    ],
+    max: {
+      goodNoTrap: 'Highest rate, like I said. Done.',
+      goodTrap: 'Not the highest rate? Weird choice. Worked, I guess.',
+      goodNumWrong: 'See? Years are just a number.',
+      poorMax: 'Highest rate. Starting amounts are details.',
+      poorOther: 'They all get there eventually. Pick one.'
+    },
+    why: {
+      goodNoTrap: ["Max's shortcut: answering an easier question.", 'It worked this time. The highest rate also started high enough.'],
+      goodTrap: ["Max's shortcut: answering an easier question.", 'Max asked which rate is biggest, not which plan arrives first.'],
+      goodNumWrong: ["Max's shortcut: skipping the math.", 'A good pick still needs a number to prove it.'],
+      poorMax: ["Max's shortcut: answering an easier question.", 'A bigger deposit can beat a bigger rate. Both matter.'],
+      poorOther: ["Max's shortcut: trusting a gut feeling.", 'Only the years for each plan show which arrives first.']
+    },
+    mango: {
+      good: 'Good pick. The down payment arrived first.',
+      goodNumWrong: 'Right plan, but the bank needs your number. No plan this time.',
+      missedBest: d => `Plan ${d} arrived sooner. The apartment went to someone else.`
+    }
+  };
+  return standardLevel({
+    id: 5, title: 'Bank headquarters, Manhattan', short: 'Bank headquarters', unit: 'num', absOk: true, C: K, L,
+    label: i => `Plan ${NAMES[i]}`,
+    value: yrs,
+    gen: makeGen({
+      TRAP_SHARE: K.TRAP_SHARE,
+      draw: r => ({ dep: step(r, 3000, 8000, 500), rate: step(r, 0.03, 0.12, 0.01) }),
+      sigOf: d => d.dep + '-' + d.rate.toFixed(2),
+      score: d => -yrs(d),
+      gapOk: (a, b, sa, sb) => sa - sb >= K.GAP_YRS,
+      maxPick: d => argBy(d, x => x.rate)
+    }),
+    head: { A1: 'Plan', B1: 'Deposit', C1: 'Rate' },
+    facts: d => [String(d.dep), String(+d.rate.toFixed(2))],
+    card: d => ({ sub: 'Savings plan', lines: [`Deposit ${money(d.dep)}`, `Rate ${pct0(d.rate)} a year`], aria: `deposit ${money(d.dep)}, rate ${pct0(d.rate)} a year` }),
+    chips: [{ t: 'Goal $10,000', v: '10000' }],
+    table: rd => ({ head: ['Plan', 'Deposit', 'Rate', 'Years'],
+      rows: rd.deals.map((d, i) => [NAMES[i] + (i === rd.best ? ' (best)' : ''), money(d.dep), pct0(d.rate), yrs(d).toFixed(2)]) }),
+    solve: r => `=LN(10000/B${r})/LN(1+C${r})`
+  });
+})();
+
+/* =====================================================================
+   LEVEL 6: Financial aid office, Manhattan (Module 6: loan payments)
+   ===================================================================== */
+const LEVEL_6 = (() => {
+  const K = { AMOUNT: 10000, GAP: 200, TRAP_SHARE: 2 / 3 };
+  const pmtOf = d => { const r = d.apr / 12; return K.AMOUNT * r / (1 - Math.pow(1 + r, -d.n)); };
+  const interest = d => pmtOf(d) * d.n - K.AMOUNT;
+  const L = {
+    introMango: 'A student must borrow $10,000. Three private lenders made offers.',
+    introMango2: 'A lower payment can still cost more in total.',
+    introMax: 'Smallest payment wins. Future you can worry later.',
+    lead: 'Pick the loan with the least total interest.',
+    dealWhat: 'Each offer: a yearly rate and a number of monthly payments.',
+    guide: ['1. Tap each offer to see its numbers.', '2. Write a formula in row 2. Tap Copy for the other offers.', '3. Choose an offer.'],
+    pickBtn: d => `Take ${d}`,
+    confirmInvest: d => `Take Offer ${d}?`,
+    askChosen: d => `Type the total interest of Offer ${d}.`,
+    tapChosen: d => `Tap the cell with Offer ${d}'s total interest. Then tap Check.`,
+    cellAnswer: (ref, v) => `Your answer: cell ${ref}, ${v}`,
+    numLabel: 'Total interest, in dollars',
+    seeAll: 'See all three offers',
+    copyBtn: 'Copy to other offers', copied: 'Copied to the other offers.', copyNeedRow: "Write the formula in an offer's row first.",
+    copyTyped: 'This formula uses typed numbers. The copy will not change for each offer.',
+    locked: "This cell holds the offer's numbers.",
+    hint: ['Monthly payment: =PMT(rate ÷ 12, months, -10000)', 'Total interest = payment × months − 10,000'],
+    words: [
+      ['Monthly payment:', 'the same amount paid each month until the loan is gone.'],
+      ['Total interest:', 'everything paid beyond the $10,000 borrowed.'],
+      ['Private loan:', 'a loan from a bank or lender, not the government.']
+    ],
+    max: {
+      goodNoTrap: 'Smallest payment, like I said. Easy.',
+      goodTrap: 'Bigger payments? You like pain. Worked, though.',
+      goodNumWrong: 'See? Totals are for accountants.',
+      poorMax: 'Smallest payment. Future me can handle the rest.',
+      poorOther: 'Loans are loans. Pick one.'
+    },
+    why: {
+      goodNoTrap: ["Max's shortcut: present bias.", 'It worked this time. The smallest payment also cost least.'],
+      goodTrap: ["Max's shortcut: present bias.", 'Max looks at this month only. Long loans pay interest for years.'],
+      goodNumWrong: ["Max's shortcut: skipping the math.", 'A good pick still needs a number to prove it.'],
+      poorMax: ["Max's shortcut: present bias.", 'A small payment stretched over many years adds up.'],
+      poorOther: ["Max's shortcut: trusting a gut feeling.", 'Only total interest compares loans of different lengths.']
+    },
+    mango: {
+      good: 'Good pick. The student paid the least interest.',
+      goodNumWrong: 'Right loan, but the aid office needs your number. No loan this time.',
+      missedBest: d => `Offer ${d} cost less in total. The student paid extra.`
+    }
+  };
+  return standardLevel({
+    id: 6, title: 'Financial aid office, Manhattan', short: 'Financial aid office', unit: 'money', absOk: true, C: K, L,
+    label: i => `Offer ${NAMES[i]}`,
+    value: interest,
+    gen: makeGen({
+      TRAP_SHARE: K.TRAP_SHARE,
+      draw: r => ({ apr: step(r, 0.04, 0.12, 0.005), n: [24, 36, 48, 60, 84, 120][Math.floor(r() * 6)] }),
+      sigOf: d => d.apr.toFixed(3) + '-' + d.n,
+      score: d => -interest(d),
+      gapOk: (a, b, sa, sb) => sa - sb >= K.GAP,
+      maxPick: d => argBy(d, pmtOf, true)
+    }),
+    head: { A1: 'Offer', B1: 'Rate', C1: 'Months' },
+    facts: d => [String(+d.apr.toFixed(3)), String(d.n)],
+    card: d => ({ sub: 'Private loan', lines: [`Rate ${pct0(d.apr)} a year`, `${d.n} monthly payments`], aria: `rate ${pct0(d.apr)} a year, ${d.n} monthly payments` }),
+    chips: [{ t: 'Borrow $10,000', v: '10000' }],
+    table: rd => ({ head: ['Offer', 'Rate', 'Months', 'Payment', 'Interest'],
+      rows: rd.deals.map((d, i) => [NAMES[i] + (i === rd.best ? ' (best)' : ''), pct0(d.apr), String(d.n), money2(pmtOf(d)), money2(interest(d))]) }),
+    solve: r => `=PMT(B${r}/12,C${r},-10000)*C${r}-10000`
+  });
+})();
+
+/* =====================================================================
+   LEVEL 7: Money transfer shop, the Bronx (Module 7: real rate)
+   ===================================================================== */
+const LEVEL_7 = (() => {
+  const K = { NY_RATE: 0.045, NY_INFL: 0.03, GAP: 0.005, INVEST_MARGIN: 0.005, PASS_MARGIN: 0.003, PASS_SHARE: 0.25 };
+  const real = d => (1 + d.rate) / (1 + d.infl) - 1;
+  K.BENCH = (1 + K.NY_RATE) / (1 + K.NY_INFL) - 1;
+  const L = {
+    introMango: 'A customer saves for a parent who will retire back home.',
+    introMango2: 'The money will be saved and spent there. Prices rise there too.',
+    introMax: 'Pick the biggest rate. Inflation is just a word.',
+    lead: 'Pick the account that grows buying power most, or Pass and save in New York.',
+    dealWhat: 'Real rate: how fast savings grow after rising prices.',
+    guide: ['1. Tap each home town to see its numbers.', '2. Write a formula in row 2. Tap Copy for the others.', '3. Choose a town, or Pass.'],
+    pickBtn: d => `Save in ${d}`,
+    passBtn: 'Pass: save in New York',
+    confirmInvest: d => `Save in Home town ${d}?`,
+    confirmPass: 'Pass and keep saving in New York?',
+    askChosen: d => `Type the real rate of Home town ${d}'s account.`,
+    askPass: 'Type the real rate of the best home town account.',
+    tapChosen: d => `Tap the cell with Home town ${d}'s real rate. Then tap Check.`,
+    tapPass: "Tap the cell with the best home town's real rate. Then tap Check.",
+    cellAnswer: (ref, v) => `Your answer: cell ${ref}, ${v}`,
+    numLabel: 'Real rate, in percent',
+    seeAll: 'See all three home towns',
+    copyBtn: 'Copy to other towns', copied: 'Copied to the other towns.', copyNeedRow: "Write the formula in a town's row first.",
+    copyTyped: 'This formula uses typed numbers. The copy will not change for each town.',
+    locked: "This cell holds the town's numbers.",
+    hint: ['Real rate = (1 + rate) ÷ (1 + inflation) − 1'],
+    words: [
+      ['Real rate:', 'growth in what savings can buy, after inflation.'],
+      ['Inflation:', 'how fast prices rise in that place each year.'],
+      ['Currency:', 'this game ignores exchange rates. Money is saved and spent in one place.']
+    ],
+    max: {
+      goodNoTrap: 'Biggest rate, like I said. Inflation, schminflation.',
+      goodTrap: 'A smaller rate? Strange choice. Worked, I guess.',
+      goodPass: 'New York pays so little. You chose that?',
+      goodNumWrong: 'See? Real rates are not real.',
+      poorMax: 'Biggest rate wins. Prices are not my problem.',
+      poorOther: 'Savings are savings. Pick one.',
+      poorPass: 'You stayed home? The money abroad was better.'
+    },
+    why: {
+      goodNoTrap: ["Max's shortcut: money illusion.", 'It worked this time. The biggest rate also beat its inflation.'],
+      goodTrap: ["Max's shortcut: money illusion.", 'High rates often come with high inflation. Only the real rate counts.'],
+      goodPass: ["Max's shortcut: money illusion.", 'Big rates abroad were eaten by prices. New York kept more buying power.'],
+      goodNumWrong: ["Max's shortcut: skipping the math.", 'A good pick still needs a number to prove it.'],
+      poorMax: ["Max's shortcut: money illusion.", 'A 12% rate with 10% inflation buys only about 2% more.'],
+      poorOther: ["Max's shortcut: trusting a gut feeling.", 'Only the real rate shows what the money will buy.'],
+      poorPass: ["Max's shortcut: overconfidence.", 'Max was sure without checking. One account beat New York.']
+    },
+    mango: {
+      good: 'Good pick. The savings bought more each year.',
+      goodPass: 'No account beat New York after prices. The savings stayed safe.',
+      goodNumWrong: 'Right choice, but the shop needs your number. No transfer this time.',
+      missedBest: d => `Home town ${d} kept more buying power. The family lost some.`,
+      belowBench: 'Prices rose almost as fast as the savings. New York was better.',
+      missedPass: d => `Home town ${d} beat New York after prices. That growth was missed.`
+    }
+  };
+  return standardLevel({
+    id: 7, title: 'Money transfer shop, the Bronx', short: 'Money transfer shop', unit: 'pct', C: K, L,
+    label: i => `Home town ${NAMES[i]}`,
+    value: real,
+    pass: true,
+    belowBench: d => real(d) < K.BENCH,
+    gen: makeGen({
+      pass: { passOk: s => s <= K.BENCH - K.PASS_MARGIN, investOk: s => s >= K.BENCH + K.INVEST_MARGIN }, PASS_SHARE: K.PASS_SHARE,
+      draw: r => { const infl = step(r, 0.01, 0.12, 0.005); return { infl, rate: +(infl + step(r, -0.01, 0.05, 0.005)).toFixed(4) }; },
+      sigOf: d => d.rate.toFixed(3) + '-' + d.infl.toFixed(3),
+      score: real,
+      gapOk: (a, b, sa, sb) => sa - sb >= K.GAP,
+      maxPick: d => argBy(d, x => +x.rate.toFixed(4)),
+      extraOk: d => d.every(x => x.rate >= 0.02 && x.rate <= 0.16)
+    }),
+    head: { A1: 'Town', B1: 'Rate', C1: 'Infl' },
+    facts: d => [String(+d.rate.toFixed(3)), String(+d.infl.toFixed(3))],
+    card: d => ({ sub: 'Local bank', lines: [`Rate ${pct0(d.rate)} a year`, `Inflation ${pct0(d.infl)}`], aria: `rate ${pct0(d.rate)} a year, inflation ${pct0(d.infl)}` }),
+    chips: [{ t: 'New York: 4.5% rate', v: '0.045' }, { t: 'New York: 3% inflation', v: '0.03' }],
+    table: rd => ({ head: ['Town', 'Rate', 'Inflation', 'Real rate'],
+      rows: rd.deals.map((d, i) => [NAMES[i] + (i === rd.best ? ' (best)' : ''), pct0(d.rate), pct0(d.infl), pct(real(d))]),
+      extra: ['New York', '4.5%', '3%', pct(K.BENCH)] }),
+    solve: r => `=(1+B${r})/(1+C${r})-1`
+  });
+})();
+
+/* =====================================================================
    THE LEVEL LIST (play order). Add new level configs here.
    window.AC_EXTRA_LEVELS lets the automated tests add a practice level.
    ===================================================================== */
-const LEVELS = [LEVEL_1].concat(Array.isArray(window.AC_EXTRA_LEVELS) ? window.AC_EXTRA_LEVELS : []);
+const BUILT = [LEVEL_1, LEVEL_2, LEVEL_3, LEVEL_4, LEVEL_5, LEVEL_6, LEVEL_7];
+// window.AC_LEVEL_LIMIT (tests only) keeps just the first few levels.
+const LEVELS = BUILT.slice(0, window.AC_LEVEL_LIMIT || BUILT.length).concat(Array.isArray(window.AC_EXTRA_LEVELS) ? window.AC_EXTRA_LEVELS : []);
 
 /* =====================================================================
    THE CURRENT LEVEL. The engine reads C and L: the game's values with
@@ -548,7 +1113,7 @@ function parseEntry(raw, unit) {
 function numberOk(entry, target, unit) {
   unit = unit || curUnit();
   if (entry == null || !isFinite(entry)) return false;
-  if (target > 0 && entry < 0) entry = -entry; // Excel's PV, PMT and FV give negative numbers; the size is what counts
+  if (LVL.absOk && target > 0 && entry < 0) entry = -entry; // levels using Excel's PV, PMT or FV (absOk): their sign is flipped, so the size counts
   const t = unit === 'pct' ? target * 100 : target, floor = { pct: C.TOL_ABS_PP, money: C.TOL_ABS_MONEY, num: C.TOL_ABS_NUM }[unit];
   return Math.abs(entry - t) <= Math.max(floor, C.TOL_REL * Math.abs(t));
 }
@@ -815,7 +1380,7 @@ function isLocked(ref) { return ('A' + factCols()).includes(ref[0]) && +ref.slic
 function factCells() {
   const o = Object.assign({}, LVL.head), fc = factCols();
   for (let i = 0; i < NOPT(); i++) {
-    const r = i + 2; o['A' + r] = NAMES[i];
+    const r = i + 2; o['A' + r] = LVL.rowName ? LVL.rowName(i) : NAMES[i];
     if (S.lv.revealed[i]) LVL.facts(RD.deals[i]).forEach((v, j) => { o[fc[j] + r] = v; });
   }
   return o;
