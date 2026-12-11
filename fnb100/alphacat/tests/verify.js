@@ -298,7 +298,7 @@ async function screenChecks(page, label, opts) {
     const rc = await page.textContent('#receipt');
     const nb = await page.$$eval('#receipt .tile.nb', t => t.length), t1 = await page.getAttribute('#receipt .tile:first-child', 'aria-label');
     ok('results: 14 level tiles, Level 1 filled, 13 "not built yet"', nb === 13 && (await page.$$eval('#receipt .tile', t => t.length)) === 14);
-    ok('results: total points, play time, replays and grade line shown', /\$0 of \$560/.test(rc) && /Play time/.test(rc) && /Replaysused1/.test(rc.replace(/\s/g, '')) && /does not depend on the ending/.test(rc));
+    ok('results: total points, play time and replays shown, and no grade language', /\$0 of \$560/.test(rc) && /Play time/.test(rc) && /Replaysused1/.test(rc.replace(/\s/g, '')) && !/grade/i.test(rc));
     ok(`results: Level 1 shows wrong, no hint, replay used (${t1})`, t1 === 'Level 1: wrong, no hint, replay used');
     await page.fill('#commentIn', 'Fun but long.');
     const rc2 = await page.textContent('#receipt');
