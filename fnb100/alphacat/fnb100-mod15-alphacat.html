@@ -173,7 +173,7 @@ table.lvls td.nb { color: var(--ink2); }
 <!-- INTRO -->
 <section class="screen" id="intro" aria-labelledby="iH">
   <div class="page">
-    <h2 id="iH" tabindex="-1">Level 1: E-bike repair shop, Brooklyn</h2>
+    <h2 id="iH" tabindex="-1"></h2>
     <div class="say mango"><div class="who">Mango</div><p id="introMango"></p><p id="introMango2"></p></div>
     <div class="say max" id="introMaxBox" hidden><div class="who">Max</div><p id="introMax"></p></div>
     <div class="row"><button class="btn primary big" id="btnIntroNext">Next</button></div>
@@ -181,9 +181,9 @@ table.lvls td.nb { color: var(--ink2); }
 </section>
 
 <!-- LEVEL -->
-<section class="screen" id="level" aria-label="Level 1">
+<section class="screen" id="level" aria-labelledby="lvTitle">
   <header class="lvbar">
-    <span><b>Level 1</b> · E-bike repair shop</span>
+    <span id="lvTitle"></span>
     <span class="pts" id="ptsBar"></span>
   </header>
   <div class="lvbody">
@@ -202,7 +202,7 @@ table.lvls td.nb { color: var(--ink2); }
       <div class="fbar"><span class="nm" id="fName">E2</span><span class="tx" id="fText" aria-live="polite"></span></div>
       <div class="gridwrap" id="gridwrap"></div>
       <div class="sheettools">
-        <button class="btn" id="btnCopy">Copy to other deals</button>
+        <button class="btn" id="btnCopy"></button>
         <span class="muted" id="sheetTip"></span>
       </div>
       <div class="sheetmsg" id="sheetMsg" aria-live="polite"></div>
@@ -215,7 +215,7 @@ table.lvls td.nb { color: var(--ink2); }
 <!-- RESULT -->
 <section class="screen" id="result" aria-labelledby="rH">
   <div class="page">
-    <h2 id="rH" tabindex="-1">Level 1 result</h2>
+    <h2 id="rH" tabindex="-1"></h2>
     <div class="labels" id="rLabels"></div>
     <div><div class="muted">Points this level</div><div class="pointsbig" id="rPoints"></div></div>
     <div class="say max"><div class="who">Max</div><p id="rMax"></p>
@@ -224,7 +224,7 @@ table.lvls td.nb { color: var(--ink2); }
     </div>
     <div class="say mango"><div class="who">Mango</div><p id="rMango"></p></div>
     <div><div class="muted">Mango's shelf</div><div class="shelf" id="rShelf" aria-label=""></div></div>
-    <button class="ghost" id="btnSeeDeals" aria-expanded="false" aria-controls="rDeals">See all three deals</button>
+    <button class="ghost" id="btnSeeDeals" aria-expanded="false" aria-controls="rDeals"></button>
     <div id="rDeals" hidden></div>
     <div class="row" id="rActions"></div>
   </div>
@@ -252,7 +252,7 @@ table.lvls td.nb { color: var(--ink2); }
     <label for="nameIn" class="muted">Your name</label>
     <input class="name" id="nameIn" autocomplete="name">
     <div>
-      <div class="muted">How much did you like this level?</div>
+      <div class="muted">How much did you like Alpha Cat?</div>
       <div class="stars" id="stars" role="group" aria-label="Rating, 1 to 5 stars"></div>
     </div>
     <label for="commentIn" class="muted">Comment (optional)</label>
@@ -276,10 +276,25 @@ table.lvls td.nb { color: var(--ink2); }
 
 <script>
 /* =====================================================================
-   TUNABLE NUMBERS (change these, not the code)
+   HOW THIS FILE IS ORGANIZED
+   The engine (sheet, pick, number check, scoring, hint, replay, results)
+   is shared by every level. Each level is one config object in LEVELS,
+   below. To add a level, add a config; do not change the engine.
+   A level config must provide:
+     id, title, short, unit ('pct' or 'money'), C (its numbers), L (its lines),
+     head (sheet row 1), facts(deal) (strings for columns B, C, ...),
+     card(deal) ({ sub, lines, aria }), chips (tray buttons),
+     gen(seed) (a round: { seed, kind, deals[3], best, sig }; null if none),
+     correctPick(rd), targetFor(rd, pick) (the number to type),
+     caseFor(rd, pick, numOk) (a key into L.max and L.why),
+     mangoLine(rd, pick, numOk), table(rd) (the "see all" table),
+     solve(row) (a correct formula, for test mode), wrongPick(rd) (test mode).
    ===================================================================== */
-const C = {
-  BENCH: 0.08,            // benchmark (index fund) yearly return
+
+/* =====================================================================
+   GAME NUMBERS (shared by every level; change these, not the code)
+   ===================================================================== */
+const GAME_C = {
   POINTS: 40,             // points for a correct pick with a correct number
   HINT_COST: 10,          // Mango's hint, subtracted from this level's points
   LEVELS: 14,             // levels in the full game
@@ -288,46 +303,26 @@ const C = {
   TRIES: 2,               // tries to type the number
   REPLAYS: 1,             // replays per level
   TOL_REL: 0.01,          // number check: within 1% of the correct answer...
-  TOL_ABS_PP: 0.1,        // ...or 0.1 percentage point, whichever is wider
-  PRICE_MIN: 300, PRICE_MAX: 900, PRICE_STEP: 50,
-  MONTHS: [3, 6, 9, 12, 18, 24],
-  ANN_MIN: 0.02, ANN_MAX: 0.75,   // every deal's annualized return stays in this range
-  PASS_SHARE: 0.25,       // share of Pass rounds
-  TRAP_SHARE: 2 / 3,      // share of invest rounds with a trap
-  INVEST_MARGIN: 0.03,    // invest rounds: best deal at least 3 points above the benchmark
-  PASS_MARGIN: 0.005,     // pass rounds: best deal at least 0.5 point below the benchmark
-  BEST_GAP: 0.01,         // best deal beats the second best by at least 1 point
+  TOL_ABS_PP: 0.1,        // ...or 0.1 percentage point (percent answers), whichever is wider
+  TOL_ABS_MONEY: 0.5,     // ...or 50 cents (dollar answers), whichever is wider
   SHELF_BLOCKS: 4,
   RESULT_HOLD_MS: 900,    // result buttons wait this long, so fast taps cannot skip the result
-  STORE_KEY: 'alphacat-l1-v2'
+  STORE_KEY: 'alphacat-v3'
 };
 
 /* =====================================================================
-   ALL ON-SCREEN LINES (each 15 words or fewer) [DRAFT wording]
+   GAME LINES (shared by every level; each 15 words or fewer) [DRAFT wording]
+   A level's own lines (in its L) are added on top of these.
    ===================================================================== */
-const L = {
+const GAME_L = {
   story1: 'You are a finalist for an analyst job in New York.',
   story2: "Win the job, and Mango's bodega gets its loan.",
   mangoHelp: 'Mango can help. Always right, never free.',
-  introMango: 'If you pass, your money goes into an index fund.',
-  introMango2: 'It earns 8% a year. A deal must beat that to be worth it.',
-  introMax: 'My return is 90% a year. Trust me.',
-  lead: 'Invest in the best deal, or pass and earn 8% in an index fund.',
-  passBtn: 'Pass: index fund, 8%',
-  dealWhat: 'Each deal: buy a batch of parts now, sell it over the months.',
-  guide: ['1. Tap each deal to see its numbers.', '2. Write a formula in row 2. Tap Copy for the other deals.', '3. Choose a deal, or Pass.'],
   tapToSee: 'Tap to see',
   sheetTip: 'Start a formula with =',
   choose: 'Your choice',
-  confirmInvest: d => `Invest in Deal ${d}?`,
-  confirmPass: 'Pass and earn 8% in the index fund?',
   confirmFinal: 'You cannot change your choice after this.',
-  askChosen: d => `Type the annualized return of Deal ${d}.`,
-  askPass: 'Type the annualized return of the best deal.',
   round2: 'Round to 2 decimals.',
-  tapChosen: d => `Tap the cell with Deal ${d}'s annualized return. Then tap Check.`,
-  tapPass: "Tap the cell with the best deal's annualized return. Then tap Check.",
-  cellAnswer: (ref, v) => `Your answer: cell ${ref}, ${v}`,
   cellNone: 'Tap a sheet cell that shows a number.',
   typeInstead: 'Type it instead',
   useCell: 'Use a sheet cell instead',
@@ -335,6 +330,7 @@ const L = {
   wrong1: 'Not yet. Check the formula. You have one more try.',
   wrong2: 'Your number is not correct. This pick earns no points.',
   noNumber: 'Type a number first.',
+  copyBtn: 'Copy to other deals',
   copyTyped: 'This formula uses typed numbers. The copy will not change for each deal.',
   copyNeedRow: "Write the formula in a deal's row first.",
   copyNeedFormula: 'Copy works on a formula. Start it with =.',
@@ -345,41 +341,8 @@ const L = {
   circ: 'Circular reference: a formula uses its own cell.',
   hintAsk: "Mango's hint costs $10 of this level's points.",
   hintAsk2: 'It shows the formulas, not the answer.',
-  hintF1: 'Holding period return = (sell − buy) ÷ buy',
-  hintF2: 'Annualized return = (1 + holding period return) ^ (12 ÷ months) − 1',
-  words: [
-    ['Holding period return:', 'your gain or loss as a share of what you paid.'],
-    ['Annualized return:', 'the holding period return turned into a yearly rate.'],
-    ['Benchmark:', 'an index fund that earns 8% a year. A deal must beat it.']
-  ],
   replayAsk: 'Play again with new numbers?',
   replayAsk2: 'Your new result will replace this one.',
-  max: {
-    goodNoTrap: 'Same deal I picked. And I did no math.',
-    goodTrap: 'Too slow. I picked the biggest gain in one second.',
-    goodPass: 'You bought nothing? Boring. I always buy something.',
-    goodNumWrong: 'See? Numbers are a waste of time.',
-    poorHpr: 'Good. You picked the biggest gain, like me.',
-    poorOther: 'Math is slow. Next time, go with your gut.',
-    poorPass: 'You missed a good deal. I never miss a deal.'
-  },
-  why: {
-    goodNoTrap: ["Max's shortcut: picking the biggest gain.", 'It worked this time. It will not always work.'],
-    goodTrap: ["Max's shortcut: answering an easier question.", 'Max asked which gain is biggest, not which yearly rate is biggest.'],
-    goodPass: ["Max's shortcut: action bias.", 'Max thinks doing something beats doing nothing, even when nothing is best.'],
-    goodNumWrong: ["Max's shortcut: skipping the math.", 'A good pick still needs a number to prove it.'],
-    poorHpr: ["Max's shortcut: answering an easier question.", 'Max asked which gain is biggest, not which yearly rate is biggest.'],
-    poorOther: ["Max's shortcut: trusting a gut feeling.", 'A gut feeling skips the yearly rate. Checking every deal does not.'],
-    poorPass: ["Max's shortcut: overconfidence.", 'Max is sure without checking. Checking every deal finds the good one.']
-  },
-  mango: {
-    good: 'Good pick. Mango stocks a new shelf.',
-    goodPass: "No deal beat the index fund. Mango's savings stay safe.",
-    goodNumWrong: 'Right pick, but the bank needs your number. No loan this time.',
-    missedBest: d => `Deal ${d} earned more per year. The bodega missed that money.`,
-    belowBench: 'The index fund would have earned more. The shelf stays empty.',
-    missedPass: d => `Deal ${d} beat the index fund. The bodega missed that money.`
-  },
   refl: ['Think of a real money choice, such as a loan, savings, or a purchase.',
          'How could annualized return help you compare your choices?', 'Write 2 or 3 sentences.'],
   reflNeed: n => n >= 2 ? 'Thank you.' : `Write at least 2 sentences. You have ${n}.`,
@@ -393,68 +356,189 @@ const L = {
 };
 
 /* =====================================================================
-   RANDOM NUMBERS AND THE DEAL GENERATOR
+   RANDOM NUMBERS AND SHARED HELPERS FOR LEVEL CONFIGS
    ===================================================================== */
 function mulberry32(a) { return function () { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
 const NAMES = ['A', 'B', 'C'];
-const PRODUCTS = ['Batteries', 'Tires', 'Helmets', 'Brake pads', 'Chains', 'Bike lights'];
-const POOL = [];
-for (let b = C.PRICE_MIN; b <= C.PRICE_MAX; b += C.PRICE_STEP)
-  for (let s = b + C.PRICE_STEP; s <= C.PRICE_MAX; s += C.PRICE_STEP)
-    for (const m of C.MONTHS) {
-      const hpr = (s - b) / b, ann = Math.pow(1 + hpr, 12 / m) - 1;
-      if (ann >= C.ANN_MIN && ann <= C.ANN_MAX) POOL.push({ buy: b, sell: s, months: m, hpr, ann });
+const money = n => '$' + Math.round(n).toLocaleString('en-US');
+const money2 = n => '$' + Number(n).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+const pct = v => (v * 100).toFixed(2) + '%';
+function shuffle(a, r) { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
+
+/* =====================================================================
+   LEVEL 1: E-bike repair shop, Brooklyn (Module 1: holding period
+   return and annualized return). Invest in the best deal, or pass.
+   ===================================================================== */
+const LEVEL_1 = (() => {
+  const K = {
+    BENCH: 0.08,            // benchmark (index fund) yearly return
+    PRICE_MIN: 300, PRICE_MAX: 900, PRICE_STEP: 50,
+    MONTHS: [3, 6, 9, 12, 18, 24],
+    ANN_MIN: 0.02, ANN_MAX: 0.75,   // every deal's annualized return stays in this range
+    PASS_SHARE: 0.25,       // share of Pass rounds
+    TRAP_SHARE: 2 / 3,      // share of invest rounds with a trap
+    INVEST_MARGIN: 0.03,    // invest rounds: best deal at least 3 points above the benchmark
+    PASS_MARGIN: 0.005,     // pass rounds: best deal at least 0.5 point below the benchmark
+    BEST_GAP: 0.01          // best deal beats the second best by at least 1 point
+  };
+  const L = {
+    introMango: 'If you pass, your money goes into an index fund.',
+    introMango2: 'It earns 8% a year. A deal must beat that to be worth it.',
+    introMax: 'My return is 90% a year. Trust me.',
+    lead: 'Invest in the best deal, or pass and earn 8% in an index fund.',
+    passBtn: 'Pass: index fund, 8%',
+    dealWhat: 'Each deal: buy a batch of parts now, sell it over the months.',
+    guide: ['1. Tap each deal to see its numbers.', '2. Write a formula in row 2. Tap Copy for the other deals.', '3. Choose a deal, or Pass.'],
+    pickBtn: d => `Invest in ${d}`,
+    confirmInvest: d => `Invest in Deal ${d}?`,
+    confirmPass: 'Pass and earn 8% in the index fund?',
+    askChosen: d => `Type the annualized return of Deal ${d}.`,
+    askPass: 'Type the annualized return of the best deal.',
+    tapChosen: d => `Tap the cell with Deal ${d}'s annualized return. Then tap Check.`,
+    tapPass: "Tap the cell with the best deal's annualized return. Then tap Check.",
+    cellAnswer: (ref, v) => `Your answer: cell ${ref}, ${v}`,
+    numLabel: 'Annualized return, in percent',
+    seeAll: 'See all three deals',
+    hint: ['Holding period return = (sell − buy) ÷ buy', 'Annualized return = (1 + holding period return) ^ (12 ÷ months) − 1'],
+    words: [
+      ['Holding period return:', 'your gain or loss as a share of what you paid.'],
+      ['Annualized return:', 'the holding period return turned into a yearly rate.'],
+      ['Benchmark:', 'an index fund that earns 8% a year. A deal must beat it.']
+    ],
+    max: {
+      goodNoTrap: 'Same deal I picked. And I did no math.',
+      goodTrap: 'Too slow. I picked the biggest gain in one second.',
+      goodPass: 'You bought nothing? Boring. I always buy something.',
+      goodNumWrong: 'See? Numbers are a waste of time.',
+      poorHpr: 'Good. You picked the biggest gain, like me.',
+      poorOther: 'Math is slow. Next time, go with your gut.',
+      poorPass: 'You missed a good deal. I never miss a deal.'
+    },
+    why: {
+      goodNoTrap: ["Max's shortcut: picking the biggest gain.", 'It worked this time. It will not always work.'],
+      goodTrap: ["Max's shortcut: answering an easier question.", 'Max asked which gain is biggest, not which yearly rate is biggest.'],
+      goodPass: ["Max's shortcut: action bias.", 'Max thinks doing something beats doing nothing, even when nothing is best.'],
+      goodNumWrong: ["Max's shortcut: skipping the math.", 'A good pick still needs a number to prove it.'],
+      poorHpr: ["Max's shortcut: answering an easier question.", 'Max asked which gain is biggest, not which yearly rate is biggest.'],
+      poorOther: ["Max's shortcut: trusting a gut feeling.", 'A gut feeling skips the yearly rate. Checking every deal does not.'],
+      poorPass: ["Max's shortcut: overconfidence.", 'Max is sure without checking. Checking every deal finds the good one.']
+    },
+    mango: {
+      good: 'Good pick. Mango stocks a new shelf.',
+      goodPass: "No deal beat the index fund. Mango's savings stay safe.",
+      goodNumWrong: 'Right pick, but the bank needs your number. No loan this time.',
+      missedBest: d => `Deal ${d} earned more per year. The bodega missed that money.`,
+      belowBench: 'The index fund would have earned more. The shelf stays empty.',
+      missedPass: d => `Deal ${d} beat the index fund. The bodega missed that money.`
     }
-const POOL_HI = POOL.filter(d => d.ann >= C.BENCH + C.INVEST_MARGIN);
-const POOL_LO = POOL.filter(d => d.ann <= C.BENCH - C.PASS_MARGIN);
-function genRound(seed) {
-  const r = mulberry32(seed);
-  const kind = r() < C.PASS_SHARE ? 'pass' : (r() < C.TRAP_SHARE ? 'trap' : 'notrap');
-  const from = a => a[Math.floor(r() * a.length)];
-  for (let k = 0; k < 20000; k++) {
-    let d = kind === 'pass' ? [from(POOL_LO), from(POOL_LO), from(POOL_LO)] : [from(POOL_HI), from(POOL), from(POOL)];
-    for (let i = 2; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [d[i], d[j]] = [d[j], d[i]]; }
-    if (new Set(d.map(x => x.buy + '-' + x.sell + '-' + x.months)).size < 3) continue;
-    if (new Set(d.map(x => x.hpr.toFixed(9))).size < 3) continue;
-    const ord = [0, 1, 2].sort((i, j) => d[j].ann - d[i].ann), best = ord[0];
-    if (d[best].ann - d[ord[1]].ann < C.BEST_GAP) continue;
-    const hi = [0, 1, 2].reduce((m, i) => d[i].hpr > d[m].hpr ? i : m, 0);
-    if (kind === 'pass') { if (d[best].ann > C.BENCH - C.PASS_MARGIN) continue; }
-    else { if (d[best].ann < C.BENCH + C.INVEST_MARGIN) continue; if ((hi !== best) !== (kind === 'trap')) continue; }
-    const prods = PRODUCTS.slice(); for (let i = prods.length - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [prods[i], prods[j]] = [prods[j], prods[i]]; }
-    d = d.map((x, i) => Object.assign({}, x, { product: prods[i] }));
-    return { seed, kind, deals: d, best, hi, sig: d.map(x => x.buy + '-' + x.sell + '-' + x.months).join('|') };
+  };
+  const PRODUCTS = ['Batteries', 'Tires', 'Helmets', 'Brake pads', 'Chains', 'Bike lights'];
+  const POOL = [];
+  for (let b = K.PRICE_MIN; b <= K.PRICE_MAX; b += K.PRICE_STEP)
+    for (let s = b + K.PRICE_STEP; s <= K.PRICE_MAX; s += K.PRICE_STEP)
+      for (const m of K.MONTHS) {
+        const hpr = (s - b) / b, ann = Math.pow(1 + hpr, 12 / m) - 1;
+        if (ann >= K.ANN_MIN && ann <= K.ANN_MAX) POOL.push({ buy: b, sell: s, months: m, hpr, ann });
+      }
+  const POOL_HI = POOL.filter(d => d.ann >= K.BENCH + K.INVEST_MARGIN);
+  const POOL_LO = POOL.filter(d => d.ann <= K.BENCH - K.PASS_MARGIN);
+  function gen(seed) {
+    const r = mulberry32(seed);
+    const kind = r() < K.PASS_SHARE ? 'pass' : (r() < K.TRAP_SHARE ? 'trap' : 'notrap');
+    const from = a => a[Math.floor(r() * a.length)];
+    for (let k = 0; k < 20000; k++) {
+      let d = kind === 'pass' ? [from(POOL_LO), from(POOL_LO), from(POOL_LO)] : [from(POOL_HI), from(POOL), from(POOL)];
+      for (let i = 2; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [d[i], d[j]] = [d[j], d[i]]; }
+      if (new Set(d.map(x => x.buy + '-' + x.sell + '-' + x.months)).size < 3) continue;
+      if (new Set(d.map(x => x.hpr.toFixed(9))).size < 3) continue;
+      const ord = [0, 1, 2].sort((i, j) => d[j].ann - d[i].ann), best = ord[0];
+      if (d[best].ann - d[ord[1]].ann < K.BEST_GAP) continue;
+      const hi = [0, 1, 2].reduce((m, i) => d[i].hpr > d[m].hpr ? i : m, 0);
+      if (kind === 'pass') { if (d[best].ann > K.BENCH - K.PASS_MARGIN) continue; }
+      else { if (d[best].ann < K.BENCH + K.INVEST_MARGIN) continue; if ((hi !== best) !== (kind === 'trap')) continue; }
+      const prods = shuffle(PRODUCTS.slice(), r);
+      d = d.map((x, i) => Object.assign({}, x, { product: prods[i] }));
+      return { seed, kind, deals: d, best, hi, sig: d.map(x => x.buy + '-' + x.sell + '-' + x.months).join('|') };
+    }
+    return null;
   }
-  return null;
+  const correctPick = rd => rd.kind === 'pass' ? 'pass' : rd.best;
+  return {
+    id: 1, title: 'E-bike repair shop, Brooklyn', short: 'E-bike repair shop', unit: 'pct', C: K, L,
+    POOL, POOL_HI, POOL_LO, gen, correctPick,
+    targetFor: (rd, pick) => pick === 'pass' ? rd.deals[rd.best].ann : rd.deals[pick].ann,
+    caseFor(rd, pick, numOk) {
+      if (pick === correctPick(rd)) return !numOk ? 'goodNumWrong' : pick === 'pass' ? 'goodPass' : rd.hi === rd.best ? 'goodNoTrap' : 'goodTrap';
+      if (pick === 'pass') return 'poorPass';
+      return pick === rd.hi ? 'poorHpr' : 'poorOther';
+    },
+    mangoLine(rd, pick, numOk) {
+      const cs = this.caseFor(rd, pick, numOk), bestName = NAMES[rd.best];
+      if (cs === 'goodNoTrap' || cs === 'goodTrap') return L.mango.good;
+      if (cs === 'goodPass') return L.mango.goodPass;
+      if (cs === 'goodNumWrong') return L.mango.goodNumWrong;
+      if (cs === 'poorPass') return L.mango.missedPass(bestName);
+      return rd.deals[pick].ann > K.BENCH ? L.mango.missedBest(bestName) : L.mango.belowBench;
+    },
+    head: { A1: 'Deal', B1: 'Buy', C1: 'Sell', D1: 'Months' },
+    facts: d => [String(d.buy), String(d.sell), String(d.months)],
+    card: d => ({ sub: d.product, lines: [`Buy ${money(d.buy)}`, `Sell ${money(d.sell)}`, `${d.months} months`],
+                  aria: `${d.product}: buy ${money(d.buy)}, sell ${money(d.sell)}, ${d.months} months` }),
+    chips: [{ t: `Index fund ${(K.BENCH * 100).toFixed(0)}% a year`, v: String(K.BENCH) }],
+    table: rd => ({
+      head: ['Deal', 'Buy', 'Sell', 'Months', 'Annualized'],
+      rows: rd.deals.map((d, i) => [NAMES[i] + (i === rd.best ? ' (best)' : ''), money(d.buy), money(d.sell), String(d.months), pct(d.ann)]),
+      extra: ['Index fund', '', '', '', pct(K.BENCH)]
+    }),
+    solve: r => `=(C${r}/B${r})^(12/D${r})-1`,
+    wrongPick: rd => { const right = correctPick(rd); return right === 'pass' ? rd.hi : (right === rd.hi ? 'pass' : rd.hi); }
+  };
+})();
+
+/* =====================================================================
+   THE LEVEL LIST (play order). Add new level configs here.
+   window.AC_EXTRA_LEVELS lets the automated tests add a practice level.
+   ===================================================================== */
+const LEVELS = [LEVEL_1].concat(Array.isArray(window.AC_EXTRA_LEVELS) ? window.AC_EXTRA_LEVELS : []);
+
+/* =====================================================================
+   THE CURRENT LEVEL. The engine reads C and L: the game's values with
+   the current level's values on top.
+   ===================================================================== */
+let LVL = LEVELS[0], C = {}, L = {};
+function useLevel(i) {
+  LVL = LEVELS[Math.max(0, Math.min(i, LEVELS.length - 1))];
+  C = Object.assign({}, GAME_C, LVL.C); L = Object.assign({}, GAME_L, LVL.L);
 }
-function correctPick(rd) { return rd.kind === 'pass' ? 'pass' : rd.best; }
-function isCorrectPick(rd, pick) { return pick === correctPick(rd); }
-function targetFor(rd, pick) { return pick === 'pass' ? rd.deals[rd.best].ann : rd.deals[pick].ann; }
-// Entry rules: "46.41", "46.41%", "0.4641". An entry below 1 without % is read as a decimal.
-function parseEntry(raw) {
+useLevel(0);
+const genRound = seed => LVL.gen(seed);
+const correctPick = rd => LVL.correctPick(rd);
+const isCorrectPick = (rd, pick) => pick === correctPick(rd);
+const targetFor = (rd, pick) => LVL.targetFor(rd, pick);
+const caseFor = (rd, pick, numOk) => LVL.caseFor(rd, pick, numOk);
+const mangoLine = (rd, pick, numOk) => LVL.mangoLine(rd, pick, numOk);
+
+/* =====================================================================
+   NUMBER ENTRY AND SCORING (shared)
+   ===================================================================== */
+// Percent entries: "46.41", "46.41%", "0.4641". An entry below 1 without % is read as a decimal.
+// Dollar entries: "2315.25", "$2,315.25".
+function parseEntry(raw, unit) {
+  unit = unit || LVL.unit;
   let s = String(raw == null ? '' : raw).replace(/[,$]/g, '').trim().replace(/\s+%$/, '%'); if (!s) return null;
-  let pct = false; if (s.endsWith('%')) { pct = true; s = s.slice(0, -1); }
+  let pctSign = false; if (s.endsWith('%')) { if (unit === 'money') return null; pctSign = true; s = s.slice(0, -1); }
   if (!/^[+-]?(\d+\.?\d*|\.\d+)$/.test(s)) return null;
-  let v = parseFloat(s); if (!pct && Math.abs(v) < 1) v *= 100; return v;
+  let v = parseFloat(s); if (unit === 'pct' && !pctSign && Math.abs(v) < 1) v *= 100; return v;
 }
-function numberOk(entryPct, targetDec) {
-  if (entryPct == null || !isFinite(entryPct)) return false;
-  const t = targetDec * 100; return Math.abs(entryPct - t) <= Math.max(C.TOL_ABS_PP, C.TOL_REL * Math.abs(t));
+// entry: percent points for 'pct' (46.41), dollars for 'money'. target: a decimal for 'pct' (0.4641), dollars for 'money'.
+function numberOk(entry, target, unit) {
+  unit = unit || LVL.unit;
+  if (entry == null || !isFinite(entry)) return false;
+  const t = unit === 'pct' ? target * 100 : target, floor = unit === 'pct' ? C.TOL_ABS_PP : C.TOL_ABS_MONEY;
+  return Math.abs(entry - t) <= Math.max(floor, C.TOL_REL * Math.abs(t));
 }
+const showEntry = (v, unit) => (unit || LVL.unit) === 'money' ? money2(v) : v.toFixed(2) + '%';
 function scoreFor(rd, pick, numOk, hint) { return isCorrectPick(rd, pick) && numOk ? Math.max(0, C.POINTS - (hint ? C.HINT_COST : 0)) : 0; }
-function caseFor(rd, pick, numOk) {
-  if (isCorrectPick(rd, pick)) return !numOk ? 'goodNumWrong' : pick === 'pass' ? 'goodPass' : rd.hi === rd.best ? 'goodNoTrap' : 'goodTrap';
-  if (pick === 'pass') return 'poorPass';
-  return pick === rd.hi ? 'poorHpr' : 'poorOther';
-}
-function mangoLine(rd, pick, numOk) {
-  const cs = caseFor(rd, pick, numOk), bestName = NAMES[rd.best];
-  if (cs === 'goodNoTrap' || cs === 'goodTrap') return L.mango.good;
-  if (cs === 'goodPass') return L.mango.goodPass;
-  if (cs === 'goodNumWrong') return L.mango.goodNumWrong;
-  if (cs === 'poorPass') return L.mango.missedPass(bestName);
-  return rd.deals[pick].ann > C.BENCH ? L.mango.missedBest(bestName) : L.mango.belowBench;
-}
 
 /* =====================================================================
    MINI SPREADSHEET ENGINE (reused from the earlier build; Excel syntax)
@@ -632,12 +716,14 @@ const FORCE_TEST = false; // Brett's test copy sets this to true
 const TEST = FORCE_TEST || location.hash === '#test' || Q.get('test') === '1';
 const STORE = C.STORE_KEY + (TEST ? '-test' : '');
 function freshState() {
-  return { v: 2, seeds: [], sigs: [], screen: 'title', introStep: 0, guideDone: false, hintUsed: false, replaysUsed: 0,
-    lv: null, rec: null, playMs: 0, timing: false, reflection: '', reflDone: false, name: '', rating: 0, comment: '', resultsSeen: false };
+  // cur: index of the level being played. lv, hintUsed, replaysUsed, introStep and guideDone belong to that level.
+  // recs[i]: the result of level i (the latest attempt).
+  return { v: 3, cur: 0, seeds: [], sigs: [], screen: 'title', introStep: 0, guideDone: false, hintUsed: false, replaysUsed: 0,
+    lv: null, recs: [], playMs: 0, timing: false, reflection: '', reflDone: false, name: '', rating: 0, comment: '', resultsSeen: false };
 }
 let S = freshState(), storageOk = true;
 function load() {
-  try { const raw = localStorage.getItem(STORE); if (raw) { const o = JSON.parse(raw); if (o && o.v === 2) S = Object.assign(freshState(), o); } }
+  try { const raw = localStorage.getItem(STORE); if (raw) { const o = JSON.parse(raw); if (o && o.v === 3) S = Object.assign(freshState(), o); } }
   catch (e) { storageOk = false; }
 }
 function save() { if (PREVIEW) return; try { localStorage.setItem(STORE, JSON.stringify(S)); } catch (e) { storageOk = false; } }
@@ -645,8 +731,8 @@ function newRound() {
   for (let k = 0; k < 1000; k++) {
     const s = crypto.getRandomValues(new Uint32Array(1))[0] >>> 0;
     if (S.seeds.includes(s)) continue;
-    const rd = genRound(s); if (!rd || S.sigs.includes(rd.sig)) continue;
-    S.seeds.push(s); S.sigs.push(rd.sig); return s;
+    const rd = genRound(s), sig = rd && LVL.id + ':' + rd.sig; if (!rd || S.sigs.includes(sig)) continue;
+    S.seeds.push(s); S.sigs.push(sig); return s;
   }
   throw new Error('No fresh round');
 }
@@ -654,7 +740,7 @@ let RD = null; // the current round, rebuilt from its seed
 function startAttempt(n) {
   const seed = newRound();
   S.lv = { attempt: n, seed, revealed: [false, false, false], cells: {}, pick: null, phase: 'deal', tries: 0, entry: '', lastWrong: null, copied: false };
-  RD = genRound(seed); LV.active = 'E2'; LV.editing = false; LV.buf = ''; LV.armed = null;
+  RD = genRound(seed); LV.active = answerCol() + '2'; LV.editing = false; LV.buf = ''; LV.armed = null;
   save();
 }
 
@@ -662,8 +748,6 @@ function startAttempt(n) {
    HELPERS
    ===================================================================== */
 const $ = id => document.getElementById(id);
-const money = n => '$' + Math.round(n).toLocaleString('en-US');
-const pct = v => (v * 100).toFixed(2) + '%';
 function esc(s) { return String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c])); }
 let toastT = null;
 function toast(t) { const el = $('toast'); el.textContent = t; el.classList.add('on'); clearTimeout(toastT); toastT = setTimeout(() => el.classList.remove('on'), 2600); }
@@ -697,14 +781,16 @@ function fmtTime(ms) { const s = Math.round(ms / 1000); return Math.floor(s / 60
 /* =====================================================================
    SHEET (one row per deal; facts fill in when a deal is tapped)
    ===================================================================== */
-const LV = { active: 'E2', editing: false, buf: '', armed: null, fx: false };
-const HEAD = { A1: 'Deal', B1: 'Buy', C1: 'Sell', D1: 'Months' };
-function isLocked(ref) { return 'ABCD'.includes(ref[0]) && +ref.slice(1) <= 4; }
+const LV = { active: 'E2', editing: false, buf: '', armed: null, fx: false }; // active is reset to the answer column per level
+// Column A names the options; the level's fact columns follow (B, C, ...). Rows 1 to 4 of those columns are locked.
+const factCols = () => COLS.slice(1, 1 + Object.keys(LVL.head).length - 1);
+const answerCol = () => COLS[1 + factCols().length];
+function isLocked(ref) { return ('A' + factCols()).includes(ref[0]) && +ref.slice(1) <= 4; }
 function factCells() {
-  const o = Object.assign({}, HEAD);
+  const o = Object.assign({}, LVL.head), fc = factCols();
   for (let i = 0; i < 3; i++) {
     const r = i + 2; o['A' + r] = NAMES[i];
-    if (S.lv.revealed[i]) { const d = RD.deals[i]; o['B' + r] = String(d.buy); o['C' + r] = String(d.sell); o['D' + r] = String(d.months); }
+    if (S.lv.revealed[i]) LVL.facts(RD.deals[i]).forEach((v, j) => { o[fc[j] + r] = v; });
   }
   return o;
 }
@@ -820,11 +906,12 @@ document.addEventListener('keydown', e => {
 /* =====================================================================
    LEVEL SCREEN
    ===================================================================== */
-function ptsNow() { return S.rec ? S.rec.points : 0; }
+const REC = () => S.recs[S.cur] || null;
+function ptsNow() { return S.recs.reduce((t, r) => t + (r ? r.points : 0), 0); }
 function renderBar() { $('ptsBar').textContent = `Points: ${money(ptsNow())} of ${money(C.MAX_POINTS)}`; }
 function guideStep() {
   if (!S.lv.revealed.every(Boolean)) return 0;
-  const rowsDone = ['E', 'F'].some(c => [2, 3, 4].every(r => (S.lv.cells[c + r] || '')[0] === '='));
+  const rowsDone = COLS.slice(1 + factCols().length).split('').some(c => [2, 3, 4].every(r => (S.lv.cells[c + r] || '')[0] === '='));
   if (!S.lv.copied && !rowsDone) return 1;
   return 2;
 }
@@ -835,9 +922,9 @@ function renderGuide() {
   g.innerHTML = '<ol>' + L.guide.map((t, i) => `<li class="${i < st ? 'done' : i === st ? 'now' : ''}">${esc(t)}</li>`).join('') + '</ol>';
 }
 function renderDeals() {
-  $('deals').innerHTML = RD.deals.map((d, i) => S.lv.revealed[i]
-    ? `<button class="deal shown" data-i="${i}" aria-label="Deal ${NAMES[i]}, ${d.product}: buy ${money(d.buy)}, sell ${money(d.sell)}, ${d.months} months"><b>Deal ${NAMES[i]}</b><span class="muted">${d.product}</span><span class="f">Buy ${money(d.buy)}</span><span class="f">Sell ${money(d.sell)}</span><span class="f">${d.months} months</span></button>`
-    : `<button class="deal" data-i="${i}"><b>Deal ${NAMES[i]}</b><span class="muted">${d.product}</span><span class="muted">${L.tapToSee}</span></button>`).join('');
+  $('deals').innerHTML = RD.deals.map((d, i) => { const c = LVL.card(d); return S.lv.revealed[i]
+    ? `<button class="deal shown" data-i="${i}" aria-label="Deal ${NAMES[i]}, ${esc(c.aria)}"><b>Deal ${NAMES[i]}</b><span class="muted">${esc(c.sub)}</span>${c.lines.map(t => `<span class="f">${esc(t)}</span>`).join('')}</button>`
+    : `<button class="deal" data-i="${i}"><b>Deal ${NAMES[i]}</b><span class="muted">${esc(c.sub)}</span><span class="muted">${L.tapToSee}</span></button>`; }).join('');
   $('deals').querySelectorAll('.deal').forEach(b => b.onclick = () => {
     const i = +b.dataset.i; if (S.lv.revealed[i]) return;
     S.lv.revealed[i] = true; save(); renderDeals(); renderSheet(); renderGuide();
@@ -845,7 +932,7 @@ function renderDeals() {
   });
 }
 function renderTray() {
-  const chips = [{ t: `Index fund ${(C.BENCH * 100).toFixed(0)}% a year`, v: String(C.BENCH) }];
+  const chips = LVL.chips || [];
   $('tray').innerHTML = chips.map(c => `<button class="chip" data-v="${c.v}" aria-label="${esc(c.t)}. Tap, then tap a cell to use it.">${esc(c.t)}</button>`).join('');
   $('tray').querySelectorAll('.chip').forEach(ch => ch.onclick = () => tapChip(ch));
 }
@@ -853,8 +940,8 @@ function renderHintBtn() { $('btnHint').textContent = S.hintUsed ? "Mango's hint
 function renderDecide() {
   const d = $('decide'), lv = S.lv;
   if (lv.phase === 'deal') {
-    d.innerHTML = `<h2>${L.choose}</h2><div class="picks">` + NAMES.map((n, i) => `<button class="btn" data-p="${i}">Invest in ${n}</button>`).join('') +
-      `<button class="btn" data-p="pass">${esc(L.passBtn)}</button></div>`;
+    d.innerHTML = `<h2>${L.choose}</h2><div class="picks">` + NAMES.map((n, i) => `<button class="btn" data-p="${i}">${esc(L.pickBtn(n))}</button>`).join('') +
+      (L.passBtn ? `<button class="btn" data-p="pass">${esc(L.passBtn)}</button>` : '') + '</div>';
     d.querySelectorAll('[data-p]').forEach(b => b.onclick = () => confirmPick(b.dataset.p === 'pass' ? 'pass' : +b.dataset.p, b));
     return;
   }
@@ -863,7 +950,7 @@ function renderDecide() {
   const ask = typing ? (pass ? L.askPass : L.askChosen(NAMES[lv.pick])) : (pass ? L.tapPass : L.tapChosen(NAMES[lv.pick]));
   d.innerHTML = `<h2>${chosen}</h2><p>${esc(ask)}</p>` +
     (typing
-      ? `<p class="muted">${L.round2}</p><div class="numrow"><label class="numbox"><span class="sr">Annualized return, in percent</span><input id="numIn" inputmode="decimal" autocomplete="off" value="${esc(lv.entry)}"><span aria-hidden="true">%</span></label></div>`
+      ? `<p class="muted">${L.round2}</p><div class="numrow"><label class="numbox"><span class="sr">${esc(L.numLabel)}</span>${LVL.unit === 'money' ? '<span aria-hidden="true">$</span>' : ''}<input id="numIn" inputmode="decimal" autocomplete="off" value="${esc(lv.entry)}">${LVL.unit === 'pct' ? '<span aria-hidden="true">%</span>' : ''}</label></div>`
       : `<p class="cellans" id="cellAns" aria-live="polite"></p>`) +
     `<div class="numrow"><button class="btn primary" id="btnCheck">Check</button><button class="ghost" id="btnMode">${typing ? L.useCell : L.typeInstead}</button></div>
     <p class="muted">${L.triesLeft(C.TRIES - lv.tries)}</p>
@@ -889,7 +976,7 @@ function currentAnswer() {
 function renderCellAns() {
   const el = $('cellAns'); if (!el || !S.lv || S.lv.phase !== 'number' || S.lv.typing) return;
   const a = currentAnswer();
-  el.textContent = a.v == null ? L.cellNone : L.cellAnswer(a.ref, a.v.toFixed(2) + '%');
+  el.textContent = a.v == null ? L.cellNone : L.cellAnswer(a.ref, showEntry(a.v));
 }
 function syncCheck() {
   const b = $('btnCheck'); if (!b || !S.lv || S.lv.phase !== 'number') return;
@@ -924,13 +1011,13 @@ function check() {
 }
 function finish(ok) {
   const lv = S.lv;
-  S.rec = { pick: lv.pick, numOk: ok, points: scoreFor(RD, lv.pick, ok, S.hintUsed), hint: S.hintUsed, replay: lv.attempt > 1,
+  S.recs[S.cur] = { level: LVL.id, pick: lv.pick, numOk: ok, points: scoreFor(RD, lv.pick, ok, S.hintUsed), hint: S.hintUsed, replay: lv.attempt > 1,
             correct: isCorrectPick(RD, lv.pick), cs: caseFor(RD, lv.pick, ok), seed: lv.seed };
   lv.phase = 'done'; save(); showResult();
 }
 function openHint() {
   if (S.lv && S.lv.phase === 'done') return;
-  const formulas = () => openOverlay(`<h2 id="ovlH">Mango's hint</h2><p class="calc">${esc(L.hintF1)}</p><p class="calc">${esc(L.hintF2)}</p><div class="row"><button class="btn primary" id="oClose">Close</button></div>`, $('btnHint'));
+  const formulas = () => openOverlay(`<h2 id="ovlH">Mango's hint</h2>${L.hint.map(t => `<p class="calc">${esc(t)}</p>`).join('')}<div class="row"><button class="btn primary" id="oClose">Close</button></div>`, $('btnHint'));
   if (S.hintUsed) { formulas(); $('oClose').onclick = closeOverlay; return; }
   openOverlay(`<h2 id="ovlH">Mango's hint</h2><p>${esc(L.hintAsk)}</p><p>${esc(L.hintAsk2)}</p><div class="row"><button class="btn" id="oNo">No, thanks</button><button class="btn primary" id="oBuy">Buy for ${money(C.HINT_COST)}</button></div>`, $('btnHint'));
   $('oNo').onclick = closeOverlay;
@@ -942,6 +1029,7 @@ function openWords() {
 }
 function showLevel() {
   RD = genRound(S.lv.seed);
+  $('lvTitle').innerHTML = `<b>Level ${LVL.id}</b> · ${esc(LVL.short)}`; $('btnCopy').textContent = L.copyBtn;
   $('lH').textContent = L.lead; $('dealWhat').textContent = L.dealWhat; $('sheetTip').textContent = L.sheetTip; sheetMsg('');
   renderBar(); renderGuide(); renderDeals(); renderTray(); renderHintBtn(); renderSheet(); renderKeypad(); renderDecide();
   show('level');
@@ -957,7 +1045,8 @@ function shelfHTML(points) {
 let holdT = null;
 function showResult() {
   RD = genRound(S.lv.seed);
-  const r = S.rec, good = r.correct;
+  const r = REC(), good = r.correct;
+  $('rH').textContent = `Level ${LVL.id} result`; $('btnSeeDeals').textContent = L.seeAll;
   $('rLabels').innerHTML = `<span class="label ${good ? 'good' : 'poor'}">Pick: ${good ? 'good' : 'poor'}</span><span class="label ${r.numOk ? 'good' : 'poor'}">Number: ${r.numOk ? 'correct' : 'not correct'}</span>`;
   $('rPoints').textContent = money(r.points);
   $('rMax').textContent = L.max[r.cs];
@@ -965,20 +1054,30 @@ function showResult() {
   $('rWhy').hidden = true; $('btnWhy').setAttribute('aria-expanded', 'false');
   $('rMango').textContent = (r.numOk ? '' : L.wrong2 + ' ') + mangoLine(RD, r.pick, r.numOk);
   const sh = shelfHTML(r.points); $('rShelf').innerHTML = sh.html; $('rShelf').setAttribute('aria-label', `Shelf: ${sh.full} of ${C.SHELF_BLOCKS} blocks full`);
-  $('rDeals').innerHTML = '<table class="cmp"><thead><tr><th>Deal</th><th>Buy</th><th>Sell</th><th>Months</th><th>Annualized</th></tr></thead><tbody>' +
-    RD.deals.map((d, i) => `<tr class="${i === RD.best ? 'best' : ''}"><td>${NAMES[i]}${i === RD.best ? ' (best)' : ''}</td><td>${money(d.buy)}</td><td>${money(d.sell)}</td><td>${d.months}</td><td>${pct(d.ann)}</td></tr>`).join('') +
-    `<tr><td>Index fund</td><td></td><td></td><td></td><td>${pct(C.BENCH)}</td></tr></tbody></table>`;
+  const tb = LVL.table(RD), td = cells => cells.map(c => `<td>${esc(c)}</td>`).join('');
+  $('rDeals').innerHTML = '<table class="cmp"><thead><tr>' + tb.head.map(h => `<th>${esc(h)}</th>`).join('') + '</tr></thead><tbody>' +
+    tb.rows.map((row, i) => `<tr class="${i === RD.best ? 'best' : ''}">${td(row)}</tr>`).join('') +
+    (tb.extra ? `<tr>${td(tb.extra)}</tr>` : '') + '</tbody></table>';
   $('rDeals').hidden = true; $('btnSeeDeals').setAttribute('aria-expanded', 'false');
   const canReplay = S.replaysUsed < C.REPLAYS;
-  $('rActions').innerHTML = (canReplay ? `<button class="btn" id="btnReplay">Play Level 1 again (${C.REPLAYS - S.replaysUsed} left)</button>` : '') + '<button class="btn primary big" id="btnCont">Continue</button>';
+  $('rActions').innerHTML = (canReplay ? `<button class="btn" id="btnReplay">Play Level ${LVL.id} again (${C.REPLAYS - S.replaysUsed} left)</button>` : '') + '<button class="btn primary big" id="btnCont">Continue</button>';
   $('rActions').querySelectorAll('button').forEach(b => b.disabled = true);
   clearTimeout(holdT); holdT = setTimeout(() => $('rActions').querySelectorAll('button').forEach(b => b.disabled = false), C.RESULT_HOLD_MS);
   if (canReplay) $('btnReplay').onclick = askReplay;
-  $('btnCont').onclick = () => { if (S.reflDone) showResults(); else showReflect(); };
+  $('btnCont').onclick = nextLevel;
   show('result');
 }
 $('btnWhy').onclick = () => { const w = $('rWhy'); w.hidden = !w.hidden; $('btnWhy').setAttribute('aria-expanded', String(!w.hidden)); };
 $('btnSeeDeals').onclick = () => { const w = $('rDeals'); w.hidden = !w.hidden; $('btnSeeDeals').setAttribute('aria-expanded', String(!w.hidden)); };
+// After a level: start the next built level, or go to the reflection and results after the last one.
+function nextLevel() {
+  if (S.cur + 1 < LEVELS.length) {
+    S.cur++; useLevel(S.cur);
+    Object.assign(S, { lv: null, introStep: 0, guideDone: false, hintUsed: false, replaysUsed: 0 }); RD = null; save();
+    return showIntro();
+  }
+  if (S.reflDone) showResults(); else showReflect();
+}
 function askReplay() {
   openOverlay(`<h2 id="ovlH">${esc(L.replayAsk)}</h2><p>${esc(L.replayAsk2)}</p><div class="row"><button class="btn" id="oNo">Not now</button><button class="btn primary" id="oYes">Play again</button></div>`, $('btnReplay'));
   $('oNo').onclick = closeOverlay;
@@ -1004,22 +1103,25 @@ function renderStars() {
   $('stars').querySelectorAll('button').forEach(b => b.onclick = () => { S.rating = +b.dataset.n; save(); renderStars(); renderReceipt(); $('stars').querySelector(`[data-n="${b.dataset.n}"]`).focus(); });
 }
 function renderReceipt() {
-  const r = S.rec, total = r ? r.points : 0;
+  const total = ptsNow(), played = S.recs.filter(Boolean), byId = {};
+  played.forEach(r => { byId[r.level] = r; });
   const tiles = Array.from({ length: C.LEVELS }, (_, i) => {
-    if (i === 0 && r) { const right = r.correct && r.numOk; const marks = (r.hint ? 'H' : '') + (r.replay ? 'R' : '');
-      return `<div class="tile ${right ? 'right' : 'wrong'}" aria-label="Level 1: ${right ? 'right' : 'wrong'}, ${r.hint ? 'hint used' : 'no hint'}, ${r.replay ? 'replay used' : 'no replay'}">${i + 1}<b>${right ? '✓' : '✗'}</b>${marks || '&nbsp;'}</div>`; }
+    const r = byId[i + 1];
+    if (r) { const right = r.correct && r.numOk; const marks = (r.hint ? 'H' : '') + (r.replay ? 'R' : '');
+      return `<div class="tile ${right ? 'right' : 'wrong'}" aria-label="Level ${i + 1}: ${right ? 'right' : 'wrong'}, ${r.hint ? 'hint used' : 'no hint'}, ${r.replay ? 'replay used' : 'no replay'}">${i + 1}<b>${right ? '✓' : '✗'}</b>${marks || '&nbsp;'}</div>`; }
     return `<div class="tile nb" aria-label="Level ${i + 1}: not built yet">${i + 1}<b>–</b>&nbsp;</div>`;
   }).join('');
+  const comment = played.length === 1 ? (L.comment[total] || L.comment[0]) : '';
   const d = new Date();
   $('receipt').innerHTML = `
     ${TEST ? '<div class="testflag">TEST MODE: not a valid result</div>' : ''}
     <div class="kv"><span id="rcName">${esc(S.name || 'Name: —')}</span><b>${d.toLocaleDateString('en-US', { year: 'numeric', month: 'short', day: 'numeric' })}</b></div>
-    <div><div class="muted">Total points</div><div class="score">${money(total)} of ${money(C.MAX_POINTS)}</div><div>${esc(L.comment[total] || L.comment[0])}</div></div>
+    <div><div class="muted">Total points</div><div class="score">${money(total)} of ${money(C.MAX_POINTS)}</div><div>${esc(comment)}</div></div>
     <div class="tiles" role="list" aria-label="Levels">${tiles}</div>
     <div class="small">${esc(L.legend)}</div>
     <div class="kv"><span>Ending</span><b>${PREVIEW ? (PREVIEW === 'win' ? 'Got the job' : 'Not this time') : 'After all 14 levels'}</b></div>
     <div class="kv"><span>Play time</span><b>${fmtTime(S.playMs)}</b></div>
-    <div class="kv"><span>Replays used</span><b>${S.replaysUsed}</b></div>
+    <div class="kv"><span>Replays used</span><b>${played.filter(r => r.replay).length}</b></div>
     <div class="kv"><span>Rating</span><b id="rcStars">${S.rating ? '★'.repeat(S.rating) + '☆'.repeat(5 - S.rating) : '—'}</b></div>
     <div class="small" id="rcComment">${S.comment ? 'Comment: ' + esc(S.comment) : ''}</div>
     <div><div class="muted">Your reflection</div><div class="refl">${esc(S.reflection || '—')}</div></div>`;
@@ -1046,9 +1148,10 @@ $('btnStart').onclick = () => {
   S.introStep = 0; save(); showIntro();
 };
 function showIntro() {
+  $('iH').textContent = `Level ${LVL.id}: ${LVL.title}`;
   $('introMango').textContent = L.introMango; $('introMango2').textContent = L.introMango2; $('introMax').textContent = L.introMax;
   $('introMaxBox').hidden = S.introStep < 1;
-  $('btnIntroNext').textContent = S.introStep < 1 ? 'Next' : 'Start Level 1';
+  $('btnIntroNext').textContent = S.introStep < 1 ? 'Next' : `Start Level ${LVL.id}`;
   show('intro');
 }
 $('btnIntroNext').onclick = () => {
@@ -1067,7 +1170,7 @@ function resume() {
 }
 function testFill() {
   S.lv.revealed = [true, true, true];
-  for (let r = 2; r <= 4; r++) S.lv.cells['E' + r] = `=(C${r}/B${r})^(12/D${r})-1`;
+  for (let r = 2; r <= 4; r++) S.lv.cells[answerCol() + r] = LVL.solve(r);
   S.lv.copied = true; LV.editing = false; LV.buf = ''; save(); showLevel();
 }
 function testSolve(wrong) {
@@ -1076,14 +1179,13 @@ function testSolve(wrong) {
   if (on('title')) return $('btnStart').click();
   if (on('intro')) return $('btnIntroNext').click();
   if (on('level')) {
-    const lv = S.lv, filled = lv.revealed.every(Boolean) && (lv.cells.E2 || '')[0] === '=';
+    const lv = S.lv, filled = lv.revealed.every(Boolean) && (lv.cells[answerCol() + '2'] || '')[0] === '=';
     if (lv.phase === 'deal') {
       if (!filled) return testFill();
-      const right = correctPick(RD);
-      const p = wrong ? (right === 'pass' ? RD.hi : (right === RD.hi ? 'pass' : RD.hi)) : right;
-      choose(p); LV.active = 'E' + ((p === 'pass' ? RD.best : p) + 2); renderSheet(); return;
+      const p = wrong ? LVL.wrongPick(RD) : correctPick(RD);
+      choose(p); LV.active = answerCol() + ((p === 'pass' ? RD.best : p) + 2); renderSheet(); return;
     }
-    if (lv.phase === 'number') { lv.typing = false; lv.cellPicked = true; LV.active = 'E' + ((lv.pick === 'pass' ? RD.best : lv.pick) + 2); renderDecide(); renderSheet(); return check(); }
+    if (lv.phase === 'number') { lv.typing = false; lv.cellPicked = true; LV.active = answerCol() + ((lv.pick === 'pass' ? RD.best : lv.pick) + 2); renderDecide(); renderSheet(); return check(); }
   }
   if (on('result')) { clearTimeout(holdT); $('btnCont').disabled = false; return $('btnCont').click(); }
   if (on('reflect')) {
@@ -1114,14 +1216,17 @@ function boot() {
     $('eH').textContent = e[0]; $('e1').textContent = e[1]; $('e2').textContent = e[2];
     show('ending'); return;
   }
-  load();
+  load(); useLevel(S.cur);
   if (S.lv) RD = genRound(S.lv.seed);
   $('btnStart').textContent = S.lv ? 'Continue' : 'Start';
   if (S.lv && S.screen !== 'title') { if (!S.resultsSeen) S.timing = true; return resume(); }
   show('title');
 }
 // Test hooks (read-only use in automated checks)
-window.AC = { TEST, C, L, POOL, POOL_HI, POOL_LO, genRound, correctPick, isCorrectPick, targetFor, parseEntry, numberOk, scoreFor, caseFor, mangoLine,
+// AC.C and AC.L are the current level's merged values. AC.LEVELS lists every level config.
+window.AC = { TEST, LEVELS, GAME_C, GAME_L, get C() { return C; }, get L() { return L; }, get LVL() { return LVL; },
+  POOL: LEVEL_1.POOL, POOL_HI: LEVEL_1.POOL_HI, POOL_LO: LEVEL_1.POOL_LO,
+  genRound, correctPick, isCorrectPick, targetFor, parseEntry, numberOk, scoreFor, caseFor, mangoLine,
   evalExpr, shiftRefs, hasRefs, sentences, getState: () => S, getRound: () => RD };
 boot();
 </script>

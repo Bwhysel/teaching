@@ -1,8 +1,8 @@
 PASS  math: 100,000 seeds generate a round (failures: 0)
 PASS  math: every round valid and unambiguous, exactly one correct pick
 PASS  math: returns stay within 2%–75% (min 2.90%, max 75.00%)
-PASS  math: Pass rounds 25.1% (target 25%)
-PASS  math: trap share of invest rounds 66.6% (target 66.7%)
+PASS  math: Pass rounds 25.2% (target 25%)
+PASS  math: trap share of invest rounds 66.4% (target 66.7%)
 PASS  number: all accepted formats work (46.41, 46.4, 46.41%, 0.4641, 0.464)
 PASS  number: 1% tolerance edges at 46.41% (accept 45.96/46.86/0.46, reject 45.9/46.9/0.45)
 PASS  number: 0.1-point floor at 7.85% (accept 7.76/7.94, reject 7.7/8.0)
@@ -20,10 +20,10 @@ PASS  no on-screen line mentions luck or alpha
 PASS  discriminates: full solver earns the maximum
 PASS  discriminates: careful rounder (8.3%) still earns the maximum
 PASS  discriminates: blind guesser earns about $0
-PASS  discriminates: "Highest-HPR shortcut" reaches the bar about 15% of the time or less, allowing 0.6 point of simulation noise (3.7%)
-PASS  discriminates: "One-deal checker, always invests" reaches the bar about 15% of the time or less, allowing 0.6 point of simulation noise (3.7%)
-PASS  discriminates: "One-deal checker, uses the benchmark" reaches the bar about 15% of the time or less, allowing 0.6 point of simulation noise (15.1%)
-PASS  discriminates: "Avoids Max's deal (biggest gain), guesses among the rest" reaches the bar about 15% of the time or less, allowing 0.6 point of simulation noise (3.9%)
+PASS  discriminates: "Highest-HPR shortcut" reaches the bar about 15% of the time or less, allowing 0.6 point of simulation noise (3.9%)
+PASS  discriminates: "One-deal checker, always invests" reaches the bar about 15% of the time or less, allowing 0.6 point of simulation noise (3.9%)
+PASS  discriminates: "One-deal checker, uses the benchmark" reaches the bar about 15% of the time or less, allowing 0.6 point of simulation noise (15.2%)
+PASS  discriminates: "Avoids Max's deal (biggest gain), guesses among the rest" reaches the bar about 15% of the time or less, allowing 0.6 point of simulation noise (3.8%)
 PASS  discriminates: "Does not annualize (uses HPR)" reaches the bar about 15% of the time or less, allowing 0.6 point of simulation noise (0.0%)
 PASS  discriminates: "Simple annualizing (HPR x 12 / months)" reaches the bar about 15% of the time or less, allowing 0.6 point of simulation noise (1.4%)
 PASS  discriminates: "Default accepter (always taps the first button)" reaches the bar about 15% of the time or less, allowing 0.6 point of simulation noise (0.0%)
@@ -52,7 +52,7 @@ PASS  level 360x640 (number step): every visible line is 15 words or fewer
 PASS  pick: locked once confirmed (no Change pick button)
 PASS  cell answer: the answer box starts empty after the pick (neutral start)
 PASS  cell answer: Check is off until a cell with a number is tapped
-PASS  cell answer: tapping a cell shows it as the answer (Your answer: cell E3, 69.00%)
+PASS  cell answer: tapping a cell shows it as the answer (Your answer: cell E2, 39.67%)
 PASS  result: buttons wait, so fast tapping cannot skip the result
 PASS  result: full solver sees "Pick: good" and "Number: correct" (Pick: goodNumber: correct)
 PASS  result: full solver earns $40 ($40)
@@ -91,14 +91,11 @@ PASS  hint offer: every visible line is 15 words or fewer
 PASS  hint: shows formulas, no answer; correct pick with hint earns $30 ($30)
 PASS  hint: shelf shows 3 of 4 blocks for $30 (3)
 PASS  UI run 4b-0: no script errors
-PASS  pass: wrong Pass names the deal that beat the index fund (Deal C beat the index fund. The bodega missed that money.)
-PASS  UI run 4b-1: no script errors
-PASS  UI run 4b-2: no script errors
-PASS  UI run 4b-3: no script errors
-PASS  UI run 4b-4: no script errors
 PASS  pass: asks for the best deal's annualized return
 PASS  pass: correct Pass shows the safe-savings consequence and Max's action-bias line
-PASS  UI run 4b-5: no script errors
+PASS  UI run 4b-1: no script errors
+PASS  pass: wrong Pass names the deal that beat the index fund (Deal C beat the index fund. The bodega missed that money.)
+PASS  UI run 4b-2: no script errors
 PASS  pass rounds were reached in UI testing
 PASS  good pick + wrong number: Pick good, Number not correct, $0, bank line (Your number is not correct. This pick earns no points. Right pick, but the bank needs your number. No loan this time.)
 PASS  good pick + wrong number: store follows points (0 blocks)
@@ -107,9 +104,9 @@ PASS  copy: typed numbers show the "will not change" message
 PASS  reload mid-level: same deals, revealed cards, sheet, pick and tries
 PASS  reload mid-level: shows 1 try left after one wrong try
 PASS  UI run 4d: no script errors
-PASS  play time counts while visible (1932 ms after 2.2 s)
-PASS  play time pauses while hidden (1932 -> 1932 over 3.2 s)
-PASS  play time resumes when visible again (1932 -> 3313)
+PASS  play time counts while visible (1941 ms after 2.2 s)
+PASS  play time pauses while hidden (1941 -> 1941 over 3.2 s)
+PASS  play time resumes when visible again (1941 -> 3354)
 PASS  test mode: the test bar appears with #test
 PASS  test mode: "Do this step right" reaches the results with $40
 PASS  test mode: the results box says TEST MODE
@@ -119,6 +116,23 @@ PASS  test mode: "Pick wrong" gives a poor pick
 PASS  test mode: Win ending button works
 PASS  test mode: no script errors
 PASS  student mode: no test bar
+PASS  template: the practice level loads as Level 2
+PASS  template: dollar answers parse ($2,315.25; no %; 0.5 stays 0.5)
+PASS  template: dollar answers check within 1% or 50 cents
+PASS  template: Level 1 result first
+PASS  template: Continue after Level 1 opens the Level 2 intro
+PASS  template: Level 2 bar and points carry over (Level 2 · Practice; Points: $40 of $560)
+PASS  template: Level 2 has no Pass button
+PASS  template: Level 2 sheet uses its own headings
+PASS  template: hint and replay reset for Level 2
+PASS  template: reload resumes in Level 2
+PASS  template: dollar box shows $ and no %
+PASS  template: Level 2 right answer earns $40 ($40)
+PASS  template: Level 2 result heading and table
+PASS  template: after the last built level comes the reflection
+PASS  template: results total $80 with tiles 1 and 2 filled, 12 not built
+PASS  template: round signatures are tagged by level and never repeat
+PASS  template: no script errors
 PASS  ?preview=win shows the win ending as plain text
 PASS  ending win: no sideways scroll (360 <= 360)
 PASS  ending win: tap targets >= 44px
@@ -150,7 +164,7 @@ PASS  no art: no <svg>, <img> or audio in the file
 PASS  no text highlighting: user-select none on body
 PASS  every written line is 15 words or fewer
 
-151 of 151 passed
+165 of 165 passed
 
 Notes
 Deal pool: 294 possible deals; 241 can lead an invest round; only 28 can appear in Pass rounds.
@@ -160,14 +174,14 @@ Persona | correct picks | avg per level | avg of $560 | reaches $280 bar
 Full solver | 100% | $40.0 | $560 | 100.0%
 Full solver who buys the hint | 100% | $30.0 | $420 | 100.0%
 Careful, rounds HPR to 8.3% first | 100% | $40.0 | $560 | 100.0%
-Rounds HPR to a whole percent first | 100% | $20.8 | $291 | 65.9%
-Simple annualizing (HPR x 12 / months) | 90% | $8.3 | $116 | 1.4%
+Rounds HPR to a whole percent first | 100% | $20.7 | $290 | 65.7%
+Simple annualizing (HPR x 12 / months) | 90% | $8.2 | $115 | 1.4%
 Does not annualize (uses HPR) | 27% | $2.3 | $32 | 0.0%
-Highest-HPR shortcut | 25% | $10.0 | $140 | 3.7%
-One-deal checker, always invests | 25% | $10.0 | $141 | 3.7%
-One-deal checker, uses the benchmark | 50% | $13.4 | $188 | 15.1%
-Avoids Max's deal (biggest gain), guesses among the rest | 25% | $10.0 | $140 | 3.9%
-Blind guesser / fast tapper | 25% | $0.1 | $2 | 0.0%
+Highest-HPR shortcut | 25% | $10.0 | $140 | 3.9%
+One-deal checker, always invests | 25% | $10.1 | $141 | 3.9%
+One-deal checker, uses the benchmark | 50% | $13.4 | $187 | 15.2%
+Avoids Max's deal (biggest gain), guesses among the rest | 25% | $10.0 | $140 | 3.8%
+Blind guesser / fast tapper | 25% | $0.1 | $1 | 0.0%
 Default accepter (always taps the first button) | 25% | $0.1 | $2 | 0.0%
 Reading load: level screen has about 119 words outside the sheet and keypad (target about 200).
 Results box height at 360px wide: 596 px (one phone screen is about 640 px).

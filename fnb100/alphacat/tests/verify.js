@@ -10,8 +10,9 @@ const results = [], notes = [];
 const ok = (name, pass, detail) => { results.push({ name, pass: !!pass, detail: detail || '' }); if (!pass) console.log('FAIL', name, detail || ''); };
 const note = t => { notes.push(t); console.log(t); };
 
-async function newPage(browser, opts, query) {
+async function newPage(browser, opts, query, init) {
   const ctx = await browser.newContext(Object.assign({ viewport: { width: 360, height: 640 }, deviceScaleFactor: 1 }, opts || {}));
+  if (init) await ctx.addInitScript(init);
   await ctx.route(/^(?!file:)/, r => { ok('no network request: ' + r.request().url(), false); r.abort(); });
   const page = await ctx.newPage();
   page.errs = [];
@@ -19,6 +20,46 @@ async function newPage(browser, opts, query) {
   page.on('console', m => { if (m.type() === 'error') page.errs.push(m.text()); });
   await page.goto(FILE + (query || ''));
   return page;
+}
+
+// A practice Level 2 that exists only in the tests. It checks that the engine runs a second level
+// from a config alone: dollar answers, no Pass button, different sheet headings.
+function addPracticeLevel() {
+  window.AC_EXTRA_LEVELS = [{
+    id: 2, title: 'Practice level', short: 'Practice', unit: 'money', C: {},
+    L: { introMango: 'Practice level for the tests.', introMango2: 'Pick the account that grows most.', introMax: 'Biggest rate wins.',
+      lead: 'Pick the account that grows the most.', dealWhat: 'Each account: deposit, rate, years.',
+      guide: ['1. Tap each account.', '2. Write a formula. Tap Copy.', '3. Choose an account.'],
+      pickBtn: d => `Choose ${d}`, confirmInvest: d => `Choose Account ${d}?`,
+      askChosen: d => `Type the future value of Account ${d}.`, tapChosen: d => `Tap the cell with Account ${d}'s future value. Then tap Check.`,
+      cellAnswer: (ref, v) => `Your answer: cell ${ref}, ${v}`, numLabel: 'Future value, in dollars', seeAll: 'See all three accounts',
+      hint: ['Future value = deposit × (1 + rate) ^ years'], words: [['Future value:', 'what a deposit grows to.']],
+      max: { good: 'Lucky guess.', goodNumWrong: 'Numbers again?', poor: 'Told you. Biggest rate.' },
+      why: { good: ['Shortcut: none.', 'You did the math.'], goodNumWrong: ['Shortcut: none.', 'Check the number.'], poor: ['Shortcut: biggest rate.', 'Years matter too.'] } },
+    gen(seed) {
+      const r = mulberry32(seed);
+      for (let k = 0; k < 5000; k++) {
+        const d = [0, 1, 2].map(() => { const dep = 500 + 100 * Math.floor(r() * 16), rate = (2 + Math.floor(r() * 8)) / 100, years = 2 + Math.floor(r() * 9);
+          return { dep, rate, years, fv: dep * Math.pow(1 + rate, years) }; });
+        const ord = [0, 1, 2].sort((i, j) => d[j].fv - d[i].fv);
+        if (d[ord[0]].fv < d[ord[1]].fv * 1.03) continue;
+        return { seed, kind: 'invest', deals: d, best: ord[0], sig: d.map(x => x.dep + '-' + x.rate + '-' + x.years).join('|') };
+      }
+      return null;
+    },
+    correctPick: rd => rd.best,
+    targetFor: (rd, p) => rd.deals[p].fv,
+    caseFor: (rd, p, n) => p === rd.best ? (n ? 'good' : 'goodNumWrong') : 'poor',
+    mangoLine: () => 'Practice consequence line.',
+    head: { A1: 'Acct', B1: 'Deposit', C1: 'Rate', D1: 'Years' },
+    facts: d => [String(d.dep), String(d.rate), String(d.years)],
+    card: d => ({ sub: 'Savings', lines: [`Deposit ${money(d.dep)}`, `Rate ${(d.rate * 100).toFixed(0)}%`, `${d.years} years`], aria: 'savings account' }),
+    chips: [],
+    table: rd => ({ head: ['Acct', 'Deposit', 'Rate', 'Years', 'Future value'],
+      rows: rd.deals.map((d, i) => [NAMES[i], money(d.dep), d.rate.toFixed(2), String(d.years), money2(d.fv)]) }),
+    solve: r => `=B${r}*(1+C${r})^D${r}`,
+    wrongPick: rd => (rd.best + 1) % 3
+  }];
 }
 async function toLevel(page) { await page.click('#btnStart'); await page.click('#btnIntroNext'); await page.click('#btnIntroNext'); }
 const round = page => page.evaluate(() => AC.getRound());
@@ -415,7 +456,7 @@ async function screenChecks(page, label, opts) {
     ok('test mode: "Do this step right" reaches the results with $40', /\$40 of \$560/.test(rc));
     ok('test mode: the results box says TEST MODE', /TEST MODE: not a valid result/.test(rc));
     const keys = await page.evaluate(() => Object.keys(localStorage));
-    ok('test mode: saved apart from real play', keys.includes('alphacat-l1-v2-test') && !keys.includes('alphacat-l1-v2'));
+    ok('test mode: saved apart from real play', keys.includes('alphacat-v3-test') && !keys.includes('alphacat-v3'));
     await page.click('#tReset'); await page.waitForSelector('#title.on');
     ok('test mode: Start over clears the test game', (await page.textContent('#btnStart')).trim() === 'Start');
     for (let i = 0; i < 3; i++) await page.click('#tSolve');
@@ -428,6 +469,56 @@ async function screenChecks(page, label, opts) {
     const p2 = await newPage(browser);
     ok('student mode: no test bar', !(await p2.$('.testbar')));
     await p2.close();
+  }
+  // 4g. The level template: a practice Level 2 added from a config alone
+  {
+    const page = await newPage(browser, null, '#test', addPracticeLevel);
+    const m = await page.evaluate(() => ({
+      n: AC.LEVELS.length,
+      p1: AC.parseEntry('$2,315.25', 'money') === 2315.25, p2: AC.parseEntry('5%', 'money') === null, p3: AC.parseEntry('0.5', 'money') === 0.5,
+      p4: Math.abs(AC.parseEntry('0.4641', 'pct') - 46.41) < 1e-9,
+      t1: AC.numberOk(2315, 2315.25, 'money'), t2: !AC.numberOk(2290, 2315.25, 'money'), t3: AC.numberOk(4.6, 4.8, 'money'), t4: !AC.numberOk(4.2, 4.8, 'money')
+    }));
+    ok('template: the practice level loads as Level 2', m.n === 2);
+    ok('template: dollar answers parse ($2,315.25; no %; 0.5 stays 0.5)', m.p1 && m.p2 && m.p3 && m.p4);
+    ok('template: dollar answers check within 1% or 50 cents', m.t1 && m.t2 && m.t3 && m.t4);
+    // play Level 1 right with the test bar, stop at the Level 1 result
+    for (let i = 0; i < 8 && !(await page.$('#result.on')); i++) { await page.click('#tSolve'); await page.waitForTimeout(100); }
+    ok('template: Level 1 result first', /Level 1 result/.test(await page.textContent('#rH')));
+    await page.waitForTimeout(1000); await page.click('#btnCont');
+    await page.waitForSelector('#intro.on');
+    ok('template: Continue after Level 1 opens the Level 2 intro', /Level 2: Practice level/.test(await page.textContent('#iH')));
+    await page.click('#btnIntroNext'); await page.click('#btnIntroNext'); await page.waitForSelector('#level.on');
+    const bar = await page.textContent('#lvTitle'), pts = await page.textContent('#ptsBar');
+    ok(`template: Level 2 bar and points carry over (${bar.trim()}; ${pts.trim()})`, /Level 2/.test(bar) && /\$40 of \$560/.test(pts));
+    ok('template: Level 2 has no Pass button', !(await page.$('[data-p="pass"]')));
+    ok('template: Level 2 sheet uses its own headings', (await page.textContent('button[data-ref="B1"]')).trim() === 'Deposit');
+    ok('template: hint and replay reset for Level 2', await page.evaluate(() => !AC.getState().hintUsed && AC.getState().replaysUsed === 0));
+    // reload mid-level: the game resumes in Level 2
+    await page.reload(); await page.waitForTimeout(200);
+    if (await page.$('#title.on')) await page.click('#btnStart');
+    ok('template: reload resumes in Level 2', /Level 2/.test(await page.textContent('#lvTitle')) && await page.$('#level.on'));
+    // solve Level 2 by hand: reveal, formula, copy, pick, type a dollar answer
+    await revealAll(page); await typeFormula(page, 'E2', '=B2*(1+C2)^D2'); await page.click('button[data-ref="E2"]'); await page.click('#btnCopy');
+    const rd = await round(page);
+    await pickBtn(page, rd.best);
+    await typeMode(page);
+    ok('template: dollar box shows $ and no %', /\$/.test(await page.textContent('.numbox')) && !/%/.test(await page.textContent('.numbox')));
+    await page.fill('#numIn', rd.deals[rd.best].fv.toFixed(2)); await page.click('#btnCheck');
+    await page.waitForSelector('#result.on');
+    ok(`template: Level 2 right answer earns $40 (${(await page.textContent('#rPoints')).trim()})`, (await page.textContent('#rPoints')).trim() === '$40');
+    ok('template: Level 2 result heading and table', /Level 2 result/.test(await page.textContent('#rH')) && /Future value/.test(await page.$eval('#rDeals', e => e.innerHTML)));
+    await page.waitForTimeout(1000); await page.click('#btnCont');
+    await page.waitForSelector('#reflect.on');
+    ok('template: after the last built level comes the reflection', true);
+    await page.click('#tSolve'); await page.waitForSelector('#results.on');
+    const rc = await page.textContent('#receipt');
+    const tiles = await page.$$eval('#receipt .tile', t => t.map(x => x.className));
+    ok(`template: results total $80 with tiles 1 and 2 filled, 12 not built`, /\$80 of \$560/.test(rc) && tiles.filter(c => /right/.test(c)).length === 2 && tiles.filter(c => /nb/.test(c)).length === 12);
+    const st = await page.evaluate(() => AC.getState());
+    ok('template: round signatures are tagged by level and never repeat', st.sigs.every(x => /^[12]:/.test(x)) && new Set(st.sigs).size === st.sigs.length);
+    ok('template: no script errors', page.errs.length === 0, page.errs.join(' | '));
+    await page.close();
   }
   // 4f. Endings preview, other sizes, keyboard, single file
   {
@@ -464,7 +555,7 @@ async function screenChecks(page, label, opts) {
       const out = []; const walk = (v, k) => {
         if (typeof v === 'function') v = v('A', 1); if (typeof v === 'string') { if (k.includes('hintF')) return; const w = v.split(/\s+/).filter(Boolean).length; if (w > 15) out.push(k + ' ' + w); }
         else if (Array.isArray(v)) v.forEach((x, i) => walk(Array.isArray(x) ? x.join(' ') : x, k + i)); else if (v && typeof v === 'object') Object.entries(v).forEach(([kk, x]) => walk(x, k + '.' + kk)); };
-      walk(AC.L, 'L'); return out;
+      walk(AC.GAME_L, 'GAME_L'); AC.LEVELS.forEach(lv => walk(lv.L, 'L' + lv.id)); return out;
     });
     ok('every written line is 15 words or fewer', longLines.length === 0, longLines.join('; '));
     await page.close();
