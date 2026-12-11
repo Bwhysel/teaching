@@ -310,7 +310,8 @@ const GAME_C = {
   TOL_ABS_NUM: 0.01,      // ...or 0.01 (plain-number answers such as years or a ratio), whichever is wider
   SHELF_BLOCKS: 4,
   RESULT_HOLD_MS: 900,    // result buttons wait this long, so fast taps cannot skip the result
-  STORE_KEY: 'alphacat-v3'
+  STORE_KEY: 'alphacat-save' // keep this name after release; change SAVE_V and add a migration instead
+
 };
 
 /* =====================================================================
@@ -509,11 +510,11 @@ const LEVELS = [LEVEL_1].concat(Array.isArray(window.AC_EXTRA_LEVELS) ? window.A
    the current level's values on top.
    ===================================================================== */
 let LVL = LEVELS[0], C = {}, L = {};
-function useLevel(i) {
-  LVL = LEVELS[Math.max(0, Math.min(i, LEVELS.length - 1))];
+function useLevel(id) {
+  LVL = LEVELS.find(l => l.id === id) || LEVELS[0];
   C = Object.assign({}, GAME_C, LVL.C); L = Object.assign({}, GAME_L, LVL.L);
 }
-useLevel(0);
+useLevel(LEVELS[0].id);
 // How many choices the level has (2 or 3), and each choice's name.
 const NOPT = () => LVL.options || 3;
 const optName = i => LVL.label ? LVL.label(i) : `Deal ${NAMES[i]}`;
@@ -547,6 +548,7 @@ function parseEntry(raw, unit) {
 function numberOk(entry, target, unit) {
   unit = unit || curUnit();
   if (entry == null || !isFinite(entry)) return false;
+  if (target > 0 && entry < 0) entry = -entry; // Excel's PV, PMT and FV give negative numbers; the size is what counts
   const t = unit === 'pct' ? target * 100 : target, floor = { pct: C.TOL_ABS_PP, money: C.TOL_ABS_MONEY, num: C.TOL_ABS_NUM }[unit];
   return Math.abs(entry - t) <= Math.max(floor, C.TOL_REL * Math.abs(t));
 }
@@ -728,16 +730,27 @@ const FORCE_TEST = false; // Brett's test copy sets this to true
 // Test mode (for Brett): a bar that fills in correct work step by step. Saved separately, and every result says TEST MODE.
 const TEST = FORCE_TEST || location.hash === '#test' || Q.get('test') === '1';
 const STORE = C.STORE_KEY + (TEST ? '-test' : '');
+const SAVE_V = 4; // the save format; bump only with a migration
 function freshState() {
-  // cur: index of the level being played. lv, hintUsed, replaysUsed, introStep and guideDone belong to that level.
-  // recs[i]: the result of level i (the latest attempt).
-  return { v: 3, cur: 0, seeds: [], sigs: [], screen: 'title', introStep: 0, guideDone: false, hintUsed: false, replaysUsed: 0,
-    lv: null, recs: [], playMs: 0, timing: false, reflection: '', reflDone: false, name: '', rating: 0, comment: '', resultsSeen: false };
+  // cur: the id of the level being played (not its position, so adding or fixing a level later keeps saves valid).
+  // lv, hintUsed, replaysUsed, introStep and guideDone belong to that level. recs[id]: that level's latest result.
+  return { v: SAVE_V, cur: LEVELS[0].id, seeds: [], sigs: [], screen: 'title', introStep: 0, guideDone: false, hintUsed: false, replaysUsed: 0,
+    lv: null, recs: {}, playMs: 0, timing: false, reflection: '', reflDone: false, name: '', rating: 0, comment: '', resultsSeen: false };
 }
 let S = freshState(), storageOk = true;
+// Saves are kept across updates. A save from a newer or unknown format starts fresh.
+// If the saved level no longer exists, play resumes at the first level without a result.
 function load() {
-  try { const raw = localStorage.getItem(STORE); if (raw) { const o = JSON.parse(raw); if (o && o.v === 3) S = Object.assign(freshState(), o); } }
-  catch (e) { storageOk = false; }
+  try {
+    const raw = localStorage.getItem(STORE); if (!raw) return;
+    const o = JSON.parse(raw); if (!o || o.v !== SAVE_V) return;
+    S = Object.assign(freshState(), o);
+    if (!LEVELS.some(l => l.id === S.cur)) {
+      const next = LEVELS.find(l => !S.recs[l.id]);
+      Object.assign(S, { cur: (next || LEVELS[LEVELS.length - 1]).id, lv: null, introStep: 0, guideDone: false, hintUsed: false, replaysUsed: 0 });
+    }
+    useLevel(S.cur); if (S.lv && !genRound(S.lv.seed)) S.lv = null;
+  } catch (e) { storageOk = false; }
 }
 function save() { if (PREVIEW) return; try { localStorage.setItem(STORE, JSON.stringify(S)); } catch (e) { storageOk = false; } }
 function newRound() {
@@ -920,7 +933,7 @@ document.addEventListener('keydown', e => {
    LEVEL SCREEN
    ===================================================================== */
 const REC = () => S.recs[S.cur] || null;
-function ptsNow() { return S.recs.reduce((t, r) => t + (r ? r.points : 0), 0); }
+function ptsNow() { return Object.values(S.recs).reduce((t, r) => t + (r ? r.points : 0), 0); }
 function renderBar() { $('ptsBar').textContent = `Points: ${money(ptsNow())} of ${money(C.MAX_POINTS)}`; }
 function guideStep() {
   if (!S.lv.revealed.every(Boolean)) return 0;
@@ -1084,8 +1097,9 @@ $('btnWhy').onclick = () => { const w = $('rWhy'); w.hidden = !w.hidden; $('btnW
 $('btnSeeDeals').onclick = () => { const w = $('rDeals'); w.hidden = !w.hidden; $('btnSeeDeals').setAttribute('aria-expanded', String(!w.hidden)); };
 // After a level: start the next built level, or go to the reflection and results after the last one.
 function nextLevel() {
-  if (S.cur + 1 < LEVELS.length) {
-    S.cur++; useLevel(S.cur);
+  const at = LEVELS.findIndex(l => l.id === S.cur);
+  if (at + 1 < LEVELS.length) {
+    S.cur = LEVELS[at + 1].id; useLevel(S.cur);
     Object.assign(S, { lv: null, introStep: 0, guideDone: false, hintUsed: false, replaysUsed: 0 }); RD = null; save();
     return showIntro();
   }
@@ -1116,7 +1130,7 @@ function renderStars() {
   $('stars').querySelectorAll('button').forEach(b => b.onclick = () => { S.rating = +b.dataset.n; save(); renderStars(); renderReceipt(); $('stars').querySelector(`[data-n="${b.dataset.n}"]`).focus(); });
 }
 function renderReceipt() {
-  const total = ptsNow(), played = S.recs.filter(Boolean), byId = {};
+  const total = ptsNow(), played = Object.values(S.recs).filter(Boolean), byId = {};
   played.forEach(r => { byId[r.level] = r; });
   const tiles = Array.from({ length: C.LEVELS }, (_, i) => {
     const r = byId[i + 1];
