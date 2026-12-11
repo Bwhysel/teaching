@@ -17,7 +17,7 @@ async function newPage(browser, opts, query, init, full) {
   await ctx.route(/^(?!file:)/, r => { ok('no network request: ' + r.request().url(), false); r.abort(); });
   const page = await ctx.newPage();
   page.errs = [];
-  page.on('pageerror', e => page.errs.push(e.message));
+  page.on('pageerror', e => page.errs.push(e.message + ' @ ' + (e.stack || '').split('\n').slice(1, 3).join(' ').trim()));
   page.on('console', m => { if (m.type() === 'error') page.errs.push(m.text()); });
   await page.goto(FILE + (query || ''));
   return page;
@@ -673,12 +673,12 @@ async function screenChecks(page, label, opts) {
           o.kinds[rd.kind] = (o.kinds[rd.kind] || 0) + 1;
           const picks = [...rd.deals.keys()].concat(lv.L.passBtn ? ['pass'] : []);
           if (picks.filter(p => p === lv.correctPick(rd)).length !== 1) o.oneRight = false;
-          const right = lv.correctPick(rd), row = (right === 'pass' ? rd.best : right);
+          const right = lv.correctPick(rd), row = lv.answerRow ? lv.answerRow(rd, right) : (right === 'pass' ? rd.best : right);
           const unit = lv.unitFor ? lv.unitFor(rd, right) : lv.unit, tgt = lv.targetFor(rd, right);
           const cells = {}; rd.deals.forEach((d, j) => lv.facts(d).forEach((v, k) => { cells[cols[k] + (j + 2)] = v; }));
           const v = AC.evalExpr(lv.solve(row + 2, rd), cells), shown = unit === 'pct' ? v * 100 : v;
           if (!AC.numberOk(Math.round(shown * 100) / 100, tgt, unit)) o.solveBad++;
-          rd.deals.forEach((d, j) => { if (j === row) return; const u2 = lv.unitFor ? lv.unitFor(rd, j) : lv.unit, t2 = lv.targetFor(rd, j);
+          if (!lv.sameNumber) rd.deals.forEach((d, j) => { if (j === row) return; const u2 = lv.unitFor ? lv.unitFor(rd, j) : lv.unit, t2 = lv.targetFor(rd, j);
             if (u2 === unit && AC.numberOk(unit === 'pct' ? t2 * 100 : t2, tgt, unit)) o.overlap++; });
           for (const p of picks) for (const nOk of [true, false]) { const c = lv.caseFor(rd, p, nOk); o.cases.add(c); if (!lv.L.max[c] || !lv.L.why[c] || !lv.mangoLine(rd, p, nOk)) o.linesOk = false; }
           // personas: points this level
@@ -724,7 +724,7 @@ async function screenChecks(page, label, opts) {
   {
     // A wrong pick on every level still reaches the results, with $0 points.
     const page = await newPage(browser, null, '#test', null, true);
-    for (let i = 0; i < 150 && !(await page.$('#results.on')); i++) {
+    for (let i = 0; i < 40 * 14 && !(await page.$("#results.on")); i++) {
       const lv = await page.$('#level.on'); const deal = lv && await page.evaluate(() => AC.getState().lv && AC.getState().lv.phase === 'deal' && AC.getState().lv.revealed.every(Boolean));
       await page.click(deal ? '#tWrong' : '#tSolve'); await page.waitForTimeout(40);
     }

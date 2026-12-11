@@ -48,20 +48,20 @@ h1:focus, h2:focus { outline: none; }
 /* Level */
 .lvbar { position: sticky; top: 0; z-index: 5; display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 8px 12px; background: var(--ink); color: #fff; font-size: 15px; }
 .lvbar .pts { font-weight: 800; font-variant-numeric: tabular-nums; white-space: nowrap; }
-.lvbody { display: grid; grid-template-areas: "info" "sheet" "decide"; gap: 12px; padding: 12px; width: min(1100px, 100%); margin: 0 auto; }
+.lvbody { display: grid; grid-template-columns: minmax(0, 1fr); grid-template-areas: "info" "sheet" "decide"; gap: 12px; padding: 12px; width: min(1100px, 100%); margin: 0 auto; }
 .a-info { grid-area: info; display: flex; flex-direction: column; gap: 10px; }
 .a-sheet { grid-area: sheet; display: flex; flex-direction: column; gap: 6px; }
 .a-decide { grid-area: decide; }
 @media (min-width: 820px) {
-  .lvbody { grid-template-columns: 1fr 1fr; grid-template-areas: "info sheet" "decide sheet"; align-items: start; }
+  .lvbody { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); grid-template-areas: "info sheet" "decide sheet"; align-items: start; }
 }
 .guide { border: 2px dashed var(--orange); border-radius: 10px; padding: 8px 10px; background: var(--card); }
 .guide ol { padding-left: 0; list-style: none; display: flex; flex-direction: column; gap: 2px; }
 .guide li { color: var(--ink2); }
 .guide li.now { color: var(--ink); font-weight: 800; }
 .guide li.done { text-decoration: line-through; }
-.deals { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
-.deal { min-height: 96px; border: 2px solid var(--ink); border-radius: 10px; background: var(--card); padding: 8px 6px; text-align: center; display: flex; flex-direction: column; justify-content: center; gap: 2px; }
+.deals { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.deal { min-height: 96px; border: 2px solid var(--ink); border-radius: 10px; background: var(--card); padding: 8px 6px; text-align: center; display: flex; flex-direction: column; justify-content: center; gap: 2px; min-width: 0; }
 .deal b { font-size: 17px; }
 .deal .f { font-size: 15px; font-variant-numeric: tabular-nums; }
 .deal.shown { background: var(--peach); cursor: default; }
@@ -86,7 +86,7 @@ body.testing { padding-bottom: 120px; }
 /* Sheet */
 .fbar { display: flex; align-items: center; gap: 6px; border: 2px solid var(--ink); border-radius: 6px; background: var(--card); min-height: 38px; padding: 2px 8px; font-variant-numeric: tabular-nums; }
 .fbar .nm { font-weight: 900; min-width: 26px; }
-.fbar .tx { flex: 1; font-size: 16px; white-space: nowrap; overflow-x: auto; font-family: ui-monospace, 'SF Mono', Menlo, Consolas, monospace; }
+.fbar .tx { flex: 1; min-width: 0; font-size: 16px; white-space: nowrap; overflow-x: auto; font-family: ui-monospace, 'SF Mono', Menlo, Consolas, monospace; }
 .fbar .tx.editing:after { content: '|'; }
 .gridwrap { border: 2px solid var(--ink); border-radius: 6px; background: var(--card); overflow: hidden; }
 table.sheet { border-collapse: collapse; width: 100%; table-layout: fixed; }
@@ -292,7 +292,9 @@ table.lvls td.nb { color: var(--ink2); }
    Optional: options (2 or 3 choices; default 3), label(i) (a choice's name;
      default "Deal A"), unitFor(rd, pick) (when the answer type changes by round),
      absOk (accept a negative answer by its size, for Excel's PV, PMT, FV, NPER),
-     rowName(i) (column A's label for a choice; default A, B, C).
+     rowName(i) (column A's label for a choice; default A, B, C),
+     answerRow(rd, pick) (the row holding the number, if not the picked one),
+     chips may be a function of the round.
    ===================================================================== */
 
 /* =====================================================================
@@ -1063,10 +1065,629 @@ const LEVEL_7 = (() => {
 })();
 
 /* =====================================================================
+   LEVEL 8: Community bank, Queens (Module 8: forward rate). Two choices.
+   Choice A locks in a 2-year CD; choice B rolls over a 1-year CD at Max's
+   forecast. Each row holds its year 1 and year 2 rates.
+   ===================================================================== */
+const LEVEL_8 = (() => {
+  const K = { MARGIN: 0.005, ROLL_SHARE: 1 / 3 };
+  const fwd = rd => Math.pow(1 + rd.s2, 2) / (1 + rd.s1) - 1;
+  const L = {
+    introMango: 'A saver has two years. Lock in a 2-year CD, or roll over 1-year CDs.',
+    introMango2: "Max forecasts next year's 1-year rate. Suppose Max is right.",
+    introMax: 'Rates are going up. Rolling over is obviously better.',
+    lead: "Lock in, or roll over? Check if Max's forecast beats the forward rate.",
+    dealWhat: 'Forward rate: the year 2 rate that makes both choices equal.',
+    guide: ['1. Tap each choice to see its rates.', '2. Find the forward rate in any empty cell.', '3. Lock in or roll over.'],
+    pickBtn: d => d === 'A' ? 'Lock in 2 years' : 'Roll over',
+    confirmInvest: d => d === 'A' ? 'Lock in the 2-year CD?' : 'Roll over the 1-year CD?',
+    askChosen: () => 'Type the forward rate for year 2.',
+    tapChosen: () => 'Tap the cell with the forward rate. Then tap Check.',
+    cellAnswer: (ref, v) => `Your answer: cell ${ref}, ${v}`,
+    numLabel: 'Forward rate, in percent',
+    seeAll: 'See both choices',
+    copyBtn: 'Copy to other row', copied: 'Copied to the other row.', copyNeedRow: "Write the formula in a choice's row first.",
+    copyTyped: 'This formula uses typed numbers. The copy will not change for the other row.',
+    locked: "This cell holds the choice's rates.",
+    hint: ['Forward = (1 + 2-year rate)^2 ÷ (1 + 1-year rate) − 1', 'Roll over only if the forecast beats the forward rate.'],
+    words: [
+      ['Lock in:', 'buy a 2-year CD now. Its rate holds for both years.'],
+      ['Roll over:', "buy a 1-year CD now, then a new one at next year's rate."],
+      ['Forward rate:', 'the year 2 rate that makes both choices pay the same.']
+    ],
+    max: {
+      goodNoTrap: 'Told you rates would rise. Who needs a forward rate?',
+      goodTrap: "Lock in? Rates are rising! You'll see. Oh. You were right.",
+      goodNumWrong: 'See? Forward rates are for nerds.',
+      poorMax: 'Rates will rise past the 2-year rate. Roll it over!',
+      poorOther: 'Locking in is for scaredy-cats. Should have trusted me.'
+    },
+    why: {
+      goodNoTrap: ["Max's shortcut: comparing the wrong numbers.", 'Max was right by luck. Max never found the forward rate.'],
+      goodTrap: ["Max's shortcut: comparing the wrong numbers.", 'Beating the 2-year rate is not enough. The forecast must beat the forward rate.'],
+      goodNumWrong: ["Max's shortcut: skipping the math.", 'A good choice still needs a number to prove it.'],
+      poorMax: ["Max's shortcut: comparing the wrong numbers.", 'Year 1 earns less when you roll over. Year 2 must make that up.'],
+      poorOther: ["Max's shortcut: trusting a gut feeling.", 'Only the forward rate shows if the forecast is high enough.']
+    },
+    mango: {
+      good: "Good choice. The saver's money grew the most.",
+      goodNumWrong: 'Right choice, but the bank needs your number. No CD this time.',
+      missedBest: d => d === 'A' ? "Max's forecast came true, but locking in still paid more." : 'Rates rose enough. Rolling over would have paid more.'
+    }
+  };
+  function gen(seed) {
+    const r = mulberry32(seed);
+    const roll = r() < K.ROLL_SHARE;
+    for (let k = 0; k < 40000; k++) {
+      const s1 = step(r, 0.02, 0.05, 0.0025), s2 = +(s1 + step(r, 0.0075, 0.02, 0.0025)).toFixed(4);
+      const rd0 = { s1, s2 }, fw = fwd(rd0);
+      const f = roll ? step(r, 0.0, 0.03, 0.0025) : step(r, 0.0, 0.03, 0.0025);
+      const fc = +(roll ? Math.ceil((fw + K.MARGIN) * 400) / 400 + f : s2 + 0.0025 + f).toFixed(4);
+      if (roll ? fc < fw + K.MARGIN : (fc > fw - K.MARGIN || fc <= s2)) continue;
+      if (fc > 0.1) continue;
+      const deals = [{ kind: 'lock', y1: s2, y2: s2 }, { kind: 'roll', y1: s1, y2: fc }];
+      const best = roll ? 1 : 0;
+      return { seed, kind: roll ? 'notrap' : 'trap', deals, best, hi: 1, s1, s2, fc, fw, sig: [s1, s2, fc].join('-') };
+    }
+    return null;
+  }
+  const grow = d => (1 + d.y1) * (1 + d.y2);
+  return standardLevel({
+    id: 8, title: 'Community bank, Queens', short: 'Community bank', unit: 'pct', options: 2, C: K, L,
+    sameNumber: true,
+    label: i => ['Lock in', 'Roll over'][i],
+    rowName: i => ['Lock', 'Roll'][i],
+    value: grow,
+    targetFor: rd => rd.fw,
+    gen,
+    head: { A1: 'Choice', B1: 'Year 1', C1: 'Year 2' },
+    facts: d => [String(d.y1), String(d.y2)],
+    card: d => d.kind === 'lock'
+      ? { sub: '2-year CD', lines: [`${pct0(d.y1)} a year`, 'for both years'], aria: `2-year CD at ${pct0(d.y1)} a year for both years` }
+      : { sub: '1-year CD, twice', lines: [`Year 1: ${pct0(d.y1)}`, `Year 2: ${pct0(d.y2)} (Max's forecast)`], aria: `1-year CD at ${pct0(d.y1)}, then ${pct0(d.y2)} next year if Max is right` },
+    chips: [],
+    table: rd => ({ head: ['Choice', 'Year 1', 'Year 2', '$1 grows to'],
+      rows: rd.deals.map((d, i) => [['Lock in', 'Roll over'][i] + (i === rd.best ? ' (best)' : ''), pct0(d.y1), pct0(d.y2), '$' + grow(d).toFixed(4)]),
+      extra: ['Forward rate', '', pct(rd.fw), ''] }),
+    solve: () => '=(1+B$2)*(1+C$2)/(1+B$3)-1',
+    wrongPick: rd => 1 - rd.best
+  });
+})();
+
+/* =====================================================================
+   LEVEL 9: Mango's bodega, Brooklyn (Module 9: the Fed). Two choices.
+   The student predicts the Fed from inflation and unemployment, then
+   finds the total interest of Mango's fixed or variable loan.
+   ===================================================================== */
+const LEVEL_9 = (() => {
+  const K = { RAISE: 0.015, CUT: -0.01, GAP: 100, TARGET: 0.02 };
+  const moveOf = rd => rd.fed === 'raise' ? K.RAISE : rd.fed === 'cut' ? K.CUT : 0;
+  // rd: a round, or a deal (each deal carries the round's numbers, so no deal points back to its round)
+  const cost = (rd, i) => i === 0 ? 2 * rd.amt * rd.fixed : rd.amt * rd.v1 + rd.amt * (rd.v1 + moveOf(rd));
+  const L = {
+    introMango: 'Mango needs a 2-year loan for new coolers. Interest only, paid yearly.',
+    introMango2: 'Fixed stays put. Variable follows the Fed in year 2.',
+    introMax: 'Prices are up? Rates will soar. Always lock in fixed.',
+    lead: 'Predict the Fed from the data. Then pick the cheaper loan for Mango.',
+    dealWhat: 'Fed rule: high inflation with plenty of jobs, raise. Scarce jobs, cut. Otherwise, hold.',
+    guide: ['1. Tap each loan to see its rates.', '2. Find each total interest. Use the Fed move for year 2.', '3. Choose fixed or variable.'],
+    pickBtn: d => d === 'A' ? 'Fixed' : 'Variable',
+    confirmInvest: d => d === 'A' ? 'Choose the fixed loan?' : 'Choose the variable loan?',
+    askChosen: d => `Type the total interest of the ${d === 'A' ? 'fixed' : 'variable'} loan, both years.`,
+    tapChosen: d => `Tap the cell with the ${d === 'A' ? 'fixed' : 'variable'} loan's total interest. Then tap Check.`,
+    cellAnswer: (ref, v) => `Your answer: cell ${ref}, ${v}`,
+    numLabel: 'Total interest over 2 years, in dollars',
+    seeAll: 'See both loans',
+    copyBtn: 'Copy to other row', copied: 'Copied to the other row.', copyNeedRow: "Write the formula in a loan's row first.",
+    copyTyped: 'This formula uses typed numbers. The copy will not change for the other row.',
+    locked: "This cell holds the loan's rate.",
+    hint: ['Raise: inflation above 2%, unemployment at or below normal.', 'Cut: unemployment above normal, inflation at or below 2%. Otherwise: hold.', 'Total interest = amount × year 1 rate + amount × year 2 rate'],
+    words: [
+      ['Fed move:', 'a raise adds 1.5 points in year 2. A cut takes 1 off.'],
+      ['Normal unemployment:', 'the rate when jobs are neither scarce nor plenty.'],
+      ['Interest only:', 'Mango pays interest each year and the full loan at the end.']
+    ],
+    max: {
+      goodNoTrap: 'Fixed, like I said. Prices up means lock in.',
+      goodTrap: 'Variable? With prices like these? Fine. You win this one.',
+      goodNumWrong: 'See? The Fed is unpredictable anyway.',
+      poorMax: 'Prices are up. Lock in fixed. Obviously.',
+      poorOther: 'Loans are boring. Pick one.'
+    },
+    why: {
+      goodNoTrap: ["Max's shortcut: looking at one number.", 'It worked this time. Max still ignored the jobs data and the cost.'],
+      goodTrap: ["Max's shortcut: looking at one number.", 'Max watched prices only. The full data and the cost told a different story.'],
+      goodNumWrong: ["Max's shortcut: skipping the math.", 'A good choice still needs a number to prove it.'],
+      poorMax: ["Max's shortcut: looking at one number.", 'Even when rates rise, the cheaper start can win. Only the total shows it.'],
+      poorOther: ["Max's shortcut: trusting a gut feeling.", 'Predict the Fed, then add up the interest for each loan.']
+    },
+    mango: {
+      good: 'Good pick. Mango paid the least interest. New coolers are humming.',
+      goodNumWrong: 'Right loan, but the bank needs your number. No loan this time.',
+      missedBest: d => `The ${d === 'A' ? 'fixed' : 'variable'} loan cost less. Mango paid extra.`
+    }
+  };
+  function gen(seed) {
+    const r = mulberry32(seed);
+    const trap = r() < 2 / 3;
+    for (let k = 0; k < 40000; k++) {
+      const fed = ['raise', 'hold', 'cut'][Math.floor(r() * 3)];
+      const normal = step(r, 0.04, 0.045, 0.001);
+      const infl = fed === 'raise' ? step(r, 0.026, 0.055, 0.001) : step(r, 0.01, 0.018, 0.001);
+      const unemp = fed === 'cut' ? +(normal + step(r, 0.006, 0.03, 0.001)).toFixed(3) : +(normal - step(r, 0.002, 0.008, 0.001)).toFixed(3);
+      const amt = step(r, 10000, 30000, 5000), fixed = step(r, 0.05, 0.09, 0.0025), v1 = +(fixed - step(r, 0.0025, 0.025, 0.0025)).toFixed(4);
+      const rd = { fed, normal, infl, unemp, amt, fixed, v1 };
+      const c = [cost(rd, 0), cost(rd, 1)], best = c[0] < c[1] ? 0 : 1;
+      if (Math.abs(c[0] - c[1]) < K.GAP) continue;
+      const hi = infl > K.TARGET ? 0 : 1; // Max: prices up, so fixed
+      if ((hi !== best) !== trap) continue;
+      const deals = [Object.assign({ kind: 'fixed', y1: fixed }, rd), Object.assign({ kind: 'var', y1: v1 }, rd)];
+      return Object.assign(rd, { seed, kind: trap ? 'trap' : 'notrap', deals, best, hi, sig: [fed, normal, infl, unemp, amt, fixed, v1].join('-') });
+    }
+    return null;
+  }
+  return standardLevel({
+    id: 9, title: "Mango's bodega, Brooklyn", short: "Mango's bodega", unit: 'money', options: 2, C: K, L,
+    label: i => ['Fixed loan', 'Variable loan'][i],
+    rowName: i => ['Fixed', 'Var'][i],
+    value: d => cost(d, d.kind === 'fixed' ? 0 : 1),
+    gen,
+    head: { A1: 'Loan', B1: 'Year 1' },
+    facts: d => [String(d.y1)],
+    card: d => d.kind === 'fixed'
+      ? { sub: 'Fixed rate', lines: [`${pct0(d.y1)} both years`], aria: `fixed rate ${pct0(d.y1)} both years` }
+      : { sub: 'Variable rate', lines: [`${pct0(d.y1)} in year 1`, 'Year 2: follows the Fed'], aria: `variable rate ${pct0(d.y1)} in year 1, then follows the Fed` },
+    chips: rd => !rd ? [] : [
+      { t: `Loan ${money(rd.amt)}`, v: String(rd.amt) },
+      { t: `Inflation ${pct0(rd.infl)} (target 2%)`, v: String(rd.infl) },
+      { t: `Unemployment ${pct0(rd.unemp)} (normal ${pct0(rd.normal)})`, v: String(rd.unemp) },
+      { t: 'Year 2: raise +1.5%, hold 0, cut −1%', v: '0.015' }
+    ],
+    table: rd => ({ head: ['Loan', 'Year 1', 'Year 2', 'Interest'],
+      rows: rd.deals.map((d, i) => [['Fixed', 'Variable'][i] + (i === rd.best ? ' (best)' : ''), pct0(d.y1), pct0(i === 0 ? rd.fixed : rd.v1 + moveOf(rd)), money2(cost(rd, i))]),
+      extra: ['The Fed', '', rd.fed === 'raise' ? 'raises' : rd.fed === 'cut' ? 'cuts' : 'holds', ''] }),
+    solve: (r, rd) => r === 2 ? `=2*${rd.amt}*B2` : `=${rd.amt}*B3+${rd.amt}*(B3+${moveOf(rd)})`,
+    wrongPick: rd => 1 - rd.best
+  });
+})();
+
+/* =====================================================================
+   LEVEL 10: Bond desk, Wall Street (Module 10: bond price).
+   Semiannual coupons, $1,000 par, 6% market yield.
+   ===================================================================== */
+const LEVEL_10 = (() => {
+  const K = { Y: 0.06, PAR: 1000, GAP: 10, INVEST_MIN: 10, PASS_MAX: -10, PASS_SHARE: 0.25 };
+  const val = d => { const T = d.yrs * 2, c = K.PAR * d.cpn / 2, y = K.Y / 2; return c * (1 - Math.pow(1 + y, -T)) / y + K.PAR / Math.pow(1 + y, T); };
+  const L = {
+    introMango: 'Three bonds for sale. Each pays coupons twice a year, $1,000 at the end.',
+    introMango2: 'The market yield is 6%. Value each bond, then compare to its price.',
+    introMax: 'Biggest coupon, biggest bond. Buy it.',
+    lead: 'Buy the bond priced furthest below its value, or Pass if all cost too much.',
+    dealWhat: 'Bond value: coupons and $1,000 par, brought back to today at 6%.',
+    guide: ['1. Tap each bond to see its numbers.', '2. Write a formula in row 2. Tap Copy for the other bonds.', '3. Choose a bond, or Pass.'],
+    pickBtn: d => `Buy ${d}`,
+    passBtn: 'Pass: buy nothing',
+    confirmInvest: d => `Buy Bond ${d}?`,
+    confirmPass: 'Pass and buy nothing?',
+    askChosen: d => `Type the value of Bond ${d}.`,
+    askPass: 'Type the value of the best-priced bond.',
+    tapChosen: d => `Tap the cell with Bond ${d}'s value. Then tap Check.`,
+    tapPass: "Tap the cell with the best-priced bond's value. Then tap Check.",
+    cellAnswer: (ref, v) => `Your answer: cell ${ref}, ${v}`,
+    numLabel: 'Bond value, in dollars',
+    seeAll: 'See all three bonds',
+    copyBtn: 'Copy to other bonds', copied: 'Copied to the other bonds.', copyNeedRow: "Write the formula in a bond's row first.",
+    copyTyped: 'This formula uses typed numbers. The copy will not change for each bond.',
+    locked: "This cell holds the bond's numbers.",
+    hint: ['Value: =PV(0.06/2, years × 2, -coupon × 1000 / 2, -1000)', 'Coupons come twice a year, so halve the rate and double the periods.'],
+    words: [
+      ['Coupon:', 'the yearly interest a bond pays, as a share of $1,000.'],
+      ['Par:', 'the $1,000 paid back at the end.'],
+      ['Market yield:', 'the return buyers expect today, 6% a year.']
+    ],
+    max: {
+      goodNoTrap: 'Biggest coupon, like I said. Easy money.',
+      goodTrap: 'A smaller coupon? Odd. It worked, I guess.',
+      goodPass: 'Buy nothing? The coupons were right there.',
+      goodNumWrong: 'See? Bond math is a waste of time.',
+      poorMax: 'Biggest coupon. Price is a detail.',
+      poorOther: 'Bonds are bonds. Pick one.',
+      poorPass: 'You passed on a bargain. I never pass.'
+    },
+    why: {
+      goodNoTrap: ["Max's shortcut: answering an easier question.", 'It worked this time. The biggest coupon was also underpriced.'],
+      goodTrap: ["Max's shortcut: answering an easier question.", 'Max asked which coupon is biggest, not which price is lowest for the value.'],
+      goodPass: ["Max's shortcut: action bias.", 'Max buys something every time, even when everything costs too much.'],
+      goodNumWrong: ["Max's shortcut: skipping the math.", 'A good pick still needs a number to prove it.'],
+      poorMax: ["Max's shortcut: answering an easier question.", 'High coupons are priced high. Compare value to price.'],
+      poorOther: ["Max's shortcut: trusting a gut feeling.", 'Only value minus price shows a bargain.'],
+      poorPass: ["Max's shortcut: overconfidence.", 'Max was sure without checking. One bond was a bargain.']
+    },
+    mango: {
+      good: 'Good buy. The fund paid less than the bond was worth.',
+      goodPass: 'Every bond cost more than it was worth. Mango kept the cash.',
+      goodNumWrong: 'Right bond, but the desk needs your number. No trade this time.',
+      missedBest: d => `Bond ${d} was the better bargain. The fund left money behind.`,
+      belowBench: 'We paid more than it was worth. The shelf money shrank.',
+      missedPass: d => `Bond ${d} was a bargain. The fund missed it.`
+    }
+  };
+  return standardLevel({
+    id: 10, title: 'Bond desk, Wall Street', short: 'Bond desk', unit: 'money', absOk: true, C: K, L,
+    label: i => `Bond ${NAMES[i]}`,
+    value: val,
+    pass: true,
+    belowBench: d => d.price > val(d),
+    gen: makeGen({
+      pass: { passOk: s => s <= K.PASS_MAX, investOk: s => s >= K.INVEST_MIN }, PASS_SHARE: K.PASS_SHARE,
+      draw: r => { const d = { cpn: step(r, 0.02, 0.09, 0.005), yrs: [2, 3, 5, 7, 10, 15, 20][Math.floor(r() * 7)] };
+        d.price = Math.round(val(d) * (1 + step(r, -0.06, 0.06, 0.005)) / 5) * 5; return d; },
+      sigOf: d => d.cpn + '-' + d.yrs + '-' + d.price,
+      score: d => val(d) - d.price,
+      gapOk: (a, b, sa, sb) => sa - sb >= K.GAP,
+      maxPick: d => argBy(d, x => x.cpn),
+      extraOk: d => { const v = d.map(val).sort((a, b) => a - b); return v[1] - v[0] > Math.max(1, v[0] * .02) && v[2] - v[1] > Math.max(1, v[1] * .02); }
+    }),
+    head: { A1: 'Bond', B1: 'Coupon', C1: 'Years', D1: 'Price' },
+    facts: d => [String(d.cpn), String(d.yrs), String(d.price)],
+    card: d => ({ sub: `${d.yrs}-year bond`, lines: [`Coupon ${pct0(d.cpn)}`, `${d.yrs} years left`, `Price ${money(d.price)}`], aria: `coupon ${pct0(d.cpn)}, ${d.yrs} years left, price ${money(d.price)}` }),
+    chips: [{ t: 'Market yield 6%', v: '0.06' }],
+    table: rd => ({ head: ['Bond', 'Price', 'Value', 'Gap'],
+      rows: rd.deals.map((d, i) => [NAMES[i] + (i === rd.best ? ' (best)' : ''), money(d.price), money(val(d)), (val(d) < d.price ? '−' : '') + money(Math.abs(val(d) - d.price))]) }),
+    solve: r => `=PV(0.06/2,C${r}*2,-B${r}*1000/2,-1000)`
+  });
+})();
+
+/* =====================================================================
+   LEVEL 11: City budget office, Manhattan (Module 11: tax-equivalent yield)
+   One muni and two taxable bonds; a 32% tax bracket; Pass is 3% savings.
+   ===================================================================== */
+const LEVEL_11 = (() => {
+  const K = { TAX: 0.32, SAVE: 0.03, GAP: 0.003, INVEST_MARGIN: 0.003, PASS_MARGIN: 0.003, PASS_SHARE: 0.25 };
+  const tey = d => d.y / (1 - K.TAX * (1 - d.taxed));
+  const L = {
+    introMango: 'A city worker in the 32% tax bracket wants to buy a bond.',
+    introMango2: 'Muni bonds skip federal tax. Taxable bonds do not.',
+    introMax: 'Highest yield wins. Taxes are somebody else’s problem.',
+    lead: 'Compare every bond on a pre-tax basis. Buy the best, or Pass.',
+    dealWhat: "Tax-equivalent yield: the taxable yield that matches a muni's tax-free yield.",
+    guide: ['1. Tap each bond to see its numbers.', '2. Write a formula in row 2. Tap Copy for the other bonds.', '3. Choose a bond, or Pass.'],
+    pickBtn: d => `Buy ${d}`,
+    passBtn: 'Pass: 3% savings',
+    confirmInvest: d => `Buy Bond ${d}?`,
+    confirmPass: 'Pass and keep 3% savings?',
+    askChosen: () => "Type the muni's tax-equivalent yield.",
+    askPass: "Type the muni's tax-equivalent yield.",
+    tapChosen: () => "Tap the cell with the muni's tax-equivalent yield. Then tap Check.",
+    tapPass: "Tap the cell with the muni's tax-equivalent yield. Then tap Check.",
+    cellAnswer: (ref, v) => `Your answer: cell ${ref}, ${v}`,
+    numLabel: 'Tax-equivalent yield, in percent',
+    seeAll: 'See all three bonds',
+    copyBtn: 'Copy to other bonds', copied: 'Copied to the other bonds.', copyNeedRow: "Write the formula in a bond's row first.",
+    copyTyped: 'This formula uses typed numbers. The copy will not change for each bond.',
+    locked: "This cell holds the bond's numbers.",
+    hint: ['Tax-equivalent yield = muni yield ÷ (1 − tax rate)', 'One formula for every row: =yield / (1 − 0.32 × muni)'],
+    words: [
+      ['Muni bond:', 'a city or state bond. Its interest skips federal tax.'],
+      ['Muni:', '1 if the bond is a muni, 0 if it is taxed.'],
+      ['Federal tax only:', 'this game leaves out state and city taxes.']
+    ],
+    max: {
+      goodNoTrap: 'Highest yield, like I said. Taxes, schmaxes.',
+      goodTrap: 'The lowest yield? Weird. Fine, it worked.',
+      goodPass: 'Savings? Those bonds paid more than 3%.',
+      goodNumWrong: 'See? Tax math is for accountants.',
+      poorMax: 'Biggest yield. Taxes are someone else’s problem.',
+      poorOther: 'Bonds are bonds. Pick one.',
+      poorPass: 'You chose savings? One bond beat it.'
+    },
+    why: {
+      goodNoTrap: ["Max's shortcut: taking numbers at face value.", 'It worked this time. The highest yield won even after taxes.'],
+      goodTrap: ["Max's shortcut: taking numbers at face value.", 'A muni pays less but keeps it all. Compare after tax.'],
+      goodPass: ["Max's shortcut: taking numbers at face value.", 'After tax, no bond beat 3% savings.'],
+      goodNumWrong: ["Max's shortcut: skipping the math.", 'A good pick still needs a number to prove it.'],
+      poorMax: ["Max's shortcut: taking numbers at face value.", 'Taxes take a third of a taxable bond’s yield.'],
+      poorOther: ["Max's shortcut: trusting a gut feeling.", 'Only the tax-equivalent yield compares munis to taxable bonds.'],
+      poorPass: ["Max's shortcut: overconfidence.", 'Max was sure without checking. One bond beat savings after tax.']
+    },
+    mango: {
+      good: 'Good pick. The worker kept the most after taxes.',
+      goodPass: 'No bond beat savings after tax. The worker kept it simple.',
+      goodNumWrong: 'Right bond, but the office needs your number. No purchase this time.',
+      missedBest: d => `Bond ${d} paid more after tax. The worker lost some.`,
+      belowBench: 'The tax bill ate the extra yield. Savings paid more.',
+      missedPass: d => `Bond ${d} beat savings after tax. That income was missed.`
+    }
+  };
+  function gen(seed) {
+    const r = mulberry32(seed);
+    const kind = r() < K.PASS_SHARE ? 'pass' : (r() < 2 / 3 ? 'trap' : 'notrap');
+    for (let k = 0; k < 40000; k++) {
+      const lo = kind === 'pass';  // Pass rounds: low-rate years, when savings can win
+      const muni = { y: lo ? step(r, 0.008, 0.018, 0.001) : step(r, 0.015, 0.045, 0.001), taxed: 0 };
+      const tx = () => ({ y: lo ? step(r, 0.012, 0.027, 0.001) : step(r, 0.025, 0.065, 0.001), taxed: 1 });
+      const d = [muni, tx(), tx()];
+      shuffle(d, r);
+      if (d[1].y === d[2].y || d[0].y === d[1].y || d[0].y === d[2].y) continue;
+      const sc = d.map(tey), ord = [0, 1, 2].sort((i, j) => sc[j] - sc[i]), best = ord[0];
+      if (sc[best] - sc[ord[1]] < K.GAP) continue;
+      const hi = argBy(d, x => x.y);
+      if (kind === 'pass') { if (sc[best] > K.SAVE - K.PASS_MARGIN) continue; }
+      else { if (sc[best] < K.SAVE + K.INVEST_MARGIN) continue; if ((hi !== best) !== (kind === 'trap')) continue; }
+      return { seed, kind, deals: d, best, hi, muni: d.findIndex(x => !x.taxed), sig: d.map(x => x.y + '-' + x.taxed).join('|') };
+    }
+    return null;
+  }
+  return standardLevel({
+    id: 11, title: 'City budget office, Manhattan', short: 'City budget office', unit: 'pct', C: K, L,
+    sameNumber: true,
+    label: i => `Bond ${NAMES[i]}`,
+    value: tey,
+    targetFor: rd => tey(rd.deals[rd.muni]),
+    answerRow: rd => rd.muni,
+    pass: true,
+    belowBench: d => tey(d) < K.SAVE,
+    gen,
+    head: { A1: 'Bond', B1: 'Yield', C1: 'Muni' },
+    facts: d => [String(d.y), String(1 - d.taxed)],
+    card: d => ({ sub: d.taxed ? 'Corporate (taxed)' : 'Muni (tax-free)', lines: [`Yield ${pct0(d.y)}`, d.taxed ? 'Muni: no' : 'Muni: yes'], aria: `${d.taxed ? 'corporate, taxed' : 'muni, tax-free'}, yield ${pct0(d.y)}` }),
+    chips: [{ t: 'Tax rate 32%', v: '0.32' }, { t: 'Savings 3%', v: '0.03' }],
+    table: rd => ({ head: ['Bond', 'Yield', 'Muni', 'Pre-tax equal'],
+      rows: rd.deals.map((d, i) => [NAMES[i] + (i === rd.best ? ' (best)' : ''), pct0(d.y), d.taxed ? 'no' : 'yes', pct(tey(d))]),
+      extra: ['Savings', '3%', 'no', '3.00%'] }),
+    solve: r => `=B${r}/(1-0.32*C${r})`
+  });
+})();
+
+/* =====================================================================
+   LEVEL 12: New York Stock Exchange (Module 12: constant growth)
+   ===================================================================== */
+const LEVEL_12 = (() => {
+  const K = { R: 0.09, GAP: 0.03, INVEST_MIN: 0.03, PASS_MAX: -0.03, PASS_SHARE: 0.25 };
+  const val = d => d.div * (1 + d.g) / (K.R - d.g);
+  const L = {
+    introMango: 'Three stocks. Each pays a dividend that grows every year.',
+    introMango2: 'Investors want 9% a year. Value each stock, then compare to its price.',
+    introMax: 'Fast growth or a fat dividend. Price never matters for winners.',
+    lead: 'Buy the stock priced furthest below its value, or Pass if all cost too much.',
+    dealWhat: 'Constant growth value: next year’s dividend ÷ (required return − growth).',
+    guide: ['1. Tap each stock to see its numbers.', '2. Write a formula in row 2. Tap Copy for the other stocks.', '3. Choose a stock, or Pass.'],
+    pickBtn: d => `Buy ${d}`,
+    passBtn: 'Pass: buy nothing',
+    confirmInvest: d => `Buy Stock ${d}?`,
+    confirmPass: 'Pass and buy nothing?',
+    askChosen: d => `Type the value of Stock ${d}.`,
+    askPass: 'Type the value of the best-priced stock.',
+    tapChosen: d => `Tap the cell with Stock ${d}'s value. Then tap Check.`,
+    tapPass: "Tap the cell with the best-priced stock's value. Then tap Check.",
+    cellAnswer: (ref, v) => `Your answer: cell ${ref}, ${v}`,
+    numLabel: 'Stock value, in dollars',
+    seeAll: 'See all three stocks',
+    copyBtn: 'Copy to other stocks', copied: 'Copied to the other stocks.', copyNeedRow: "Write the formula in a stock's row first.",
+    copyTyped: 'This formula uses typed numbers. The copy will not change for each stock.',
+    locked: "This cell holds the stock's numbers.",
+    hint: ['Value = dividend × (1 + growth) ÷ (0.09 − growth)', 'Compare value to price. The biggest share below price wins.'],
+    words: [
+      ['Dividend:', 'cash the company paid each share last year.'],
+      ['Growth:', 'how fast the dividend grows each year.'],
+      ['Required return:', 'what investors want each year, 9%.']
+    ],
+    max: {
+      goodNoTrap: 'The winner, like I said. Price never matters.',
+      goodTrap: 'That boring one? Fine. It worked this time.',
+      goodPass: 'Buy nothing? Those were winners!',
+      goodNumWrong: 'See? Valuation is a waste of time.',
+      poorMax: 'A winner is a winner. Price is a detail.',
+      poorOther: 'Stocks are stocks. Pick one.',
+      poorPass: 'You passed on a bargain. I never pass.'
+    },
+    why: {
+      goodNoTrap: ["Max's shortcut: the story stock.", 'It worked this time. The exciting stock was also cheap.'],
+      goodTrap: ["Max's shortcut: the story stock.", 'A great dividend or fast growth is already in the price.'],
+      goodPass: ["Max's shortcut: action bias.", 'Max buys every time, even when every stock costs too much.'],
+      goodNumWrong: ["Max's shortcut: skipping the math.", 'A good pick still needs a number to prove it.'],
+      poorMax: ["Max's shortcut: the story stock.", 'Great company, too pricey. Compare value to price.'],
+      poorOther: ["Max's shortcut: trusting a gut feeling.", 'Only value compared to price shows a bargain.'],
+      poorPass: ["Max's shortcut: overconfidence.", 'Max was sure without checking. One stock was a bargain.']
+    },
+    mango: {
+      good: 'Good buy. The fund paid less than the stock was worth.',
+      goodPass: 'Every stock cost more than it was worth. The fund kept its cash.',
+      goodNumWrong: 'Right stock, but the exchange needs your number. No trade this time.',
+      missedBest: d => `Stock ${d} was the better bargain. The fund overpaid.`,
+      belowBench: 'Great company, too pricey. The fund overpaid.',
+      missedPass: d => `Stock ${d} was a bargain. The fund missed it.`
+    }
+  };
+  const gapOf = d => val(d) / d.price - 1;
+  return standardLevel({
+    id: 12, title: 'New York Stock Exchange', short: 'Stock exchange', unit: 'money', C: K, L,
+    label: i => `Stock ${NAMES[i]}`,
+    value: val,
+    pass: true,
+    belowBench: d => gapOf(d) < 0,
+    gen: makeGen({
+      pass: { passOk: s => s <= K.PASS_MAX, investOk: s => s >= K.INVEST_MIN }, PASS_SHARE: K.PASS_SHARE,
+      draw: r => { const d = { div: step(r, 0.5, 4, 0.25), g: step(r, 0, 0.07, 0.005) };
+        d.price = Math.round(val(d) * (1 + step(r, -0.15, 0.15, 0.01)) * 2) / 2; return d; },
+      sigOf: d => d.div + '-' + d.g + '-' + d.price,
+      score: gapOf,
+      gapOk: (a, b, sa, sb) => sa - sb >= K.GAP,
+      maxPick: d => (Math.round(d[0].div * 4) % 2) ? argBy(d, x => x.div) : argBy(d, x => x.g),
+      extraOk: d => { if (!d.every(x => x.price >= 5 && x.price <= 999)) return false; const v = d.map(val).sort((a, b) => a - b); return v[1] - v[0] > Math.max(1, v[0] * .02) && v[2] - v[1] > Math.max(1, v[1] * .02); }
+    }),
+    head: { A1: 'Stock', B1: 'Div', C1: 'Growth', D1: 'Price' },
+    facts: d => [String(d.div), String(d.g), String(d.price)],
+    card: d => ({ sub: 'Dividend stock', lines: [`Dividend ${money2(d.div)}`, `Growth ${pct0(d.g)} a year`, `Price ${money2(d.price)}`], aria: `dividend ${money2(d.div)}, growth ${pct0(d.g)} a year, price ${money2(d.price)}` }),
+    chips: [{ t: 'Required return 9%', v: '0.09' }],
+    table: rd => ({ head: ['Stock', 'Price', 'Value', 'Below price'],
+      rows: rd.deals.map((d, i) => [NAMES[i] + (i === rd.best ? ' (best)' : ''), money2(d.price), money2(val(d)), (gapOf(d) * 100).toFixed(1) + '%']) }),
+    solve: r => `=B${r}*(1+C${r})/(0.09-C${r})`
+  });
+})();
+
+/* =====================================================================
+   LEVEL 13: Family kitchen table, Queens (Module 13: coefficient of variation)
+   ===================================================================== */
+const LEVEL_13 = (() => {
+  const K = { GAP: 0.15 };
+  const cv = d => d.sd / d.ret;
+  const L = {
+    introMango: 'A family is picking a savings mix at the kitchen table.',
+    introMango2: "They say: 'We want the least risk for each point of return.'",
+    introMax: 'Highest return wins. Risk is for people who lose.',
+    lead: 'Pick the mix with the least risk per point of return.',
+    dealWhat: 'Coefficient of variation: standard deviation ÷ expected return. Lower is better here.',
+    guide: ['1. Tap each mix to see its numbers.', '2. Write a formula in row 2. Tap Copy for the other mixes.', '3. Choose a mix.'],
+    pickBtn: d => `Choose ${d}`,
+    confirmInvest: d => `Choose Mix ${d}?`,
+    askChosen: d => `Type the coefficient of variation of Mix ${d}.`,
+    tapChosen: d => `Tap the cell with Mix ${d}'s coefficient of variation. Then tap Check.`,
+    cellAnswer: (ref, v) => `Your answer: cell ${ref}, ${v}`,
+    numLabel: 'Coefficient of variation',
+    seeAll: 'See all three mixes',
+    copyBtn: 'Copy to other mixes', copied: 'Copied to the other mixes.', copyNeedRow: "Write the formula in a mix's row first.",
+    copyTyped: 'This formula uses typed numbers. The copy will not change for each mix.',
+    locked: "This cell holds the mix's numbers.",
+    hint: ['Coefficient of variation = standard deviation ÷ expected return'],
+    words: [
+      ['Expected return:', 'the average yearly return the mix should earn.'],
+      ['Standard deviation:', 'how far a year can swing from the average.'],
+      ['Coefficient of variation:', 'risk for each point of return. Lower means less risk per point.']
+    ],
+    max: {
+      goodNoTrap: 'Highest return, like I said. Risk, schmisk.',
+      goodTrap: 'A lower return? Boring. Fine, the family wanted that.',
+      goodNumWrong: 'See? Risk math is pointless.',
+      poorMax: 'Highest return. Risk is for people who lose.',
+      poorOther: 'Mixes are mixes. Pick one.'
+    },
+    why: {
+      goodNoTrap: ["Max's shortcut: overconfidence.", 'It worked this time. The top return also had the least risk per point.'],
+      goodTrap: ["Max's shortcut: overconfidence.", 'Max ignores risk. The family asked for the least risk per point.'],
+      goodNumWrong: ["Max's shortcut: skipping the math.", 'A good pick still needs a number to prove it.'],
+      poorMax: ["Max's shortcut: overconfidence.", 'More return often brings even more risk. Divide to compare.'],
+      poorOther: ["Max's shortcut: trusting a gut feeling.", 'Only the coefficient of variation answers the family’s question.']
+    },
+    mango: {
+      good: 'Good pick. The family slept well, and the savings grew.',
+      goodNumWrong: 'Right mix, but the family needs your number. No change this time.',
+      missedBest: d => `Mix ${d} had less risk per point. A bad year hit them hard.`
+    }
+  };
+  return standardLevel({
+    id: 13, title: 'Family kitchen table, Queens', short: 'Kitchen table', unit: 'num', C: K, L,
+    label: i => `Mix ${NAMES[i]}`,
+    value: cv,
+    gen: makeGen({
+      draw: r => ({ ret: step(r, 0.04, 0.12, 0.005), sd: step(r, 0.04, 0.3, 0.005) }),
+      sigOf: d => d.ret + '-' + d.sd,
+      score: d => -cv(d),
+      gapOk: (a, b, sa, sb) => sa - sb >= K.GAP,
+      maxPick: d => argBy(d, x => x.ret),
+      extraOk: d => d.every(x => cv(x) >= 0.5 && cv(x) <= 4)
+    }),
+    head: { A1: 'Mix', B1: 'Return', C1: 'Std dev' },
+    facts: d => [String(d.ret), String(d.sd)],
+    card: d => ({ sub: 'Savings mix', lines: [`Return ${pct0(d.ret)}`, `Std. dev. ${pct0(d.sd)}`], aria: `expected return ${pct0(d.ret)}, standard deviation ${pct0(d.sd)}` }),
+    chips: [],
+    table: rd => ({ head: ['Mix', 'Return', 'Std. dev.', 'CV'],
+      rows: rd.deals.map((d, i) => [NAMES[i] + (i === rd.best ? ' (best)' : ''), pct0(d.ret), pct0(d.sd), cv(d).toFixed(2)]) }),
+    solve: r => `=C${r}/B${r}`
+  });
+})();
+
+/* =====================================================================
+   LEVEL 14: Student investment club (Module 14: CAPM and the SML)
+   ===================================================================== */
+const LEVEL_14 = (() => {
+  const K = { RF: 0.04, MP: 0.06, GAP: 0.005, INVEST_MIN: 0.005, PASS_MAX: -0.005, PASS_SHARE: 0.25 };
+  const req = d => K.RF + d.beta * K.MP;
+  const alpha = d => d.exp - req(d);
+  const L = {
+    introMango: 'The investment club has money for one stock.',
+    introMango2: 'Risk-free pays 4%. The market pays 6% more for average risk.',
+    introMax: 'Highest expected return. Beta is just a Greek letter.',
+    lead: 'Buy the stock furthest above the security market line, or Pass.',
+    dealWhat: 'Required return = 4% + beta × 6%. Expected above required means cheap.',
+    guide: ['1. Tap each stock to see its numbers.', '2. Write a formula in row 2. Tap Copy for the other stocks.', '3. Choose a stock, or Pass.'],
+    pickBtn: d => `Buy ${d}`,
+    passBtn: 'Pass: buy nothing',
+    confirmInvest: d => `Buy Stock ${d}?`,
+    confirmPass: 'Pass and buy nothing?',
+    askChosen: d => `Type Stock ${d}'s expected minus required return.`,
+    askPass: "Type the best stock's expected minus required return.",
+    tapChosen: d => `Tap the cell with Stock ${d}'s expected minus required return. Then tap Check.`,
+    tapPass: "Tap the cell with the best stock's expected minus required return. Then tap Check.",
+    cellAnswer: (ref, v) => `Your answer: cell ${ref}, ${v}`,
+    numLabel: 'Expected minus required return, in percent',
+    seeAll: 'See all three stocks',
+    copyBtn: 'Copy to other stocks', copied: 'Copied to the other stocks.', copyNeedRow: "Write the formula in a stock's row first.",
+    copyTyped: 'This formula uses typed numbers. The copy will not change for each stock.',
+    locked: "This cell holds the stock's numbers.",
+    hint: ['Required return = 0.04 + beta × 0.06', 'Gap = expected return − required return'],
+    words: [
+      ['Beta:', "how much a stock swings with the market. 1 is average."],
+      ['Required return:', 'what a stock must pay for its risk.'],
+      ['Security market line:', 'required return for every beta. Above it means cheap.']
+    ],
+    max: {
+      goodNoTrap: 'Highest return, like I said. Beta, schmeta.',
+      goodTrap: 'A lower return? Boring. Fine, it worked.',
+      goodPass: 'Buy nothing? Those returns were huge.',
+      goodNumWrong: 'See? Greek letters are not finance.',
+      poorMax: 'Highest expected return. Beta is just a Greek letter.',
+      poorOther: 'Stocks are stocks. Pick one.',
+      poorPass: 'You passed on a bargain. I never pass.'
+    },
+    why: {
+      goodNoTrap: ["Max's shortcut: chasing return, ignoring risk.", 'It worked this time. The top return also beat its risk.'],
+      goodTrap: ["Max's shortcut: chasing return, ignoring risk.", 'High beta needs a high return. Max skipped that check.'],
+      goodPass: ["Max's shortcut: action bias.", 'Max buys every time, even when no stock beats its risk.'],
+      goodNumWrong: ["Max's shortcut: skipping the math.", 'A good pick still needs a number to prove it.'],
+      poorMax: ["Max's shortcut: chasing return, ignoring risk.", 'A big expected return can still fall below the line.'],
+      poorOther: ["Max's shortcut: trusting a gut feeling.", 'Only expected minus required shows which stock is cheap.'],
+      poorPass: ["Max's shortcut: overconfidence.", 'Max was sure without checking. One stock sat above the line.']
+    },
+    mango: {
+      good: 'Good buy. The club earned more than its risk required.',
+      goodPass: 'No stock beat its risk. The club kept its cash.',
+      goodNumWrong: 'Right stock, but the club needs your number. No trade this time.',
+      missedBest: d => `Stock ${d} sat higher above the line. The club took a worse bet.`,
+      belowBench: 'Too much risk for that return. The club lost its bet.',
+      missedPass: d => `Stock ${d} sat above the line. The club missed it.`
+    }
+  };
+  return standardLevel({
+    id: 14, title: 'Student investment club', short: 'Investment club', unit: 'pct', C: K, L,
+    label: i => `Stock ${NAMES[i]}`,
+    value: alpha,
+    pass: true,
+    belowBench: d => alpha(d) < 0,
+    gen: makeGen({
+      pass: { passOk: s => s <= K.PASS_MAX, investOk: s => s >= K.INVEST_MIN }, PASS_SHARE: K.PASS_SHARE,
+      draw: r => ({ beta: step(r, 0.4, 2.0, 0.1), exp: step(r, 0.04, 0.18, 0.005) }),
+      sigOf: d => d.beta + '-' + d.exp,
+      score: alpha,
+      gapOk: (a, b, sa, sb) => sa - sb >= K.GAP,
+      maxPick: d => argBy(d, x => x.exp),
+      extraOk: d => d.every(x => Math.abs(alpha(x)) <= 0.05)
+    }),
+    head: { A1: 'Stock', B1: 'Beta', C1: 'Expect' },
+    facts: d => [String(d.beta), String(d.exp)],
+    card: d => ({ sub: 'Club pick', lines: [`Beta ${d.beta.toFixed(1)}`, `Expected ${pct0(d.exp)}`], aria: `beta ${d.beta.toFixed(1)}, expected return ${pct0(d.exp)}` }),
+    chips: [{ t: 'Risk-free 4%', v: '0.04' }, { t: 'Market premium 6%', v: '0.06' }],
+    table: rd => ({ head: ['Stock', 'Beta', 'Expected', 'Required', 'Gap'],
+      rows: rd.deals.map((d, i) => [NAMES[i] + (i === rd.best ? ' (best)' : ''), d.beta.toFixed(1), pct0(d.exp), pct(req(d)), pct(alpha(d))]) }),
+    solve: r => `=C${r}-(0.04+B${r}*0.06)`
+  });
+})();
+
+/* =====================================================================
    THE LEVEL LIST (play order). Add new level configs here.
    window.AC_EXTRA_LEVELS lets the automated tests add a practice level.
    ===================================================================== */
-const BUILT = [LEVEL_1, LEVEL_2, LEVEL_3, LEVEL_4, LEVEL_5, LEVEL_6, LEVEL_7];
+const BUILT = [LEVEL_1, LEVEL_2, LEVEL_3, LEVEL_4, LEVEL_5, LEVEL_6, LEVEL_7, LEVEL_8, LEVEL_9, LEVEL_10, LEVEL_11, LEVEL_12, LEVEL_13, LEVEL_14];
 // window.AC_LEVEL_LIMIT (tests only) keeps just the first few levels.
 const LEVELS = BUILT.slice(0, window.AC_LEVEL_LIMIT || BUILT.length).concat(Array.isArray(window.AC_EXTRA_LEVELS) ? window.AC_EXTRA_LEVELS : []);
 
@@ -1117,6 +1738,15 @@ function numberOk(entry, target, unit) {
   const t = unit === 'pct' ? target * 100 : target, floor = { pct: C.TOL_ABS_PP, money: C.TOL_ABS_MONEY, num: C.TOL_ABS_NUM }[unit];
   return Math.abs(entry - t) <= Math.max(floor, C.TOL_REL * Math.abs(t));
 }
+// A percent entry below 1 with no % sign could mean a decimal (0.0095 = 0.95%) or percent points (0.95 = 0.95%). Accept either.
+function entryOk(raw, target, unit) {
+  unit = unit || curUnit();
+  if (numberOk(parseEntry(raw, unit), target, unit)) return true;
+  const s = String(raw == null ? '' : raw).replace(/[,$]/g, '').trim();
+  return unit === 'pct' && /^[+-]?(\d+\.?\d*|\.\d+)$/.test(s) && Math.abs(parseFloat(s)) < 1 && numberOk(parseFloat(s), target, unit);
+}
+// The choice whose answer-column cell holds the number to show (test mode and checks).
+const ansRow = (rd, pick) => LVL.answerRow ? LVL.answerRow(rd, pick) : (pick === 'pass' ? rd.best : pick);
 const showEntry = (v, unit) => { unit = unit || curUnit(); return unit === 'money' ? money2(v) : unit === 'num' ? v.toFixed(2) : v.toFixed(2) + '%'; };
 function scoreFor(rd, pick, numOk, hint) { return isCorrectPick(rd, pick) && numOk ? Math.max(0, C.POINTS - (hint ? C.HINT_COST : 0)) : 0; }
 
@@ -1523,7 +2153,7 @@ function renderDeals() {
   });
 }
 function renderTray() {
-  const chips = LVL.chips || [];
+  const chips = (typeof LVL.chips === 'function' ? LVL.chips(RD) : LVL.chips) || [];
   $('tray').innerHTML = chips.map(c => `<button class="chip" data-v="${c.v}" aria-label="${esc(c.t)}. Tap, then tap a cell to use it.">${esc(c.t)}</button>`).join('');
   $('tray').querySelectorAll('.chip').forEach(ch => ch.onclick = () => tapChip(ch));
 }
@@ -1594,7 +2224,7 @@ function check() {
   if (a.v == null) { $('numMsg').textContent = lv.typing ? L.noNumber : L.cellNone; return; }
   if (lv.lastWrong != null && a.key === lv.lastWrong) return;
   checking = true;
-  const ok = numberOk(a.v, targetFor(RD, lv.pick));
+  const ok = entryOk(a.raw, targetFor(RD, lv.pick));
   lv.tries++;
   if (ok || lv.tries >= C.TRIES) finish(ok);
   else { lv.lastWrong = a.key; save(); renderDecide(); const f = lv.typing ? $('numIn') : $('btnMode'); if (f) f.focus(); }
@@ -1775,9 +2405,9 @@ function testSolve(wrong) {
     if (lv.phase === 'deal') {
       if (!filled) return testFill();
       const p = wrong ? LVL.wrongPick(RD) : correctPick(RD);
-      choose(p); LV.active = answerCol() + ((p === 'pass' ? RD.best : p) + 2); renderSheet(); return;
+      choose(p); LV.active = answerCol() + (ansRow(RD, p) + 2); renderSheet(); return;
     }
-    if (lv.phase === 'number') { lv.typing = false; lv.cellPicked = true; LV.active = answerCol() + ((lv.pick === 'pass' ? RD.best : lv.pick) + 2); renderDecide(); renderSheet(); return check(); }
+    if (lv.phase === 'number') { lv.typing = false; lv.cellPicked = true; LV.active = answerCol() + (ansRow(RD, lv.pick) + 2); renderDecide(); renderSheet(); return check(); }
   }
   if (on('result')) { clearTimeout(holdT); $('btnCont').disabled = false; return $('btnCont').click(); }
   if (on('reflect')) {
@@ -1816,7 +2446,7 @@ function boot() {
 }
 // Test hooks (read-only use in automated checks)
 // AC.C and AC.L are the current level's merged values. AC.LEVELS lists every level config.
-window.AC = { TEST, LEVELS, GAME_C, GAME_L, get C() { return C; }, get L() { return L; }, get LVL() { return LVL; },
+window.AC = { TEST, LEVELS, entryOk, GAME_C, GAME_L, get C() { return C; }, get L() { return L; }, get LVL() { return LVL; },
   POOL: LEVEL_1.POOL, POOL_HI: LEVEL_1.POOL_HI, POOL_LO: LEVEL_1.POOL_LO,
   genRound, correctPick, isCorrectPick, targetFor, parseEntry, numberOk, scoreFor, caseFor, mangoLine,
   evalExpr, shiftRefs, hasRefs, sentences, getState: () => S, getRound: () => RD };
