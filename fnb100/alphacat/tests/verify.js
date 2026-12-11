@@ -497,7 +497,7 @@ async function screenChecks(page, label, opts) {
     ok('test mode: "Do this step right" reaches the results with $40', /\$40 of \$560/.test(rc));
     ok('test mode: the results box says TEST MODE', /TEST MODE: not a valid result/.test(rc));
     const keys = await page.evaluate(() => Object.keys(localStorage));
-    ok('test mode: saved apart from real play', keys.includes('alphacat-v3-test') && !keys.includes('alphacat-v3'));
+    ok('test mode: saved apart from real play', keys.includes('alphacat-save-test') && !keys.includes('alphacat-save'));
     await page.click('#tReset'); await page.waitForSelector('#title.on');
     ok('test mode: Start over clears the test game', (await page.textContent('#btnStart')).trim() === 'Start');
     for (let i = 0; i < 3; i++) await page.click('#tSolve');
@@ -572,6 +572,8 @@ async function screenChecks(page, label, opts) {
     ok('plain numbers: "6.64" and "0.5" read as typed', u.a);
     ok('plain numbers: % and $ are refused', u.b);
     ok('plain numbers: checked within 1% or 0.01', u.c);
+    const neg = await page.evaluate(() => AC.numberOk(-925.61, 925.61, 'money') && AC.numberOk(-6.64, 6.64, 'num') && !AC.numberOk(1000, -1000, 'money') && AC.numberOk(-1000, -1000, 'money'));
+    ok("Excel's minus sign: -925.61 counts for $925.61; a negative answer keeps its sign", neg);
     for (let i = 0; i < 8 && !(await page.$('#result.on')); i++) { await page.click('#tSolve'); await page.waitForTimeout(100); }
     await page.waitForTimeout(1000); await page.click('#btnCont');
     await page.waitForSelector('#intro.on'); await page.click('#btnIntroNext'); await page.click('#btnIntroNext'); await page.waitForSelector('#level.on');
@@ -598,6 +600,17 @@ async function screenChecks(page, label, opts) {
     await page.waitForSelector('#result.on');
     ok('answer type by pick: Plan B percent accepted', /Number: correct/.test(await page.textContent('#rLabels')));
     ok('two choices: no script errors', page.errs.length === 0, page.errs.join(' | '));
+    await page.close();
+  }
+  // 4i. Saves survive updates: a save naming a level that no longer exists resumes at the first unplayed level
+  {
+    const page = await newPage(browser, null, '#test', () => {
+      localStorage.setItem('alphacat-save-test', JSON.stringify({ v: 4, cur: 99, seeds: [], sigs: [], screen: 'level', introStep: 1, lv: { seed: 5, attempt: 1, revealed: [true, true, true], cells: {}, pick: null, phase: 'deal' }, recs: {}, playMs: 1000 }));
+    });
+    await page.waitForTimeout(300);
+    const st = await page.evaluate(() => ({ cur: AC.getState().cur, lv: AC.getState().lv, play: AC.getState().playMs }));
+    ok('saves: a removed level falls back to the first unplayed level, play time kept', st.cur === 1 && st.lv === null && st.play >= 1000);
+    ok('saves: no script errors', page.errs.length === 0, page.errs.join(' | '));
     await page.close();
   }
   // 4f. Endings preview, other sizes, keyboard, single file
