@@ -2,7 +2,7 @@ PASS  math: 100,000 seeds generate a round (failures: 0)
 PASS  math: every round valid and unambiguous, exactly one correct pick
 PASS  math: returns stay within 2%–75% (min 2.90%, max 75.00%)
 PASS  math: Pass rounds 25.0% (target 25%)
-PASS  math: trap share of invest rounds 66.5% (target 66.7%)
+PASS  math: trap share of invest rounds 66.8% (target 66.7%)
 PASS  number: all accepted formats work (46.41, 46.4, 46.41%, 0.4641, 0.464)
 PASS  number: 1% tolerance edges at 46.41% (accept 45.96/46.86/0.46, reject 45.9/46.9/0.45)
 PASS  number: 0.1-point floor at 7.85% (accept 7.76/7.94, reject 7.7/8.0)
@@ -21,11 +21,11 @@ PASS  discriminates: full solver earns the maximum
 PASS  discriminates: careful rounder (8.3%) still earns the maximum
 PASS  discriminates: blind guesser earns about $0
 PASS  discriminates: "Highest-HPR shortcut" reaches the bar about 15% of the time or less, allowing 0.6 point of simulation noise (3.8%)
-PASS  discriminates: "One-deal checker, always invests" reaches the bar about 15% of the time or less, allowing 0.6 point of simulation noise (3.8%)
-PASS  discriminates: "One-deal checker, uses the benchmark" reaches the bar about 15% of the time or less, allowing 0.6 point of simulation noise (15.1%)
-PASS  discriminates: "Avoids Max's deal (biggest gain), guesses among the rest" reaches the bar about 15% of the time or less, allowing 0.6 point of simulation noise (4.1%)
+PASS  discriminates: "One-deal checker, always invests" reaches the bar about 15% of the time or less, allowing 0.6 point of simulation noise (4.0%)
+PASS  discriminates: "One-deal checker, uses the benchmark" reaches the bar about 15% of the time or less, allowing 0.6 point of simulation noise (14.9%)
+PASS  discriminates: "Avoids Max's deal (biggest gain), guesses among the rest" reaches the bar about 15% of the time or less, allowing 0.6 point of simulation noise (3.8%)
 PASS  discriminates: "Does not annualize (uses HPR)" reaches the bar about 15% of the time or less, allowing 0.6 point of simulation noise (0.0%)
-PASS  discriminates: "Simple annualizing (HPR x 12 / months)" reaches the bar about 15% of the time or less, allowing 0.6 point of simulation noise (1.5%)
+PASS  discriminates: "Simple annualizing (HPR x 12 / months)" reaches the bar about 15% of the time or less, allowing 0.6 point of simulation noise (1.4%)
 PASS  discriminates: "Default accepter (always taps the first button)" reaches the bar about 15% of the time or less, allowing 0.6 point of simulation noise (0.0%)
 PASS  start 360x640: no sideways scroll (360 <= 360)
 PASS  start 360x640: tap targets >= 44px
@@ -39,7 +39,7 @@ PASS  intro + Max: every visible line is 15 words or fewer
 PASS  level 360x640 (start): no sideways scroll (360 <= 360)
 PASS  level 360x640 (start): tap targets >= 44px
 PASS  level 360x640 (start): every visible line is 15 words or fewer
-PASS  reading load: level screen about 200 words or fewer (119)
+PASS  reading load: level screen about 200 words or fewer (120)
 PASS  copy button fills all three deals with the right annualized returns
 PASS  keypad never covers the active cell
 PASS  pick confirmation: no sideways scroll (360 <= 360)
@@ -52,7 +52,7 @@ PASS  level 360x640 (number step): every visible line is 15 words or fewer
 PASS  pick: locked once confirmed (no Change pick button)
 PASS  cell answer: the answer box starts empty after the pick (neutral start)
 PASS  cell answer: Check is off until a cell with a number is tapped
-PASS  cell answer: tapping a cell shows it as the answer (Your answer: cell E4, 27.78%)
+PASS  cell answer: tapping a cell shows it as the answer (Your answer: cell E2, 69.00%)
 PASS  result: buttons wait, so fast tapping cannot skip the result
 PASS  result: full solver sees "Pick: good" and "Number: correct" (Pick: goodNumber: correct)
 PASS  result: full solver earns $40 ($40)
@@ -91,11 +91,15 @@ PASS  hint offer: every visible line is 15 words or fewer
 PASS  hint: shows formulas, no answer; correct pick with hint earns $30 ($30)
 PASS  hint: shelf shows 3 of 4 blocks for $30 (3)
 PASS  UI run 4b-0: no script errors
+PASS  pass: wrong Pass names the deal that beat the index fund (Deal B beat the index fund. The bodega missed that money.)
+PASS  UI run 4b-1: no script errors
+PASS  UI run 4b-2: no script errors
+PASS  UI run 4b-3: no script errors
+PASS  UI run 4b-4: no script errors
+PASS  UI run 4b-5: no script errors
 PASS  pass: asks for the best deal's annualized return
 PASS  pass: correct Pass shows the safe-savings consequence and Max's action-bias line
-PASS  UI run 4b-1: no script errors
-PASS  pass: wrong Pass names the deal that beat the index fund (Deal C beat the index fund. The bodega missed that money.)
-PASS  UI run 4b-2: no script errors
+PASS  UI run 4b-6: no script errors
 PASS  pass rounds were reached in UI testing
 PASS  good pick + wrong number: Pick good, Number not correct, $0, bank line (Your number is not correct. This pick earns no points. Right pick, but the bank needs your number. No loan this time.)
 PASS  good pick + wrong number: store follows points (0 blocks)
@@ -104,9 +108,9 @@ PASS  copy: typed numbers show the "will not change" message
 PASS  reload mid-level: same deals, revealed cards, sheet, pick and tries
 PASS  reload mid-level: shows 1 try left after one wrong try
 PASS  UI run 4d: no script errors
-PASS  play time counts while visible (1941 ms after 2.2 s)
-PASS  play time pauses while hidden (1941 -> 1941 over 3.2 s)
-PASS  play time resumes when visible again (1941 -> 3376)
+PASS  play time counts while visible (1949 ms after 2.2 s)
+PASS  play time pauses while hidden (1949 -> 1949 over 3.2 s)
+PASS  play time resumes when visible again (1949 -> 3387)
 PASS  test mode: the test bar appears with #test
 PASS  test mode: "Do this step right" reaches the results with $40
 PASS  test mode: the results box says TEST MODE
@@ -184,46 +188,99 @@ PASS  Level 2 math: 20,000 seeds all give a round
 PASS  Level 2 math: exactly one correct choice in every round
 PASS  Level 2 math: the test-mode formula gives the right number in every round
 PASS  Level 2 math: no other choice's number passes as the right one
-PASS  Level 2 math: trap share 66.8% (target 66.7%)
-PASS  Level 2 math: Pass rounds 25.3% (target 25%)
-PASS  Level 2 cases: every result case has Max, Why and Mango lines (goodNoTrap, goodNumWrong, poorOther, poorPass, poorMax, goodTrap, goodPass)
-PASS  Level 2 personas: Max's shortcut averages $9.9 of $40 (well below the solver's $40)
+PASS  Level 2 math: trap share 66.7% (target 66.7%)
+PASS  Level 2 math: Pass rounds 25.2% (target 25%)
+PASS  Level 2 cases: every result case has Max, Why and Mango lines (poorMax, poorOther, goodPass, goodNumWrong, goodTrap, poorPass, goodNoTrap)
+PASS  Level 2 personas: Max's shortcut averages $10 of $40 (well below the solver's $40)
 PASS  Level 3 math: 20,000 seeds all give a round
 PASS  Level 3 math: exactly one correct choice in every round
 PASS  Level 3 math: the test-mode formula gives the right number in every round
 PASS  Level 3 math: no other choice's number passes as the right one
-PASS  Level 3 math: trap share 66.2% (target 66.7%)
+PASS  Level 3 math: trap share 66.3% (target 66.7%)
 PASS  Level 3 cases: every result case has Max, Why and Mango lines (goodNoTrap, goodNumWrong, poorOther, poorMax, goodTrap)
 PASS  Level 3 personas: Max's shortcut averages $13.5 of $40 (well below the solver's $40)
 PASS  Level 4 math: 20,000 seeds all give a round
 PASS  Level 4 math: exactly one correct choice in every round
 PASS  Level 4 math: the test-mode formula gives the right number in every round
 PASS  Level 4 math: no other choice's number passes as the right one
-PASS  Level 4 math: trap share 66.9% (target 66.7%)
-PASS  Level 4 cases: every result case has Max, Why and Mango lines (poorOther, poorMax, goodTrap, goodNumWrong, goodNoTrap)
-PASS  Level 4 personas: Max's shortcut averages $13.2 of $40 (well below the solver's $40)
+PASS  Level 4 math: trap share 66.4% (target 66.7%)
+PASS  Level 4 cases: every result case has Max, Why and Mango lines (poorOther, goodNoTrap, goodNumWrong, goodTrap, poorMax)
+PASS  Level 4 personas: Max's shortcut averages $13.4 of $40 (well below the solver's $40)
 PASS  Level 5 math: 20,000 seeds all give a round
 PASS  Level 5 math: exactly one correct choice in every round
 PASS  Level 5 math: the test-mode formula gives the right number in every round
 PASS  Level 5 math: no other choice's number passes as the right one
-PASS  Level 5 math: trap share 66.3% (target 66.7%)
-PASS  Level 5 cases: every result case has Max, Why and Mango lines (goodTrap, goodNumWrong, poorMax, poorOther, goodNoTrap)
-PASS  Level 5 personas: Max's shortcut averages $13.5 of $40 (well below the solver's $40)
+PASS  Level 5 math: trap share 66.8% (target 66.7%)
+PASS  Level 5 cases: every result case has Max, Why and Mango lines (poorOther, goodTrap, goodNumWrong, poorMax, goodNoTrap)
+PASS  Level 5 personas: Max's shortcut averages $13.3 of $40 (well below the solver's $40)
 PASS  Level 6 math: 20,000 seeds all give a round
 PASS  Level 6 math: exactly one correct choice in every round
 PASS  Level 6 math: the test-mode formula gives the right number in every round
 PASS  Level 6 math: no other choice's number passes as the right one
-PASS  Level 6 math: trap share 66.7% (target 66.7%)
-PASS  Level 6 cases: every result case has Max, Why and Mango lines (goodTrap, goodNumWrong, poorOther, poorMax, goodNoTrap)
-PASS  Level 6 personas: Max's shortcut averages $13.3 of $40 (well below the solver's $40)
+PASS  Level 6 math: trap share 66.9% (target 66.7%)
+PASS  Level 6 cases: every result case has Max, Why and Mango lines (goodNoTrap, goodNumWrong, poorOther, goodTrap, poorMax)
+PASS  Level 6 personas: Max's shortcut averages $13.2 of $40 (well below the solver's $40)
 PASS  Level 7 math: 20,000 seeds all give a round
 PASS  Level 7 math: exactly one correct choice in every round
 PASS  Level 7 math: the test-mode formula gives the right number in every round
 PASS  Level 7 math: no other choice's number passes as the right one
-PASS  Level 7 math: trap share 66.0% (target 66.7%)
-PASS  Level 7 math: Pass rounds 24.9% (target 25%)
-PASS  Level 7 cases: every result case has Max, Why and Mango lines (goodNoTrap, goodNumWrong, poorOther, poorPass, goodTrap, poorMax, goodPass)
-PASS  Level 7 personas: Max's shortcut averages $10.2 of $40 (well below the solver's $40)
+PASS  Level 7 math: trap share 67.1% (target 66.7%)
+PASS  Level 7 math: Pass rounds 24.4% (target 25%)
+PASS  Level 7 cases: every result case has Max, Why and Mango lines (poorOther, poorMax, goodPass, goodNumWrong, goodTrap, poorPass, goodNoTrap)
+PASS  Level 7 personas: Max's shortcut averages $9.9 of $40 (well below the solver's $40)
+PASS  Level 8 math: 20,000 seeds all give a round
+PASS  Level 8 math: exactly one correct choice in every round
+PASS  Level 8 math: the test-mode formula gives the right number in every round
+PASS  Level 8 math: no other choice's number passes as the right one
+PASS  Level 8 math: trap share 66.2% (target 66.7%)
+PASS  Level 8 cases: every result case has Max, Why and Mango lines (goodTrap, goodNumWrong, poorMax, poorOther, goodNoTrap)
+PASS  Level 8 personas: Max's shortcut averages $13.5 of $40 (well below the solver's $40)
+PASS  Level 9 math: 20,000 seeds all give a round
+PASS  Level 9 math: exactly one correct choice in every round
+PASS  Level 9 math: the test-mode formula gives the right number in every round
+PASS  Level 9 math: no other choice's number passes as the right one
+PASS  Level 9 math: trap share 66.6% (target 66.7%)
+PASS  Level 9 cases: every result case has Max, Why and Mango lines (poorOther, goodNoTrap, goodNumWrong, poorMax, goodTrap)
+PASS  Level 9 personas: Max's shortcut averages $13.4 of $40 (well below the solver's $40)
+PASS  Level 10 math: 20,000 seeds all give a round
+PASS  Level 10 math: exactly one correct choice in every round
+PASS  Level 10 math: the test-mode formula gives the right number in every round
+PASS  Level 10 math: no other choice's number passes as the right one
+PASS  Level 10 math: trap share 66.8% (target 66.7%)
+PASS  Level 10 math: Pass rounds 24.9% (target 25%)
+PASS  Level 10 cases: every result case has Max, Why and Mango lines (poorMax, poorOther, goodTrap, goodNumWrong, poorPass, goodNoTrap, goodPass)
+PASS  Level 10 personas: Max's shortcut averages $10 of $40 (well below the solver's $40)
+PASS  Level 11 math: 20,000 seeds all give a round
+PASS  Level 11 math: exactly one correct choice in every round
+PASS  Level 11 math: the test-mode formula gives the right number in every round
+PASS  Level 11 math: no other choice's number passes as the right one
+PASS  Level 11 math: trap share 66.7% (target 66.7%)
+PASS  Level 11 math: Pass rounds 25.1% (target 25%)
+PASS  Level 11 cases: every result case has Max, Why and Mango lines (poorOther, poorMax, goodPass, goodNumWrong, goodNoTrap, poorPass, goodTrap)
+PASS  Level 11 personas: Max's shortcut averages $10 of $40 (well below the solver's $40)
+PASS  Level 12 math: 20,000 seeds all give a round
+PASS  Level 12 math: exactly one correct choice in every round
+PASS  Level 12 math: the test-mode formula gives the right number in every round
+PASS  Level 12 math: no other choice's number passes as the right one
+PASS  Level 12 math: trap share 66.0% (target 66.7%)
+PASS  Level 12 math: Pass rounds 24.8% (target 25%)
+PASS  Level 12 cases: every result case has Max, Why and Mango lines (goodTrap, goodNumWrong, poorMax, poorOther, poorPass, goodPass, goodNoTrap)
+PASS  Level 12 personas: Max's shortcut averages $10.2 of $40 (well below the solver's $40)
+PASS  Level 13 math: 20,000 seeds all give a round
+PASS  Level 13 math: exactly one correct choice in every round
+PASS  Level 13 math: the test-mode formula gives the right number in every round
+PASS  Level 13 math: no other choice's number passes as the right one
+PASS  Level 13 math: trap share 67.0% (target 66.7%)
+PASS  Level 13 cases: every result case has Max, Why and Mango lines (goodTrap, goodNumWrong, poorOther, poorMax, goodNoTrap)
+PASS  Level 13 personas: Max's shortcut averages $13.2 of $40 (well below the solver's $40)
+PASS  Level 14 math: 20,000 seeds all give a round
+PASS  Level 14 math: exactly one correct choice in every round
+PASS  Level 14 math: the test-mode formula gives the right number in every round
+PASS  Level 14 math: no other choice's number passes as the right one
+PASS  Level 14 math: trap share 67.1% (target 66.7%)
+PASS  Level 14 math: Pass rounds 25.0% (target 25%)
+PASS  Level 14 cases: every result case has Max, Why and Mango lines (poorOther, poorMax, goodPass, goodNumWrong, goodTrap, poorPass, goodNoTrap)
+PASS  Level 14 personas: Max's shortcut averages $9.9 of $40 (well below the solver's $40)
 PASS  Level 1 · E-bike repair shop: no sideways scroll (360 <= 360)
 PASS  Level 1 · E-bike repair shop: tap targets >= 44px
 PASS  Level 1 · E-bike repair shop: every visible line is 15 words or fewer
@@ -245,8 +302,29 @@ PASS  Level 6 · Financial aid office: every visible line is 15 words or fewer
 PASS  Level 7 · Money transfer shop: no sideways scroll (360 <= 360)
 PASS  Level 7 · Money transfer shop: tap targets >= 44px
 PASS  Level 7 · Money transfer shop: every visible line is 15 words or fewer
-PASS  full game: test mode plays all 7 levels to the results
-PASS  full game: total $280 of $560 with 7 tiles right
+PASS  Level 8 · Community bank: no sideways scroll (360 <= 360)
+PASS  Level 8 · Community bank: tap targets >= 44px
+PASS  Level 8 · Community bank: every visible line is 15 words or fewer
+PASS  Level 9 · Mango's bodega: no sideways scroll (360 <= 360)
+PASS  Level 9 · Mango's bodega: tap targets >= 44px
+PASS  Level 9 · Mango's bodega: every visible line is 15 words or fewer
+PASS  Level 10 · Bond desk: no sideways scroll (360 <= 360)
+PASS  Level 10 · Bond desk: tap targets >= 44px
+PASS  Level 10 · Bond desk: every visible line is 15 words or fewer
+PASS  Level 11 · City budget office: no sideways scroll (360 <= 360)
+PASS  Level 11 · City budget office: tap targets >= 44px
+PASS  Level 11 · City budget office: every visible line is 15 words or fewer
+PASS  Level 12 · Stock exchange: no sideways scroll (360 <= 360)
+PASS  Level 12 · Stock exchange: tap targets >= 44px
+PASS  Level 12 · Stock exchange: every visible line is 15 words or fewer
+PASS  Level 13 · Kitchen table: no sideways scroll (360 <= 360)
+PASS  Level 13 · Kitchen table: tap targets >= 44px
+PASS  Level 13 · Kitchen table: every visible line is 15 words or fewer
+PASS  Level 14 · Investment club: no sideways scroll (360 <= 360)
+PASS  Level 14 · Investment club: tap targets >= 44px
+PASS  Level 14 · Investment club: every visible line is 15 words or fewer
+PASS  full game: test mode plays all 14 levels to the results
+PASS  full game: total $560 of $560 with 14 tiles right
 PASS  full game: no script errors
 PASS  full game: wrong picks everywhere still finish, with $0
 PASS  full game (wrong picks): no script errors
@@ -278,9 +356,37 @@ PASS  Level 7 by hand: right work earns a good pick and a correct number
 PASS  Level 7 result: no sideways scroll (360 <= 360)
 PASS  Level 7 result: tap targets >= 44px
 PASS  Level 7 result: every visible line is 15 words or fewer
+PASS  Level 8 by hand: right work earns a good pick and a correct number
+PASS  Level 8 result: no sideways scroll (360 <= 360)
+PASS  Level 8 result: tap targets >= 44px
+PASS  Level 8 result: every visible line is 15 words or fewer
+PASS  Level 9 by hand: right work earns a good pick and a correct number
+PASS  Level 9 result: no sideways scroll (360 <= 360)
+PASS  Level 9 result: tap targets >= 44px
+PASS  Level 9 result: every visible line is 15 words or fewer
+PASS  Level 10 by hand: right work earns a good pick and a correct number
+PASS  Level 10 result: no sideways scroll (360 <= 360)
+PASS  Level 10 result: tap targets >= 44px
+PASS  Level 10 result: every visible line is 15 words or fewer
+PASS  Level 11 by hand: right work earns a good pick and a correct number
+PASS  Level 11 result: no sideways scroll (360 <= 360)
+PASS  Level 11 result: tap targets >= 44px
+PASS  Level 11 result: every visible line is 15 words or fewer
+PASS  Level 12 by hand: right work earns a good pick and a correct number
+PASS  Level 12 result: no sideways scroll (360 <= 360)
+PASS  Level 12 result: tap targets >= 44px
+PASS  Level 12 result: every visible line is 15 words or fewer
+PASS  Level 13 by hand: right work earns a good pick and a correct number
+PASS  Level 13 result: no sideways scroll (360 <= 360)
+PASS  Level 13 result: tap targets >= 44px
+PASS  Level 13 result: every visible line is 15 words or fewer
+PASS  Level 14 by hand: right work earns a good pick and a correct number
+PASS  Level 14 result: no sideways scroll (360 <= 360)
+PASS  Level 14 result: tap targets >= 44px
+PASS  Level 14 result: every visible line is 15 words or fewer
 PASS  level screens: no script errors
 
-281 of 281 passed
+387 of 387 passed
 
 Notes
 Deal pool: 294 possible deals; 241 can lead an invest round; only 28 can appear in Pass rounds.
@@ -290,20 +396,27 @@ Persona | correct picks | avg per level | avg of $560 | reaches $280 bar
 Full solver | 100% | $40.0 | $560 | 100.0%
 Full solver who buys the hint | 100% | $30.0 | $420 | 100.0%
 Careful, rounds HPR to 8.3% first | 100% | $40.0 | $560 | 100.0%
-Rounds HPR to a whole percent first | 100% | $20.8 | $291 | 66.3%
-Simple annualizing (HPR x 12 / months) | 90% | $8.2 | $115 | 1.5%
+Rounds HPR to a whole percent first | 100% | $20.8 | $291 | 66.4%
+Simple annualizing (HPR x 12 / months) | 90% | $8.3 | $116 | 1.4%
 Does not annualize (uses HPR) | 27% | $2.3 | $32 | 0.0%
 Highest-HPR shortcut | 25% | $10.0 | $140 | 3.8%
-One-deal checker, always invests | 25% | $10.0 | $140 | 3.8%
-One-deal checker, uses the benchmark | 50% | $13.3 | $186 | 15.1%
-Avoids Max's deal (biggest gain), guesses among the rest | 25% | $10.0 | $140 | 4.1%
+One-deal checker, always invests | 25% | $10.0 | $141 | 4.0%
+One-deal checker, uses the benchmark | 50% | $13.3 | $186 | 14.9%
+Avoids Max's deal (biggest gain), guesses among the rest | 25% | $10.0 | $140 | 3.8%
 Blind guesser / fast tapper | 25% | $0.1 | $1 | 0.0%
 Default accepter (always taps the first button) | 25% | $0.1 | $2 | 0.0%
-Reading load: level screen has about 119 words outside the sheet and keypad (target about 200).
+Reading load: level screen has about 120 words outside the sheet and keypad (target about 200).
 Results box height at 360px wide: 596 px (one phone screen is about 640 px).
 Level 2 (Catering company, Brooklyn): Max's shortcut gets the pick right 25% of the time; a full solver earns $40.
 Level 3 (Credit union, the Bronx): Max's shortcut gets the pick right 34% of the time; a full solver earns $40.
-Level 4 (Bank branch, Staten Island): Max's shortcut gets the pick right 33% of the time; a full solver earns $40.
-Level 5 (Bank headquarters, Manhattan): Max's shortcut gets the pick right 34% of the time; a full solver earns $40.
+Level 4 (Bank branch, Staten Island): Max's shortcut gets the pick right 34% of the time; a full solver earns $40.
+Level 5 (Bank headquarters, Manhattan): Max's shortcut gets the pick right 33% of the time; a full solver earns $40.
 Level 6 (Financial aid office, Manhattan): Max's shortcut gets the pick right 33% of the time; a full solver earns $40.
-Level 7 (Money transfer shop, the Bronx): Max's shortcut gets the pick right 26% of the time; a full solver earns $40.
+Level 7 (Money transfer shop, the Bronx): Max's shortcut gets the pick right 25% of the time; a full solver earns $40.
+Level 8 (Community bank, Queens): Max's shortcut gets the pick right 34% of the time; a full solver earns $40.
+Level 9 (Mango's bodega, Brooklyn): Max's shortcut gets the pick right 34% of the time; a full solver earns $40.
+Level 10 (Bond desk, Wall Street): Max's shortcut gets the pick right 25% of the time; a full solver earns $40.
+Level 11 (City budget office, Manhattan): Max's shortcut gets the pick right 25% of the time; a full solver earns $40.
+Level 12 (New York Stock Exchange): Max's shortcut gets the pick right 26% of the time; a full solver earns $40.
+Level 13 (Family kitchen table, Queens): Max's shortcut gets the pick right 33% of the time; a full solver earns $40.
+Level 14 (Student investment club): Max's shortcut gets the pick right 25% of the time; a full solver earns $40.
