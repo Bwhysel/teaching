@@ -1,8 +1,8 @@
 PASS  math: 100,000 seeds generate a round (failures: 0)
 PASS  math: every round valid and unambiguous, exactly one correct pick
 PASS  math: returns stay within 2%–75% (min 2.90%, max 75.00%)
-PASS  math: Pass rounds 25.1% (target 25%)
-PASS  math: trap share of invest rounds 66.8% (target 66.7%)
+PASS  math: Pass rounds 25.0% (target 25%)
+PASS  math: trap share of invest rounds 66.7% (target 66.7%)
 PASS  number: all accepted formats work (46.41, 46.4, 46.41%, 0.4641, 0.464)
 PASS  number: 1% tolerance edges at 46.41% (accept 45.96/46.86/0.46, reject 45.9/46.9/0.45)
 PASS  number: 0.1-point floor at 7.85% (accept 7.76/7.94, reject 7.7/8.0)
@@ -20,13 +20,13 @@ PASS  no on-screen line mentions luck or alpha
 PASS  discriminates: full solver earns the maximum
 PASS  discriminates: careful rounder (8.3%) still earns the maximum
 PASS  discriminates: blind guesser earns about $0
-PASS  discriminates: "Highest-HPR shortcut" reaches the bar at most 15% of the time (3.7%)
-PASS  discriminates: "One-deal checker, always invests" reaches the bar at most 15% of the time (3.7%)
-PASS  discriminates: "One-deal checker, uses the benchmark" reaches the bar at most 15% of the time (14.7%)
-PASS  discriminates: "Avoids Max's deal (biggest gain), guesses among the rest" reaches the bar at most 15% of the time (3.9%)
-PASS  discriminates: "Does not annualize (uses HPR)" reaches the bar at most 15% of the time (0.0%)
-PASS  discriminates: "Simple annualizing (HPR x 12 / months)" reaches the bar at most 15% of the time (1.4%)
-PASS  discriminates: "Default accepter (always taps the first button)" reaches the bar at most 15% of the time (0.0%)
+PASS  discriminates: "Highest-HPR shortcut" reaches the bar about 15% of the time or less, allowing 0.6 point of simulation noise (3.9%)
+PASS  discriminates: "One-deal checker, always invests" reaches the bar about 15% of the time or less, allowing 0.6 point of simulation noise (3.5%)
+PASS  discriminates: "One-deal checker, uses the benchmark" reaches the bar about 15% of the time or less, allowing 0.6 point of simulation noise (14.5%)
+PASS  discriminates: "Avoids Max's deal (biggest gain), guesses among the rest" reaches the bar about 15% of the time or less, allowing 0.6 point of simulation noise (3.7%)
+PASS  discriminates: "Does not annualize (uses HPR)" reaches the bar about 15% of the time or less, allowing 0.6 point of simulation noise (0.0%)
+PASS  discriminates: "Simple annualizing (HPR x 12 / months)" reaches the bar about 15% of the time or less, allowing 0.6 point of simulation noise (1.4%)
+PASS  discriminates: "Default accepter (always taps the first button)" reaches the bar about 15% of the time or less, allowing 0.6 point of simulation noise (0.0%)
 PASS  start 360x640: no sideways scroll (360 <= 360)
 PASS  start 360x640: tap targets >= 44px
 PASS  start 360x640: every visible line is 15 words or fewer
@@ -50,7 +50,9 @@ PASS  level 360x640 (number step): no sideways scroll (360 <= 360)
 PASS  level 360x640 (number step): tap targets >= 44px
 PASS  level 360x640 (number step): every visible line is 15 words or fewer
 PASS  pick: locked once confirmed (no Change pick button)
-PASS  Send cell copies the sheet value into the answer box
+PASS  cell answer: the answer box starts empty after the pick (neutral start)
+PASS  cell answer: Check is off until a cell with a number is tapped
+PASS  cell answer: tapping a cell shows it as the answer (Your answer: cell E4, 71.71%)
 PASS  result: buttons wait, so fast tapping cannot skip the result
 PASS  result: full solver sees "Pick: good" and "Number: correct" (Pick: goodNumber: correct)
 PASS  result: full solver earns $40 ($40)
@@ -102,9 +104,18 @@ PASS  copy: typed numbers show the "will not change" message
 PASS  reload mid-level: same deals, revealed cards, sheet, pick and tries
 PASS  reload mid-level: shows 1 try left after one wrong try
 PASS  UI run 4d: no script errors
-PASS  play time counts while visible (1935 ms after 2.2 s)
-PASS  play time pauses while hidden (1935 -> 1935 over 3.2 s)
-PASS  play time resumes when visible again (1935 -> 3370)
+PASS  play time counts while visible (1939 ms after 2.2 s)
+PASS  play time pauses while hidden (1939 -> 1939 over 3.2 s)
+PASS  play time resumes when visible again (1939 -> 3366)
+PASS  test mode: the test bar appears with #test
+PASS  test mode: "Do this step right" reaches the results with $40
+PASS  test mode: the results box says TEST MODE
+PASS  test mode: saved apart from real play
+PASS  test mode: Start over clears the test game
+PASS  test mode: "Pick wrong" gives a poor pick
+PASS  test mode: Win ending button works
+PASS  test mode: no script errors
+PASS  student mode: no test bar
 PASS  ?preview=win shows the win ending as plain text
 PASS  ending win: no sideways scroll (360 <= 360)
 PASS  ending win: tap targets >= 44px
@@ -136,7 +147,7 @@ PASS  no art: no <svg>, <img> or audio in the file
 PASS  no text highlighting: user-select none on body
 PASS  every written line is 15 words or fewer
 
-137 of 137 passed
+148 of 148 passed
 
 Notes
 Deal pool: 294 possible deals; 241 can lead an invest round; only 28 can appear in Pass rounds.
@@ -146,13 +157,13 @@ Persona | correct picks | avg per level | avg of $560 | reaches $280 bar
 Full solver | 100% | $40.0 | $560 | 100.0%
 Full solver who buys the hint | 100% | $30.0 | $420 | 100.0%
 Careful, rounds HPR to 8.3% first | 100% | $40.0 | $560 | 100.0%
-Rounds HPR to a whole percent first | 100% | $20.8 | $291 | 66.6%
-Simple annualizing (HPR x 12 / months) | 90% | $8.2 | $115 | 1.4%
+Rounds HPR to a whole percent first | 100% | $20.8 | $291 | 66.1%
+Simple annualizing (HPR x 12 / months) | 90% | $8.3 | $116 | 1.4%
 Does not annualize (uses HPR) | 27% | $2.3 | $32 | 0.0%
-Highest-HPR shortcut | 25% | $10.0 | $140 | 3.7%
-One-deal checker, always invests | 25% | $10.0 | $140 | 3.7%
-One-deal checker, uses the benchmark | 50% | $13.3 | $186 | 14.7%
-Avoids Max's deal (biggest gain), guesses among the rest | 25% | $10.0 | $140 | 3.9%
+Highest-HPR shortcut | 25% | $10.0 | $140 | 3.9%
+One-deal checker, always invests | 25% | $10.0 | $139 | 3.5%
+One-deal checker, uses the benchmark | 50% | $13.2 | $185 | 14.5%
+Avoids Max's deal (biggest gain), guesses among the rest | 25% | $10.0 | $140 | 3.7%
 Blind guesser / fast tapper | 25% | $0.1 | $1 | 0.0%
 Default accepter (always taps the first button) | 25% | $0.1 | $2 | 0.0%
 Reading load: level screen has about 119 words outside the sheet and keypad (target about 200).

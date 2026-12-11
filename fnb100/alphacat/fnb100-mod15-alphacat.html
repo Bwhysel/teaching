@@ -76,6 +76,12 @@ h1:focus, h2:focus { outline: none; }
 .numbox input { width: 7em; border: none; outline: none; font-size: 18px; min-height: 44px; background: none; font-variant-numeric: tabular-nums; }
 .numbox span { font-weight: 800; font-size: 18px; }
 .msg { font-weight: 700; color: var(--red); min-height: 1em; }
+.cellans { font-weight: 800; font-size: 17px; font-variant-numeric: tabular-nums; border: 2px dashed var(--teal); border-radius: 8px; padding: 8px 10px; background: #e6f4f2; }
+.testbar { position: fixed; left: 0; right: 0; bottom: 0; z-index: 15; background: #3b2a5c; color: #fff; padding: 6px 8px; display: flex; gap: 6px; flex-wrap: wrap; align-items: center; font-size: 13px; }
+.testbar b { margin-right: 4px; }
+.testbar button { min-height: 44px; min-width: 44px; border: 2px solid #fff; border-radius: 8px; background: #6b4fa0; color: #fff; font-weight: 700; font-size: 14px; padding: 4px 10px; }
+body.testing { padding-bottom: 120px; }
+.testflag { color: var(--red); font-weight: 900; }
 
 /* Sheet */
 .fbar { display: flex; align-items: center; gap: 6px; border: 2px solid var(--ink); border-radius: 6px; background: var(--card); min-height: 38px; padding: 2px 8px; font-variant-numeric: tabular-nums; }
@@ -319,6 +325,12 @@ const L = {
   askChosen: d => `Type the annualized return of Deal ${d}.`,
   askPass: 'Type the annualized return of the best deal.',
   round2: 'Round to 2 decimals.',
+  tapChosen: d => `Tap the cell with Deal ${d}'s annualized return. Then tap Check.`,
+  tapPass: "Tap the cell with the best deal's annualized return. Then tap Check.",
+  cellAnswer: (ref, v) => `Your answer: cell ${ref}, ${v}`,
+  cellNone: 'Tap a sheet cell that shows a number.',
+  typeInstead: 'Type it instead',
+  useCell: 'Use a sheet cell instead',
   triesLeft: n => n === 1 ? '1 try left' : `${n} tries left`,
   wrong1: 'Not yet. Check the formula. You have one more try.',
   wrong2: 'Your number is not correct. This pick earns no points.',
@@ -616,16 +628,20 @@ function evalExpr(formula, cells) { const s = makeSheet(Object.assign({}, cells 
    ===================================================================== */
 const Q = new URLSearchParams(location.search);
 const PREVIEW = ['win', 'lose'].includes(Q.get('preview')) ? Q.get('preview') : null;
+const FORCE_TEST = false; // Brett's test copy sets this to true
+// Test mode (for Brett): a bar that fills in correct work step by step. Saved separately, and every result says TEST MODE.
+const TEST = FORCE_TEST || location.hash === '#test' || Q.get('test') === '1';
+const STORE = C.STORE_KEY + (TEST ? '-test' : '');
 function freshState() {
   return { v: 2, seeds: [], sigs: [], screen: 'title', introStep: 0, guideDone: false, hintUsed: false, replaysUsed: 0,
     lv: null, rec: null, playMs: 0, timing: false, reflection: '', reflDone: false, name: '', rating: 0, comment: '', resultsSeen: false };
 }
 let S = freshState(), storageOk = true;
 function load() {
-  try { const raw = localStorage.getItem(C.STORE_KEY); if (raw) { const o = JSON.parse(raw); if (o && o.v === 2) S = Object.assign(freshState(), o); } }
+  try { const raw = localStorage.getItem(STORE); if (raw) { const o = JSON.parse(raw); if (o && o.v === 2) S = Object.assign(freshState(), o); } }
   catch (e) { storageOk = false; }
 }
-function save() { if (PREVIEW) return; try { localStorage.setItem(C.STORE_KEY, JSON.stringify(S)); } catch (e) { storageOk = false; } }
+function save() { if (PREVIEW) return; try { localStorage.setItem(STORE, JSON.stringify(S)); } catch (e) { storageOk = false; } }
 function newRound() {
   for (let k = 0; k < 1000; k++) {
     const s = crypto.getRandomValues(new Uint32Array(1))[0] >>> 0;
@@ -715,6 +731,7 @@ function renderSheet() {
   $('fName').textContent = LV.active;
   const tx = $('fText'); tx.textContent = LV.editing ? LV.buf : raw; tx.classList.toggle('editing', LV.editing);
   if (ctx.circ) $('sheetMsg').textContent = L.circ;
+  renderCellAns(); syncCheck();
 }
 function sheetMsg(t) { $('sheetMsg').textContent = t || ''; }
 function pointMode() { return LV.editing && LV.buf[0] === '=' && /[=+\-*/^(,:]$/.test(LV.buf); }
@@ -727,6 +744,7 @@ function tapCell(ref) {
   }
   if (pointMode()) { LV.buf += ref; renderSheet(); return; }
   if (LV.editing && !commit()) return;
+  if (S.lv.phase === 'number' && !S.lv.cellPicked) { S.lv.cellPicked = true; save(); }
   LV.active = ref; renderSheet();
 }
 function clearArmed() { document.querySelectorAll('.chip.armed').forEach(c => c.classList.remove('armed')); }
@@ -842,26 +860,41 @@ function renderDecide() {
     return;
   }
   const chosen = lv.pick === 'pass' ? 'You chose Pass.' : `You chose Deal ${NAMES[lv.pick]}.`;
-  d.innerHTML = `<h2>${chosen}</h2><p>${esc(lv.pick === 'pass' ? L.askPass : L.askChosen(NAMES[lv.pick]))}</p>
-    <p class="muted">${L.round2}</p>
-    <div class="numrow"><label class="numbox"><span class="sr">Annualized return, in percent</span><input id="numIn" inputmode="decimal" autocomplete="off" value="${esc(lv.entry)}"><span aria-hidden="true">%</span></label>
-    <button class="btn" id="btnSend" aria-label="Send the selected sheet cell to the answer">Send cell</button>
-    <button class="btn primary" id="btnCheck">Check</button></div>
+  const pass = lv.pick === 'pass', typing = !!lv.typing;
+  const ask = typing ? (pass ? L.askPass : L.askChosen(NAMES[lv.pick])) : (pass ? L.tapPass : L.tapChosen(NAMES[lv.pick]));
+  d.innerHTML = `<h2>${chosen}</h2><p>${esc(ask)}</p>` +
+    (typing
+      ? `<p class="muted">${L.round2}</p><div class="numrow"><label class="numbox"><span class="sr">Annualized return, in percent</span><input id="numIn" inputmode="decimal" autocomplete="off" value="${esc(lv.entry)}"><span aria-hidden="true">%</span></label></div>`
+      : `<p class="cellans" id="cellAns" aria-live="polite"></p>`) +
+    `<div class="numrow"><button class="btn primary" id="btnCheck">Check</button><button class="ghost" id="btnMode">${typing ? L.useCell : L.typeInstead}</button></div>
     <p class="muted">${L.triesLeft(C.TRIES - lv.tries)}</p>
-    <p class="msg" id="numMsg">${lv.tries > 0 ? esc(L.wrong1) : ''}</p>
-`;
-  const inp = $('numIn');
-  const sync = () => { $('btnCheck').disabled = lv.lastWrong != null && inp.value.trim() === lv.lastWrong; };
-  inp.oninput = () => { lv.entry = inp.value; save(); sync(); };
-  inp.onkeydown = e => { if (e.key === 'Enter') { e.preventDefault(); check(); } };
-  $('btnSend').onclick = () => {
-    if (LV.editing && !commit()) return;
-    const v = sheetCtx().value(LV.active);
-    if (typeof v !== 'number') { $('numMsg').textContent = L.sendNeedNumber; return; }
-    inp.value = String(parseFloat(v.toPrecision(10))); lv.entry = inp.value; save(); sync();
-  };
+    <p class="msg" id="numMsg">${lv.tries > 0 ? esc(L.wrong1) : ''}</p>`;
+  if (typing) {
+    const inp = $('numIn');
+    inp.oninput = () => { lv.entry = inp.value; save(); syncCheck(); };
+    inp.onkeydown = e => { if (e.key === 'Enter') { e.preventDefault(); check(); } };
+  }
+  $('btnMode').onclick = () => { lv.typing = !lv.typing; save(); renderDecide(); const f = lv.typing ? $('numIn') : $('btnCheck'); if (f) f.focus(); };
   $('btnCheck').onclick = check;
-  sync();
+  renderCellAns(); syncCheck();
+}
+// What the student is about to submit: a sheet cell (default) or a typed number.
+function currentAnswer() {
+  const lv = S.lv;
+  if (lv.typing) { const raw = ($('numIn') ? $('numIn').value : lv.entry || '').trim(); return { raw, v: parseEntry(raw), key: 'T:' + raw }; }
+  if (!lv.cellPicked) return { raw: '', v: null, key: null, ref: null };
+  const cv = sheetCtx().value(LV.active);
+  if (typeof cv !== 'number' || !isFinite(cv)) return { raw: '', v: null, key: null, ref: LV.active };
+  const raw = String(cv); return { raw, v: parseEntry(raw), key: 'C:' + LV.active + ':' + raw, ref: LV.active };
+}
+function renderCellAns() {
+  const el = $('cellAns'); if (!el || !S.lv || S.lv.phase !== 'number' || S.lv.typing) return;
+  const a = currentAnswer();
+  el.textContent = a.v == null ? L.cellNone : L.cellAnswer(a.ref, a.v.toFixed(2) + '%');
+}
+function syncCheck() {
+  const b = $('btnCheck'); if (!b || !S.lv || S.lv.phase !== 'number') return;
+  const a = currentAnswer(); b.disabled = a.v == null || (S.lv.lastWrong != null && a.key === S.lv.lastWrong);
 }
 // The pick is final once confirmed: the next screen names "annualized return", so changing the pick would give away the trap.
 function confirmPick(p, opener) {
@@ -873,20 +906,21 @@ function confirmPick(p, opener) {
 }
 function choose(p) {
   if (S.lv.phase !== 'deal') return;
-  S.lv.pick = p; S.lv.phase = 'number'; S.guideDone = true; save(); renderGuide(); renderDecide();
+  S.lv.pick = p; S.lv.phase = 'number'; S.lv.cellPicked = false; S.guideDone = true; save(); renderGuide(); renderDecide();
   const inp = $('numIn'); if (inp) inp.focus({ preventScroll: true });
 }
 let checking = false;
 function check() {
   const lv = S.lv; if (checking || lv.phase !== 'number') return;
-  const inp = $('numIn'), raw = inp.value.trim(), v = parseEntry(raw);
-  if (v == null) { $('numMsg').textContent = L.noNumber; return; }
-  if (lv.lastWrong != null && raw === lv.lastWrong) return;
+  if (!lv.typing && LV.editing && !commit()) return;
+  const a = currentAnswer();
+  if (a.v == null) { $('numMsg').textContent = lv.typing ? L.noNumber : L.cellNone; return; }
+  if (lv.lastWrong != null && a.key === lv.lastWrong) return;
   checking = true;
-  const ok = numberOk(v, targetFor(RD, lv.pick));
+  const ok = numberOk(a.v, targetFor(RD, lv.pick));
   lv.tries++;
   if (ok || lv.tries >= C.TRIES) finish(ok);
-  else { lv.lastWrong = raw; save(); renderDecide(); $('numIn').focus(); }
+  else { lv.lastWrong = a.key; save(); renderDecide(); const f = lv.typing ? $('numIn') : $('btnMode'); if (f) f.focus(); }
   checking = false;
 }
 function finish(ok) {
@@ -979,6 +1013,7 @@ function renderReceipt() {
   }).join('');
   const d = new Date();
   $('receipt').innerHTML = `
+    ${TEST ? '<div class="testflag">TEST MODE: not a valid result</div>' : ''}
     <div class="kv"><span id="rcName">${esc(S.name || 'Name: —')}</span><b>${d.toLocaleDateString('en-US', { year: 'numeric', month: 'short', day: 'numeric' })}</b></div>
     <div><div class="muted">Total points</div><div class="score">${money(total)} of ${money(C.MAX_POINTS)}</div><div>${esc(L.comment[total] || L.comment[0])}</div></div>
     <div class="tiles" role="list" aria-label="Levels">${tiles}</div>
@@ -1032,7 +1067,49 @@ function resume() {
   if (S.lv) return showLevel();
   showIntro();
 }
+function testFill() {
+  S.lv.revealed = [true, true, true];
+  for (let r = 2; r <= 4; r++) S.lv.cells['E' + r] = `=(C${r}/B${r})^(12/D${r})-1`;
+  S.lv.copied = true; LV.editing = false; LV.buf = ''; save(); showLevel();
+}
+function testSolve(wrong) {
+  const on = id => $(id).classList.contains('on');
+  if (on('ovl')) closeOverlay();
+  if (on('title')) return $('btnStart').click();
+  if (on('intro')) return $('btnIntroNext').click();
+  if (on('level')) {
+    const lv = S.lv, filled = lv.revealed.every(Boolean) && (lv.cells.E2 || '')[0] === '=';
+    if (lv.phase === 'deal') {
+      if (!filled) return testFill();
+      const right = correctPick(RD);
+      const p = wrong ? (right === 'pass' ? RD.hi : (right === RD.hi ? 'pass' : RD.hi)) : right;
+      choose(p); LV.active = 'E' + ((p === 'pass' ? RD.best : p) + 2); renderSheet(); return;
+    }
+    if (lv.phase === 'number') { lv.typing = false; lv.cellPicked = true; LV.active = 'E' + ((lv.pick === 'pass' ? RD.best : lv.pick) + 2); renderDecide(); renderSheet(); return check(); }
+  }
+  if (on('result')) { clearTimeout(holdT); $('btnCont').disabled = false; return $('btnCont').click(); }
+  if (on('reflect')) {
+    $('reflText').value = 'Test reflection one is here. Test reflection two is here.';
+    $('reflText').dispatchEvent(new Event('input')); return $('btnReflDone').click();
+  }
+}
+function testEnding(v) {
+  const e = v === 'win' ? L.endWin : L.endLose;
+  $('eH').textContent = e[0]; $('e1').textContent = e[1]; $('e2').textContent = e[2]; $('e3').textContent = L.gradeLine; show('ending');
+}
+function testBar() {
+  document.body.classList.add('testing');
+  const bar = document.createElement('div'); bar.className = 'testbar'; bar.setAttribute('role', 'region'); bar.setAttribute('aria-label', 'Test mode');
+  bar.innerHTML = '<b>TEST MODE</b><button id="tSolve">Do this step right</button><button id="tWrong">Pick wrong</button><button id="tReset">Start over</button><button id="tWin">Win ending</button><button id="tLose">Lose ending</button>';
+  document.body.appendChild(bar);
+  $('tSolve').onclick = () => testSolve(false);
+  $('tWrong').onclick = () => testSolve(true);
+  $('tReset').onclick = () => { try { localStorage.removeItem(STORE); } catch (e) {} location.reload(); };
+  $('tWin').onclick = () => testEnding('win');
+  $('tLose').onclick = () => testEnding('lose');
+}
 function boot() {
+  if (TEST) testBar();
   $('story1').textContent = L.story1; $('story2').textContent = L.story2; $('mangoHelp').textContent = L.mangoHelp;
   if (PREVIEW) {
     const e = PREVIEW === 'win' ? L.endWin : L.endLose;
@@ -1046,7 +1123,7 @@ function boot() {
   show('title');
 }
 // Test hooks (read-only use in automated checks)
-window.AC = { C, L, POOL, POOL_HI, POOL_LO, genRound, correctPick, isCorrectPick, targetFor, parseEntry, numberOk, scoreFor, caseFor, mangoLine,
+window.AC = { TEST, C, L, POOL, POOL_HI, POOL_LO, genRound, correctPick, isCorrectPick, targetFor, parseEntry, numberOk, scoreFor, caseFor, mangoLine,
   evalExpr, shiftRefs, hasRefs, sentences, getState: () => S, getRound: () => RD };
 boot();
 </script>
