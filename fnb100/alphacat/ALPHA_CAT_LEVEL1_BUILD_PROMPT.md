@@ -104,7 +104,7 @@ Completion means at least two sentences. It cannot be skipped by accident.
 - **14 level tiles** (two rows of 7): right or wrong, hint used (H), replay used (R). Tiles 2 to 14 say "not built yet." Tiles replace a 14-row table so the whole box fits one phone screenshot.
 - **Total points** out of $560, and the ending shown.
 - **Play time** (counted only while the page is visible) and replays.
-- One line saying the grade comes from points and does not depend on the ending.
+- **No grade language** (Brett decided Dec 11, matching the design system). Do not tell students how points become a grade.
 - A **1 to 5 star rating** and an **optional comment**, entered above the box and shown inside it.
 - The reflection text and the instruction to screenshot the box and submit it.
 - **The box students screenshot must fit one phone screen (about 640 px tall at 360 px wide).**

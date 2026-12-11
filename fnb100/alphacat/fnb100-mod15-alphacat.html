@@ -383,7 +383,6 @@ const L = {
   refl: ['Think of a real money choice, such as a loan, savings, or a purchase.',
          'How could annualized return help you compare your choices?', 'Write 2 or 3 sentences.'],
   reflNeed: n => n >= 2 ? 'Thank you.' : `Write at least 2 sentences. You have ${n}.`,
-  gradeLine: 'Your grade comes from your points. It does not depend on the ending.',
   shotLine: 'Take a screenshot of the box below. Submit it in Brightspace.',
   legend: '✓ right, ✗ wrong, H hint, R replay, – not built yet',
   shotSteps: [['iPhone:', 'press the side button and volume up together.'], ['Android:', 'press power and volume down together.'],
@@ -1023,7 +1022,6 @@ function renderReceipt() {
     <div class="kv"><span>Replays used</span><b>${S.replaysUsed}</b></div>
     <div class="kv"><span>Rating</span><b id="rcStars">${S.rating ? '★'.repeat(S.rating) + '☆'.repeat(5 - S.rating) : '—'}</b></div>
     <div class="small" id="rcComment">${S.comment ? 'Comment: ' + esc(S.comment) : ''}</div>
-    <div class="small">${esc(L.gradeLine)}</div>
     <div><div class="muted">Your reflection</div><div class="refl">${esc(S.reflection || '—')}</div></div>`;
 }
 function showResults() {
@@ -1095,7 +1093,7 @@ function testSolve(wrong) {
 }
 function testEnding(v) {
   const e = v === 'win' ? L.endWin : L.endLose;
-  $('eH').textContent = e[0]; $('e1').textContent = e[1]; $('e2').textContent = e[2]; $('e3').textContent = L.gradeLine; show('ending');
+  $('eH').textContent = e[0]; $('e1').textContent = e[1]; $('e2').textContent = e[2]; show('ending');
 }
 function testBar() {
   document.body.classList.add('testing');
@@ -1113,7 +1111,7 @@ function boot() {
   $('story1').textContent = L.story1; $('story2').textContent = L.story2; $('mangoHelp').textContent = L.mangoHelp;
   if (PREVIEW) {
     const e = PREVIEW === 'win' ? L.endWin : L.endLose;
-    $('eH').textContent = e[0]; $('e1').textContent = e[1]; $('e2').textContent = e[2]; $('e3').textContent = L.gradeLine;
+    $('eH').textContent = e[0]; $('e1').textContent = e[1]; $('e2').textContent = e[2];
     show('ending'); return;
   }
   load();
