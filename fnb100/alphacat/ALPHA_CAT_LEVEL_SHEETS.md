@@ -1,6 +1,6 @@
 # Alpha Cat: Level Decision Sheets, Levels 2–14 (DRAFT for Brett)
 
-Status: **draft, written by Claude, not approved.** Edit anything. Nothing here gets built until you approve a sheet.
+Status: **all high-level calls settled by Brett (Dec 11).** Small calls are marked [DEFAULT] and can be overruled. Facts at the end still need checking before each level is built.
 
 ## How to read these sheets
 
@@ -13,10 +13,10 @@ Status: **draft, written by Claude, not approved.** Edit anything. Nothing here 
 
 ## Decisions that apply to every level (prefilled from Level 1)
 
-- [ ] 40 points per level, $10 hint, 1 replay, 2 tries for the number, tolerance 1%.
-- [ ] Each round has one clearly best choice. It beats the next best by a set gap.
-- [ ] About two thirds of rounds have a trap: the choice Max's shortcut picks is wrong.
-- [ ] Levels play in order, 1 to 14. No skipping. ⚠️ Students may want to skip a module they find hard. Locked order is simpler and matches the story.
+- [x] 40 points per level, $10 hint, 1 replay, 2 tries for the number, tolerance 1%.
+- [x] Each round has one clearly best choice. It beats the next best by a set gap.
+- [x] About two thirds of rounds have a trap: the choice Max's shortcut picks is wrong.
+- [x] Levels play in order, 1 to 14 (decided Dec 11). No one gets stuck: every level ends with a result, even a wrong one.
 
 ## Build batches (grouped by the math the engine needs)
 
