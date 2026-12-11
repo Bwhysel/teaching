@@ -1,3 +1,5 @@
+> **OUTDATED (Dec 9, 2026).** The game was redesigned as "invest or pass." Use `ALPHA_CAT_LEVEL1_BUILD_PROMPT.md` and `ALPHA_CAT_LEVEL1_ANSWER_KEY.md` instead. Where this brief conflicts with them, they win.
+
 # Alpha Cat: Game Brief for Claude Code (VS Code Agent) and Fable
 
 **Course:** FNB 100 Introduction to Finance (BMCC), final exam experience replacing the extra-credit exam (Module 15)

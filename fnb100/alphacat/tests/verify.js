@@ -1,403 +1,572 @@
-// Alpha Cat slice verification. Run: node fnb100/alphacat/tests/verify.js
-// Uses the pre-installed Playwright + Chromium. Writes screenshots to tests/shots/.
+// Alpha Cat Level 1 (invest or pass) verification. Run: node fnb100/alphacat/tests/verify.js
+// Uses the pre-installed Playwright + Chromium. Writes screenshots to tests/shots/ and a report to tests/results.txt.
 const { chromium } = require('playwright');
 const path = require('path');
 const fs = require('fs');
 const FILE = 'file://' + path.resolve(__dirname, '..', 'fnb100-mod15-alphacat.html');
 const SHOTS = path.join(__dirname, 'shots');
 fs.mkdirSync(SHOTS, { recursive: true });
-const results = [];
+const results = [], notes = [];
 const ok = (name, pass, detail) => { results.push({ name, pass: !!pass, detail: detail || '' }); if (!pass) console.log('FAIL', name, detail || ''); };
+const note = t => { notes.push(t); console.log(t); };
 
-async function newPage(browser, opts) {
+async function newPage(browser, opts, query, init) {
   const ctx = await browser.newContext(Object.assign({ viewport: { width: 360, height: 640 }, deviceScaleFactor: 1 }, opts || {}));
+  if (init) await ctx.addInitScript(init);
   await ctx.route(/^(?!file:)/, r => { ok('no network request: ' + r.request().url(), false); r.abort(); });
   const page = await ctx.newPage();
   page.errs = [];
   page.on('pageerror', e => page.errs.push(e.message));
   page.on('console', m => { if (m.type() === 'error') page.errs.push(m.text()); });
+  await page.goto(FILE + (query || ''));
   return page;
 }
-const visible = async (page, sel) => page.locator(sel).first().isVisible();
 
-// Check the visible screen: no sideways scroll, tap targets, and text blocks of at most ~20 words.
+// A practice Level 2 that exists only in the tests. It checks that the engine runs a second level
+// from a config alone: dollar answers, no Pass button, different sheet headings.
+function addPracticeLevel() {
+  window.AC_EXTRA_LEVELS = [{
+    id: 2, title: 'Practice level', short: 'Practice', unit: 'money', C: {},
+    L: { introMango: 'Practice level for the tests.', introMango2: 'Pick the account that grows most.', introMax: 'Biggest rate wins.',
+      lead: 'Pick the account that grows the most.', dealWhat: 'Each account: deposit, rate, years.',
+      guide: ['1. Tap each account.', '2. Write a formula. Tap Copy.', '3. Choose an account.'],
+      pickBtn: d => `Choose ${d}`, confirmInvest: d => `Choose Account ${d}?`,
+      askChosen: d => `Type the future value of Account ${d}.`, tapChosen: d => `Tap the cell with Account ${d}'s future value. Then tap Check.`,
+      cellAnswer: (ref, v) => `Your answer: cell ${ref}, ${v}`, numLabel: 'Future value, in dollars', seeAll: 'See all three accounts',
+      hint: ['Future value = deposit × (1 + rate) ^ years'], words: [['Future value:', 'what a deposit grows to.']],
+      max: { good: 'Lucky guess.', goodNumWrong: 'Numbers again?', poor: 'Told you. Biggest rate.' },
+      why: { good: ['Shortcut: none.', 'You did the math.'], goodNumWrong: ['Shortcut: none.', 'Check the number.'], poor: ['Shortcut: biggest rate.', 'Years matter too.'] } },
+    gen(seed) {
+      const r = mulberry32(seed);
+      for (let k = 0; k < 5000; k++) {
+        const d = [0, 1, 2].map(() => { const dep = 500 + 100 * Math.floor(r() * 16), rate = (2 + Math.floor(r() * 8)) / 100, years = 2 + Math.floor(r() * 9);
+          return { dep, rate, years, fv: dep * Math.pow(1 + rate, years) }; });
+        const ord = [0, 1, 2].sort((i, j) => d[j].fv - d[i].fv);
+        if (d[ord[0]].fv < d[ord[1]].fv * 1.03) continue;
+        return { seed, kind: 'invest', deals: d, best: ord[0], sig: d.map(x => x.dep + '-' + x.rate + '-' + x.years).join('|') };
+      }
+      return null;
+    },
+    correctPick: rd => rd.best,
+    targetFor: (rd, p) => rd.deals[p].fv,
+    caseFor: (rd, p, n) => p === rd.best ? (n ? 'good' : 'goodNumWrong') : 'poor',
+    mangoLine: () => 'Practice consequence line.',
+    head: { A1: 'Acct', B1: 'Deposit', C1: 'Rate', D1: 'Years' },
+    facts: d => [String(d.dep), String(d.rate), String(d.years)],
+    card: d => ({ sub: 'Savings', lines: [`Deposit ${money(d.dep)}`, `Rate ${(d.rate * 100).toFixed(0)}%`, `${d.years} years`], aria: 'savings account' }),
+    chips: [],
+    table: rd => ({ head: ['Acct', 'Deposit', 'Rate', 'Years', 'Future value'],
+      rows: rd.deals.map((d, i) => [NAMES[i], money(d.dep), d.rate.toFixed(2), String(d.years), money2(d.fv)]) }),
+    solve: r => `=B${r}*(1+C${r})^D${r}`,
+    wrongPick: rd => (rd.best + 1) % 3
+  }];
+}
+async function toLevel(page) { await page.click('#btnStart'); await page.click('#btnIntroNext'); await page.click('#btnIntroNext'); }
+const round = page => page.evaluate(() => AC.getRound());
+async function revealAll(page) { for (let i = 0; i < 3; i++) await page.click(`.deal[data-i="${i}"]`); }
+async function typeFormula(page, ref, f) { await page.click(`button[data-ref="${ref}"]`); await page.keyboard.type(f); await page.keyboard.press('Enter'); }
+async function solveSheet(page) { await revealAll(page); await typeFormula(page, 'E2', '=(C2/B2)^(12/D2)-1'); await page.click('button[data-ref="E2"]'); await page.click('#btnCopy'); }
+async function pickBtn(page, p) { await page.click(p === 'pass' ? '[data-p="pass"]' : `[data-p="${p}"]`); await page.click('#oYes'); }
+async function typeMode(page) { if (!(await page.$('#numIn'))) await page.click('#btnMode'); }
+async function enterNumber(page, txt) { await typeMode(page); await page.fill('#numIn', txt); await page.click('#btnCheck'); }
+
 async function screenChecks(page, label, opts) {
   opts = opts || {};
-  const r = await page.evaluate(({ exempt }) => {
-    const out = { scrollW: document.documentElement.scrollWidth, vw: window.innerWidth, small: [], long: [] };
-    const scr = document.querySelector('.screen.on'); const ovl = document.querySelector('#ovl.on');
-    const roots = [ovl || scr].filter(Boolean);
-    for (const root of roots) {
-      root.querySelectorAll('button, [role=button], input, textarea').forEach(el => {
-        const b = el.getBoundingClientRect(); if (!b.width || !b.height) return;
-        const st = getComputedStyle(el); if (st.visibility === 'hidden' || st.display === 'none') return;
-        if (b.width < 43.5 || b.height < 43.5) out.small.push((el.getAttribute('aria-label') || el.textContent || el.tagName).trim().slice(0, 40) + ` ${Math.round(b.width)}x${Math.round(b.height)}`);
-      });
+  const r = await page.evaluate(() => {
+    const out = { scrollW: document.documentElement.scrollWidth, vw: window.innerWidth, small: [], long: [], words: 0 };
+    const ovl = document.querySelector('#ovl.on'); const root = ovl || document.querySelector('.screen.on');
+    root.querySelectorAll('button, input, textarea').forEach(el => {
+      const b = el.getBoundingClientRect(); if (!b.width || !b.height) return;
+      if (el.closest('[hidden]')) return;
+      if (b.width < 43.5 || b.height < 43.5) out.small.push((el.getAttribute('aria-label') || el.textContent || el.tagName).trim().slice(0, 30) + ` ${Math.round(b.width)}x${Math.round(b.height)}`);
+    });
+    const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+    let n; while ((n = walker.nextNode())) {
+      const el = n.parentElement; if (!el || el.closest('[hidden]') || el.closest('.sr') || el.closest('table.sheet') || el.closest('.keypad')) continue;
+      const b = el.getBoundingClientRect(); if (!b.width) continue;
+      const w = n.textContent.trim().split(/\s+/).filter(Boolean).length; out.words += w;
+      const exempt = el.closest('.refl, table.lvls, textarea, .calc');
       if (!exempt) {
-        const walker = document.createTreeWalker(root, NodeFilter.SHOW_ELEMENT);
-        let n; while ((n = walker.nextNode())) {
-          if (n.closest('svg')) continue; const b = n.getBoundingClientRect(); if (!b.width) continue;
-          const own = [...n.childNodes].filter(c => c.nodeType === 3).map(c => c.textContent).join(' ').trim();
-          const words = own.split(/\s+/).filter(Boolean).length;
-          if (words > 20) out.long.push(words + ': ' + own.slice(0, 60));
-        }
-        root.querySelectorAll('svg text').forEach(t => { const w = t.textContent.trim().split(/\s+/).length; if (w > 20) out.long.push('svg ' + w); });
+        // a "line" is a sentence-ish chunk inside one text node
+        n.textContent.split(/(?<=[.!?])\s+/).forEach(s => { const k = s.trim().split(/\s+/).filter(Boolean).length; if (k > 15) out.long.push(k + ': ' + s.slice(0, 60)); });
       }
     }
     return out;
-  }, { exempt: !!opts.exemptText });
+  });
   ok(`${label}: no sideways scroll (${r.scrollW} <= ${r.vw})`, r.scrollW <= r.vw);
-  if (opts.skipTargets) { if (r.small.length) results.push({ name: `${label}: NOTE tap targets under 44px (spec checks 44px only at 360+): ${r.small.length}`, pass: true }); }
-  else ok(`${label}: tap targets >= 44px`, r.small.length === 0, r.small.join('; '));
-  if (!opts.exemptText) ok(`${label}: no text block over 20 words`, r.long.length === 0, r.long.join('; '));
-}
-
-async function tapThroughCut(page, maxBeats, shotPrefix, untilChoice) {
-  for (let i = 0; i < (maxBeats || 60); i++) {
-    if (!(await page.locator('#cut.on').count())) return i;
-    if (untilChoice && await page.locator('#choices button').count()) return i;
-    if (shotPrefix && i < 40) { await page.waitForTimeout(260); await page.screenshot({ path: path.join(SHOTS, `${shotPrefix}-${String(i).padStart(2, '0')}.png`) }); }
-    await page.waitForTimeout(80);
-    const t0 = Date.now();
-    while (Date.now() - t0 < 2500) { // wait out a held beat
-      const before = await page.evaluate(() => document.getElementById('line').textContent + '|' + document.getElementById('stage').innerHTML.length);
-      await page.click('#btnNext').catch(() => {});
-      await page.waitForTimeout(60);
-      if (!(await page.locator('#cut.on').count())) return i + 1;
-      const after = await page.evaluate(() => document.getElementById('line').textContent + '|' + document.getElementById('stage').innerHTML.length);
-      if (after !== before) break;
-      if (await page.locator('#choices button').count()) break;
-      await page.waitForTimeout(150);
-    }
-  }
-  return -1;
-}
-
-async function placeChip(page, key, cell) {
-  await page.click(`#tray .chip:has(small:text-is("${key}"))`);
-  await page.click(`button[data-ref="${cell}"]`);
-}
-async function typeFormula(page, cell, formula) {
-  await page.click(`button[data-ref="${cell}"]`);
-  await page.keyboard.type(formula);
-  await page.keyboard.press('Enter');
-  await page.click(`button[data-ref="${cell}"]`);
+  if (!opts.skipTargets) ok(`${label}: tap targets >= 44px`, r.small.length === 0, r.small.join('; '));
+  ok(`${label}: every visible line is 15 words or fewer`, r.long.length === 0, r.long.join('; '));
+  return r;
 }
 
 (async () => {
   const browser = await chromium.launch();
 
-  /* ---------- 1. Spreadsheet engine ---------- */
+  /* ---------- 1. MATH: 100,000 rounds ---------- */
   {
     const page = await newPage(browser);
-    await page.goto(FILE);
-    const r = await page.evaluate(() => {
-      const E = (f, cells) => { const v = AC.evalExpr(f, cells); return v && v.c ? v.c : v; };
-      const out = {};
-      out.ex = [
-        ['=(168-120)/120', 0.40], ['=(1+0.4)^(1/1.5)-1', 0.2515], ['=FV(0.05,3,0,-2000)', 2315.25], ['=RATE(6,0,-5000,8000)', 0.0815],
-        ['=NPER(0.06,0,-1,2)', 11.90], ['=PMT(0.005,60,-10000)', 193.33], ['=PV(0.04,5,0,-1000)', 821.93], ['=PV(0.06,10,50,1000)', -926.40],
-        ['=2*(1+0.04)/(0.09-0.04)', 41.60], ['=0.04+1.2*0.06', 0.112], ['=(1+0.12/12)^12-1', 0.1268], ['=(1+0.08)/(1+0.03)-1', 0.0485],
-        ['=0.032/(1-0.32)', 0.0471], ['=(5000*(1.05)^0)*0+SQRT(16)', 4], ['=LN(EXP(2))', 2]
-      ].map(([f, want]) => ({ f, want, got: E(f) }));
-      out.ops = [['=5%*200', 10], ['=-2^2', 4], ['=2^3^2', 64], ['=2+3*4', 14], ['=(2+3)*4', 20], ['=10/4', 2.5], ['=-(3)', -3], ['=50%', 0.5]].map(([f, want]) => ({ f, want, got: E(f) }));
-      out.lit = [AC.makeSheet({ A1: '5%' }).value('A1'), AC.makeSheet({ A1: '$1,200' }).value('A1'), AC.makeSheet({ A1: '0.05' }).value('A1')];
-      out.err = [['=1/0', '#DIV/0!'], ['=FOO(1)', '#NAME?'], ['=A9', '#REF!'], ['=E1', '#REF!'], ['=SQRT(-1)', '#NUM!'], ['=LN(0)', '#NUM!'], ['=A1*2', '#VALUE!', { A1: 'hello' }], ['=AVERAGE(B1:B3)', '#DIV/0!'], ['=3+', '#NAME?'], ['=((2)', '#NAME?'], ['=PMT(1)', '#VALUE!'], ['=abc', '#NAME?']]
-        .map(([f, want, cells]) => ({ f, want, got: E(f, cells) }));
-      out.sum = [E('=SUM(A1:A3)', { A1: '1', A2: '2', A3: 'x' }), E('=AVERAGE(A1:B2)', { A1: '2', B2: '4' }), E('=SUM(A1,5,A2)', { A1: '1', A2: '=A1*3' })];
-      const circ = AC.makeSheet({ A1: '=B1+1', B1: '=A1' }); out.circ = [circ.value('A1'), circ.circ];
-      // fuzz: random formulas never throw
-      let thrown = 0; const chars = '0123456789+-*/^%(),:.ABCDE12FVPMTSUMRATE$ ';
-      const rnd = AC.mulberry32(99);
-      for (let i = 0; i < 4000; i++) { let s = '='; const n = 1 + Math.floor(rnd() * 14); for (let j = 0; j < n; j++) s += chars[Math.floor(rnd() * chars.length)]; try { const v = AC.makeSheet({ A1: '3', B2: s }).value('B2'); AC.formatCell(v); } catch (e) { thrown++; } }
-      out.thrown = thrown;
+    const m = await page.evaluate(() => {
+      const C = AC.C; const out = { n: 0, nulls: 0, pass: 0, trap: 0, notrap: 0, bad: [], minAnn: 9, maxAnn: 0 };
+      for (let i = 0; i < 100000; i++) {
+        const seed = (Math.random() * 4294967296) >>> 0; const rd = AC.genRound(seed);
+        if (!rd) { out.nulls++; continue; } out.n++; out[rd.kind]++;
+        const a = rd.deals.map(d => d.ann), h = rd.deals.map(d => d.hpr);
+        a.forEach(x => { out.minAnn = Math.min(out.minAnn, x); out.maxAnn = Math.max(out.maxAnn, x); });
+        const sorted = [...a].sort((x, y) => y - x);
+        const best = a.indexOf(sorted[0]), hi = h.indexOf(Math.max(...h));
+        const errs = [];
+        if (best !== rd.best || hi !== rd.hi) errs.push('index');
+        if (new Set(h.map(x => x.toFixed(9))).size < 3) errs.push('hpr tie');
+        if (sorted[0] - sorted[1] < C.BEST_GAP - 1e-12) errs.push('gap');
+        if (a.some(x => x < C.ANN_MIN || x > C.ANN_MAX)) errs.push('range');
+        if (rd.kind === 'pass' && sorted[0] > C.BENCH - C.PASS_MARGIN) errs.push('pass margin');
+        if (rd.kind !== 'pass' && sorted[0] < C.BENCH + C.INVEST_MARGIN) errs.push('invest margin');
+        if (rd.kind === 'trap' && hi === best) errs.push('trap');
+        if (rd.kind === 'notrap' && hi !== best) errs.push('notrap');
+        // exactly one correct pick among A, B, C, Pass
+        const picks = [0, 1, 2, 'pass'].filter(p => AC.isCorrectPick(rd, p));
+        if (picks.length !== 1) errs.push('picks ' + picks.length);
+        // the full solver's number is accepted; the second-best deal's number is not mistaken for the best's
+        if (!AC.numberOk(AC.targetFor(rd, AC.correctPick(rd)) * 100, AC.targetFor(rd, AC.correctPick(rd)))) errs.push('own number');
+        if (AC.numberOk(sorted[1] * 100, sorted[0])) errs.push('second best accepted');
+        if (rd.deals.some(d => d.buy % C.PRICE_STEP || d.sell <= d.buy || !C.MONTHS.includes(d.months))) errs.push('prices');
+        if (errs.length && out.bad.length < 5) out.bad.push(seed + ':' + errs.join(','));
+        if (errs.length) out.badCount = (out.badCount || 0) + 1;
+      }
+      out.poolLo = AC.POOL_LO.length; out.poolHi = AC.POOL_HI.length; out.pool = AC.POOL.length;
       return out;
     });
-    const near = (a, b) => typeof a === 'number' && Math.abs(a - b) < 0.006 * Math.max(1, Math.abs(b) < 1 ? 0.1 : 1);
-    r.ex.forEach(x => ok(`sheet example ${x.f} = ${x.want}`, typeof x.got === 'number' && Math.abs(x.got - x.want) < (Math.abs(x.want) < 1 ? 0.00006 : 0.006), 'got ' + x.got));
-    r.ops.forEach(x => ok(`sheet operators ${x.f} = ${x.want}`, Math.abs(x.got - x.want) < 1e-9, 'got ' + x.got));
-    ok('percent and currency entry (5%, $1,200, 0.05)', r.lit[0] === 0.05 && r.lit[1] === 1200 && r.lit[2] === 0.05, JSON.stringify(r.lit));
-    r.err.forEach(x => ok(`sheet error ${x.f} -> ${x.want}`, x.got === x.want, 'got ' + x.got));
-    ok('SUM/AVERAGE ranges skip text, follow references', r.sum[0] === 3 && r.sum[1] === 3 && r.sum[2] === 9, JSON.stringify(r.sum));
-    ok('circular reference shows 0 and is flagged', r.circ[0] !== undefined && r.circ[1] === true, JSON.stringify(r.circ));
-    ok('4,000 random malformed formulas never crash', r.thrown === 0, 'thrown ' + r.thrown);
+    ok(`math: 100,000 seeds generate a round (failures: ${m.nulls})`, m.nulls === 0);
+    ok(`math: every round valid and unambiguous, exactly one correct pick`, !m.badCount, (m.badCount || 0) + ' bad; ' + m.bad.join(' | '));
+    ok(`math: returns stay within 2%–75% (min ${(m.minAnn * 100).toFixed(2)}%, max ${(m.maxAnn * 100).toFixed(2)}%)`, m.minAnn >= 0.02 && m.maxAnn <= 0.75);
+    const inv = m.trap + m.notrap;
+    const ps = m.pass / m.n, ts = m.trap / inv;
+    ok(`math: Pass rounds ${(ps * 100).toFixed(1)}% (target 25%)`, Math.abs(ps - 0.25) < 0.01);
+    ok(`math: trap share of invest rounds ${(ts * 100).toFixed(1)}% (target 66.7%)`, Math.abs(ts - 2 / 3) < 0.01);
+    note(`Deal pool: ${m.pool} possible deals; ${m.poolHi} can lead an invest round; only ${m.poolLo} can appear in Pass rounds.`);
     await page.close();
   }
 
-  /* ---------- 2. Level 1 generator and checker simulation ---------- */
+  /* ---------- 2. NUMBER CHECK, SCORING, CASES, COPY ---------- */
   {
     const page = await newPage(browser);
-    await page.goto(FILE);
-    const r = await page.evaluate(() => {
-      const N = 20000; const bad = { range: 0, acceptRight: 0, rejectWrong: 0, sheet: 0, dup: 0 }; const sigs = new Set(); const examples = [];
-      for (let s = 1; s <= N; s++) {
-        const d = AC.genL1(s * 2654435761 >>> 0);
-        if (d.hpr < 0.1 || d.ann > 2.5 || d.paid < 400 || d.paid > 1200 || d.months === 12) bad.range++;
-        sigs.add(d.sig);
-        const yrs2 = Math.round(d.months / 12 * 100) / 100, h4 = Math.round(d.hpr * 1e4) / 1e4;
-        const rightA = [d.hpr, h4, Math.round(d.hpr * 1e4) / 100, +(d.hpr * 100).toFixed(2)];
-        const rightB = [d.ann, Math.pow(1 + h4, 1 / yrs2) - 1, Math.pow(1 + d.hpr, 1 / yrs2) - 1, +(d.ann * 100).toFixed(2), Math.pow(d.sold / d.paid, 12 / d.months) - 1];
-        if (!rightA.every(v => AC.isCorrect(v, d.hpr, 'a')) || !rightB.every(v => AC.isCorrect(v, d.ann, 'b'))) { bad.acceptRight++; if (examples.length < 3) examples.push(d.sig); }
-        const wrongA = [(d.sold - d.paid) / d.sold, d.sold / d.paid, d.sold - d.paid, (d.sold - d.paid) / d.paid * 12 / d.months, d.d.v / 100];
-        const wrongB = [d.hpr * 12 / d.months, Math.pow(1 + d.hpr, d.months / 12) - 1, d.hpr, Math.pow(1 + d.hpr, 12 / d.months), d.hpr / d.months];
-        if (wrongA.some(v => AC.isCorrect(v, d.hpr, 'a')) || wrongB.some(v => AC.isCorrect(v, d.ann, 'b'))) bad.rejectWrong++;
-        if (s <= 2000) { // the sheet path a student would take
-          const sh = AC.makeSheet({ A1: String(d.paid), A2: String(d.sold), A3: String(d.months), B1: '=(A2-A1)/A1', B2: '=(1+B1)^(12/A3)-1', B3: '=(A2/A1)^(1/(A3/12))-1' });
-          if (!AC.isCorrect(sh.value('B1'), d.hpr, 'a') || !AC.isCorrect(sh.value('B2'), d.ann, 'b') || !AC.isCorrect(sh.value('B3'), d.ann, 'b')) bad.sheet++;
-        }
+    const t = await page.evaluate(() => {
+      const r = {};
+      const acc = (s, target) => AC.numberOk(AC.parseEntry(s), target);
+      r.formats = ['46.41', '46.4', '46.41%', '0.4641', '0.464', ' 46.41 % '].every(s => acc(s, 0.4641));
+      r.edges = acc('45.96', 0.4641) && acc('46.86', 0.4641) && !acc('45.9', 0.4641) && !acc('46.9', 0.4641) && acc('0.46', 0.4641) && !acc('0.45', 0.4641);
+      r.floor = acc('7.76', 0.0785) && acc('7.94', 0.0785) && !acc('7.7', 0.0785) && !acc('8.0', 0.0785);
+      r.rounded = acc(String(((Math.pow(1.083, 4) - 1) * 100).toFixed(2)), Math.pow(1 + 50 / 600, 4) - 1); // HPR rounded to 8.3%
+      r.junk = ['', 'abc', '4 6', '--3', '1e5'].every(s => AC.parseEntry(s) === null);
+      // scoring: every combination
+      const rds = [AC.genRound(11), AC.genRound(12), AC.genRound(13), AC.genRound(14), AC.genRound(15), AC.genRound(16)];
+      let neg = false, scoreOk = true; const cases = new Set();
+      for (const rd of rds) for (const p of [0, 1, 2, 'pass']) for (const n of [true, false]) for (const h of [true, false]) {
+        const s = AC.scoreFor(rd, p, n, h); if (s < 0) neg = true;
+        const want = AC.isCorrectPick(rd, p) && n ? (h ? 30 : 40) : 0; if (s !== want) scoreOk = false;
       }
-      const k = AC.genL1(1); // brief worked example through the checker
-      const ex = AC.isCorrect(0.40, 0.40, 'a') && AC.isCorrect(0.2515, Math.pow(1.4, 1 / 1.5) - 1, 'b');
-      return { bad, distinct: sigs.size, N, examples, ex };
+      r.neg = neg; r.scoreOk = scoreOk;
+      // cases: reach all seven and check each has lines
+      for (let s = 1; s < 3000 && cases.size < 7; s++) { const rd = AC.genRound(s); for (const p of [0, 1, 2, 'pass']) for (const n of [true, false]) cases.add(AC.caseFor(rd, p, n)); }
+      r.cases = [...cases].sort();
+      r.linesOk = r.cases.every(c => AC.L.max[c] && AC.L.why[c] && AC.L.why[c].length === 2);
+      // Mango's consequence names the best deal or the index fund, and never calls an above-benchmark deal a loss
+      let mangoOk = true;
+      for (let s = 1; s < 2000; s++) { const rd = AC.genRound(s); for (const p of [0, 1, 2]) if (!AC.isCorrectPick(rd, p)) {
+        const line = AC.mangoLine(rd, p, true); const above = rd.deals[p].ann > AC.C.BENCH;
+        if (above && !/earned more per year/.test(line)) mangoOk = false; if (!above && !/index fund/.test(line)) mangoOk = false; } }
+      r.mangoOk = mangoOk;
+      r.copy = AC.shiftRefs('=(C2-B2)/B2', 1) === '=(C3-B3)/B3' && AC.shiftRefs('=(1+E2)^(12/D2)-1', 2) === '=(1+E4)^(12/D4)-1' &&
+               AC.shiftRefs('=E2*$B$2+B$2', 1) === '=E3*$B$2+B$2' && AC.shiftRefs('=LN(C2/B2)', 1) === '=LN(C3/B3)';
+      r.typed = !AC.hasRefs('=(660-600)/600') && AC.hasRefs('=(C2-B2)/B2');
+      r.engine = Math.abs(AC.evalExpr('=(1+0.1)^(12/3)-1') - 0.4641) < 1e-9;
+      // story never mentions luck or alpha
+      r.noLuck = !JSON.stringify(AC.L).match(/\bluck|alpha\b/i);
+      return r;
     });
-    ok(`generator: 20,000 seeds all in range (hpr>=10%, annualized<=250%, never 12 months)`, r.bad.range === 0, JSON.stringify(r.bad));
-    ok('checker accepts correct answers and alternate roundings', r.bad.acceptRight === 0, r.bad.acceptRight + ' ' + r.examples.join(','));
-    ok('checker rejects common wrong methods (divide by sale price, simple annualizing, distractor)', r.bad.rejectWrong === 0, 'count ' + r.bad.rejectWrong);
-    ok('sheet formulas reproduce the answers for 2,000 seeds', r.bad.sheet === 0, 'count ' + r.bad.sheet);
-    ok('brief worked example: $120 to $168 over 18 months = 40%, 25.15%', r.ex);
-    ok(`generator variety: ${r.distinct} distinct problems in 20,000 seeds`, r.distinct > 3000);
+    ok('number: all accepted formats work (46.41, 46.4, 46.41%, 0.4641, 0.464)', t.formats);
+    ok('number: 1% tolerance edges at 46.41% (accept 45.96/46.86/0.46, reject 45.9/46.9/0.45)', t.edges);
+    ok('number: 0.1-point floor at 7.85% (accept 7.76/7.94, reject 7.7/8.0)', t.floor);
+    ok('number: a student who rounds HPR to 8.3% is accepted', t.rounded);
+    ok('number: junk entries are rejected, not crashed', t.junk);
+    ok('scoring: points never negative', !t.neg);
+    ok('scoring: $40 correct, $30 with hint, $0 otherwise, for every pick/number/hint combination', t.scoreOk);
+    ok(`cases: all 7 result cases reachable (${t.cases.join(', ')})`, t.cases.length === 7);
+    ok('cases: every case has a Max line and two "Why?" lines', t.linesOk);
+    ok("cases: Mango's consequence never shows an above-benchmark deal as worse than the index fund", t.mangoOk);
+    ok('copy: relative rows move, $-anchored rows stay, functions survive', t.copy);
+    ok('copy: formulas with typed numbers are detected', t.typed);
+    ok('sheet engine: =(1+0.1)^(12/3)-1 gives 0.4641', t.engine);
+    ok('no on-screen line mentions luck or alpha', t.noLuck);
     await page.close();
   }
 
-  /* ---------- 3. Portfolio, alpha and grade simulation ---------- */
+  /* ---------- 3. PERSONAS (logic simulation over 14-level runs) ---------- */
   {
     const page = await newPage(browser);
-    await page.goto(FILE);
-    const r = await page.evaluate(() => {
-      const C = AC.C, runs = 20000, rnd = AC.mulberry32(42); let sumExp = 0, sumReal = 0, sumReal2 = 0, neg = 0, mismatch = 0, gradeFromLuck = 0, lowestPct = 1, winsWithLuck = 0;
-      for (let i = 0; i < runs; i++) {
-        const st = AC.freshState(); const skill = rnd(); let exp = 0;
-        for (let p = 0; p < 28; p++) {
-          const key = (1 + (p >> 1)) + (p % 2 ? 'b' : 'a'); const hints = Math.floor(rnd() * 30 * (1 - skill) > 25 ? 25 : rnd() * 3); const cleared = rnd() < skill;
-          st.pieces[key] = { cleared, hints }; st.hintsTotal += hints;
-          if (cleared) { exp += Math.max(0, 20 - hints); st.positions.push({ key, noise: AC.gauss(rnd) * C.NOISE_SD, revealed: true }); }
+    const P = await page.evaluate(() => {
+      const C = AC.C, B = C.BENCH;
+      const ann = (h, m) => Math.pow(1 + h, 12 / m) - 1;
+      const rnd = a => a[Math.floor(Math.random() * a.length)];
+      const decideBy = (rd, f) => { const v = rd.deals.map(f); const b = v.indexOf(Math.max(...v)); return v[b] > B ? { pick: b, num: v[b] * 100 } : { pick: 'pass', num: v[b] * 100 }; };
+      const personas = {
+        'Full solver': rd => decideBy(rd, d => d.ann),
+        'Full solver who buys the hint': rd => Object.assign(decideBy(rd, d => d.ann), { hint: true }),
+        'Careful, rounds HPR to 8.3% first': rd => decideBy(rd, d => ann(Math.round(d.hpr * 1000) / 1000, d.months)),
+        'Rounds HPR to a whole percent first': rd => decideBy(rd, d => ann(Math.round(d.hpr * 100) / 100, d.months)),
+        'Simple annualizing (HPR x 12 / months)': rd => decideBy(rd, d => d.hpr * 12 / d.months),
+        'Does not annualize (uses HPR)': rd => decideBy(rd, d => d.hpr),
+        'Highest-HPR shortcut': rd => ({ pick: rd.hi, num: rd.deals[rd.hi].ann * 100 }),
+        'One-deal checker, always invests': rd => { const i = Math.floor(Math.random() * 3); return { pick: i, num: rd.deals[i].ann * 100 }; },
+        'One-deal checker, uses the benchmark': rd => { const i = Math.floor(Math.random() * 3); const a = rd.deals[i].ann; return { pick: a > B ? i : 'pass', num: a * 100 }; },
+        "Avoids Max's deal (biggest gain), guesses among the rest": rd => { const opts = [0, 1, 2, 'pass'].filter(p => p !== rd.hi); const p = rnd(opts); return { pick: p, num: AC.targetFor(rd, p) * 100 }; },
+        'Blind guesser / fast tapper': rd => ({ pick: rnd([0, 1, 2, 'pass']), num: Math.random() * 80 }),
+        'Default accepter (always taps the first button)': rd => ({ pick: 0, num: Math.random() * 80 })
+      };
+      const RUNS = 20000, out = {};
+      for (const [name, f] of Object.entries(personas)) {
+        let pts = 0, reach = 0, picks = 0;
+        for (let run = 0; run < RUNS; run++) {
+          let runPts = 0;
+          for (let lvl = 0; lvl < 14; lvl++) {
+            const rd = AC.genRound((Math.random() * 4294967296) >>> 0);
+            const d = f(rd); const numOk = AC.numberOk(Math.round(d.num * 100) / 100, AC.targetFor(rd, d.pick));
+            const s = AC.scoreFor(rd, d.pick, numOk, d.hint); runPts += s; if (AC.isCorrectPick(rd, d.pick)) picks++;
+          }
+          pts += runPts; if (runPts >= C.BAR) reach++;
         }
-        const e = AC.expectedAlpha(st); if (Math.abs(e - exp) > 1e-9) mismatch++; if (e < 0) neg++;
-        const realAlpha = st.positions.reduce((s, q) => s + C.POSITION * (C.ALPHA + q.noise), 0);
-        sumExp += st.positions.length * 20; sumReal += realAlpha; sumReal2 += realAlpha * realAlpha;
-        const st2 = JSON.parse(JSON.stringify(st)); st2.positions.forEach(q => q.noise = -q.noise * 3); // change only luck
-        if (AC.expectedAlpha(st2) !== e || AC.outcome(st2) !== AC.outcome(st)) gradeFromLuck++;
-        if (AC.realizedValue(st) - C.START_VALUE + st.hintsTotal * 50 > C.BAR && AC.outcome(st) === 'lose') winsWithLuck++;
+        out[name] = { perLevel: pts / RUNS / 14, total: pts / RUNS, reach: reach / RUNS, pickRate: picks / RUNS / 14 };
       }
-      const meanR = sumReal / runs, sd = Math.sqrt(sumReal2 / runs - meanR * meanR);
-      const allHints = AC.freshState(); allHints.pieces['1a'] = { cleared: true, hints: 50 };
-      return { meanE: sumExp / runs, meanR, sd, neg, mismatch, gradeFromLuck, floor: AC.expectedAlpha(allHints), max: C.MAX_ALPHA, bar: C.BAR, winsWithLuck };
+      return out;
     });
-    ok(`expected alpha = $20 per cleared piece minus $1 per hint (20,000 runs)`, r.mismatch === 0, 'mismatches ' + r.mismatch);
-    ok(`realized alpha averages near the clear-based expectation (mean real ${r.meanR.toFixed(0)} vs ${r.meanE.toFixed(0)})`, Math.abs(r.meanR - r.meanE) < 0.03 * r.meanE + 5);
-    ok(`luck is visible: realized alpha std. dev. $${r.sd.toFixed(0)} across runs`, r.sd > 100);
-    ok('hint costs never push a score below zero (50 hints on one piece = $0)', r.neg === 0 && r.floor === 0);
-    ok('grade and ending ignore luck (luck flipped and tripled: same grade, same ending)', r.gradeFromLuck === 0);
-    ok(`max $${r.max}, hiring bar $${r.bar}`, r.max === 560 && r.bar === 280);
+    note('\nPersona results (simulated 20,000 runs of 14 levels, each level like Level 1):');
+    note('Persona | correct picks | avg per level | avg of $560 | reaches $280 bar');
+    for (const [k, v] of Object.entries(P)) note(`${k} | ${(v.pickRate * 100).toFixed(0)}% | $${v.perLevel.toFixed(1)} | $${v.total.toFixed(0)} | ${(v.reach * 100).toFixed(1)}%`);
+    ok('discriminates: full solver earns the maximum', P['Full solver'].total >= 559.9);
+    ok('discriminates: careful rounder (8.3%) still earns the maximum', P['Careful, rounds HPR to 8.3% first'].total >= 559.9);
+    ok('discriminates: blind guesser earns about $0', P['Blind guesser / fast tapper'].total < 10);
+    const shortcuts = ['Highest-HPR shortcut', 'One-deal checker, always invests', 'One-deal checker, uses the benchmark', "Avoids Max's deal (biggest gain), guesses among the rest", 'Does not annualize (uses HPR)', 'Simple annualizing (HPR x 12 / months)', 'Default accepter (always taps the first button)'];
+    for (const s of shortcuts) ok(`discriminates: "${s}" reaches the bar about 15% of the time or less, allowing 0.6 point of simulation noise (${(P[s].reach * 100).toFixed(1)}%)`, P[s].reach <= 0.156);
     await page.close();
   }
 
-  /* ---------- 4. Full play-through at 360 x 640 ---------- */
+  /* ---------- 4. UI FLOWS ---------- */
+  // 4a. Full solver through the UI, then replay, reflection and results
   {
     const page = await newPage(browser);
-    await page.goto(FILE);
-    await page.waitForTimeout(260); await page.screenshot({ path: path.join(SHOTS, '01-title-360.png') });
-    await screenChecks(page, 'title 360');
-    ok('sound is off by default', await page.evaluate(() => AC.S.sound === false));
-    await page.click('#btnSound0'); ok('sound toggle turns sound on', await page.evaluate(() => AC.S.sound === true)); await page.click('#btnSound0');
-    await page.click('#btnStart');
-    ok('opening plays on first Start', await visible(page, '#cut'));
-    await screenChecks(page, 'cutscene 360');
-    const beats = await tapThroughCut(page, 30, 'cut-open');
-    ok(`opening has 19 beats and reaches the map (${beats})`, beats === 19 && await visible(page, '#map'));
-    await page.waitForTimeout(260); await page.screenshot({ path: path.join(SHOTS, '02-map-360.png') });
-    await screenChecks(page, 'map 360');
-    await page.click('.pin[data-n="5"]'); ok('locked pin shows "coming soon"', (await page.textContent('#toast')).includes('coming soon'));
-    await page.click('.pin[data-n="1"]');
-    ok('Level 1 opens', await visible(page, '#level'));
-    ok('first round shows guided step 1', (await page.textContent('#scene')).includes('1. Tap a price tag'));
-    ok('neutral start: no answer chosen', (await page.textContent('#ansVal')).trim() === '—');
-    await screenChecks(page, 'level 360');
-    const d = await page.evaluate(() => AC.S.attempt.data);
-    // hint: charged once even on a double tap
-    const before = await page.evaluate(() => AC.realizedValue());
-    await page.click('#btnMango'); await page.dblclick('#hYes');
-    const after = await page.evaluate(() => AC.realizedValue());
-    ok('a hint costs $50 once, even on a double tap', before - after === 50, `${before} -> ${after}`);
-    // piece a
-    await placeChip(page, 'PAID', 'A1'); await placeChip(page, 'SOLD', 'A2');
-    ok('guide moves to step 2 after placing a tag', (await page.textContent('#scene')).includes('2. In an empty cell'));
-    await typeFormula(page, 'A3', '=(A2-A1)/A1');
-    ok('sheet computes the formula', Math.abs(await page.evaluate(() => AC.makeSheet(AC.S.attempt.cells).value('A3')) - d.hpr) < 1e-9);
-    ok('cell display fits the column (8 characters or fewer)', (await page.textContent('button[data-ref="A3"]')).trim().length <= 8);
-    ok('formula bar shows the formula', (await page.textContent('#fText')).includes('=(A2-A1)/A1'));
-    const kp = await page.locator('#keypad').boundingBox(), ac = await page.locator('button[data-ref="A3"]').boundingBox();
-    ok('keypad never covers the active cell', ac.y + ac.height <= kp.y + 1);
-    await page.waitForTimeout(260); await page.screenshot({ path: path.join(SHOTS, '03-level-piece-a-360.png') });
-    await page.click('#btnSend'); await page.click('#btnCheck'); await page.dblclick('#btnCheck').catch(() => {});
-    await page.waitForTimeout(200);
-    ok('correct answer clears piece a', await page.evaluate(() => AC.S.pieces['1a'].cleared === true));
-    ok('double tap on Check does not add a check', await page.evaluate(() => (AC.S.attempt.checks.a || 0) === 1));
-    await page.waitForTimeout(1500);
-    // piece b: miss once, reload, check limit survives, then solve
-    ok('piece b loads with fresh sheet', (await page.textContent('button[data-ref="A3"]')).trim() === '');
-    await placeChip(page, 'PAID', 'A1'); await placeChip(page, 'SOLD', 'A2'); await placeChip(page, 'HELD', 'A3');
-    await typeFormula(page, 'B1', '=(A2-A1)/A1*12/A3'); await page.click('#btnSend'); await page.click('#btnCheck');
-    await page.waitForTimeout(300);
-    ok('simple annualizing is marked "not yet" with 1 check left', (await page.textContent('#checksLeft')).includes('1 of 2'));
-    await page.reload(); await page.click('#btnStart');
-    ok('reload resumes inside the level on the same piece', await visible(page, '#level') && (await page.textContent('#ansLabel')).includes('ANNUALIZED'));
-    ok('check limit survives reload', (await page.textContent('#checksLeft')).includes('1 of 2'));
-    ok('sheet survives reload', (await page.textContent('button[data-ref="A3"]')).trim() === String(d.months));
-    await typeFormula(page, 'B2', '=(1+(A2-A1)/A1)^(1/(A3/12))-1'); await page.click('#btnSend'); await page.click('#btnCheck');
-    await page.waitForTimeout(1700);
-    ok('correct annualized return clears piece b', await page.evaluate(() => AC.S.pieces['1b'].cleared === true));
-    ok('expected alpha after one hint = $39', await page.evaluate(() => AC.expectedAlpha() === 39));
-    ok('level-end card shows positions', await visible(page, '#ovl.on'));
-    await page.click('#ovNext'); // fast tap: finishes the count, does not skip
-    ok('fast tap on the result finishes the count but stays on it', await visible(page, '#ovl.on'));
-    await page.waitForTimeout(260); await page.screenshot({ path: path.join(SHOTS, '04-level-end-360.png') });
-    await screenChecks(page, 'level end 360');
-    await page.click('#ovNext');
-    ok('Max interrupts after Level 1', await visible(page, '#cut') && (await page.textContent('#who')) === 'Max');
-    await page.waitForTimeout(260); await page.screenshot({ path: path.join(SHOTS, '05-rival-360.png') });
-    await tapThroughCut(page, 5);
-    ok('Max interruption fires once and returns to the map', await visible(page, '#map') && await page.evaluate(() => AC.S.rivalSeen && AC.S.maxValue === 11900));
-    ok('map shows 2 / 28 pieces', (await page.textContent('#pieceCount')).includes('2 / 28'));
-    await page.click('.pin[data-n="1"]'); ok('cleared level does not reopen', (await page.textContent('#toast')).includes('both pieces cleared'));
-    // finish: not-yet ending
-    await page.click('#btnFinish'); await page.click('#ovYes');
-    await tapThroughCut(page, 30, 'cut-lose');
-    ok('not-yet ending leads to the reflection', await visible(page, '#reflect'));
-    await screenChecks(page, 'reflection 360', { exemptText: true });
-    await page.fill('#reflText', 'Max looked rich.');
-    ok('reflection needs two sentences', await page.isDisabled('#btnReflDone'));
-    await page.fill('#reflText', 'Max looked rich, but it was luck. A good result is not a good decision.');
+    await screenChecks(page, 'start 360x640'); await page.screenshot({ path: path.join(SHOTS, '01-start.png') });
+    await page.click('#btnStart'); await screenChecks(page, 'intro'); await page.click('#btnIntroNext'); await screenChecks(page, 'intro + Max');
+    await page.click('#btnIntroNext');
+    const lvl = await screenChecks(page, 'level 360x640 (start)');
+    note(`Reading load: level screen has about ${lvl.words} words outside the sheet and keypad (target about 200).`);
+    ok(`reading load: level screen about 200 words or fewer (${lvl.words})`, lvl.words <= 200);
+    await page.screenshot({ path: path.join(SHOTS, '02-level-start.png'), fullPage: true });
+    const rd = await round(page);
+    await solveSheet(page);
+    await page.screenshot({ path: path.join(SHOTS, '03-level-solved.png'), fullPage: true });
+    const eVals = await page.$$eval('button[data-ref^="E"]', bs => bs.slice(1, 4).map(b => parseFloat(b.textContent)));
+    ok('copy button fills all three deals with the right annualized returns', eVals.every((v, i) => Math.abs(v - rd.deals[i].ann) < 0.0006), JSON.stringify(eVals));
+    // keypad never covers the active cell (keypad is in the page flow)
+    const cover = await page.evaluate(() => { const a = document.querySelector('table.sheet button.active').getBoundingClientRect(), k = document.getElementById('keypad').getBoundingClientRect(); return a.bottom > k.top && a.top < k.bottom; });
+    ok('keypad never covers the active cell', !cover);
+    const best = rd.kind === 'pass' ? 'pass' : rd.best;
+    await page.click(best === 'pass' ? '[data-p="pass"]' : `[data-p="${best}"]`);
+    await screenChecks(page, 'pick confirmation');
+    await page.click('#oNo');
+    ok('pick: "No" in the confirmation leaves the choice open', (await page.$$('[data-p]')).length === 4);
+    await pickBtn(page, best);
+    await screenChecks(page, 'level 360x640 (number step)');
+    ok('pick: locked once confirmed (no Change pick button)', !(await page.$('#btnChange')) && !/Change pick/.test(await page.textContent('#decide')));
+    // Tap the best deal's cell, then Check (no retyping)
+    ok('cell answer: the answer box starts empty after the pick (neutral start)', /Tap a sheet cell/.test(await page.textContent('#cellAns')));
+    await page.click('button[data-ref="F6"]');
+    ok('cell answer: Check is off until a cell with a number is tapped', await page.$eval('#btnCheck', b => b.disabled));
+    await page.click(`button[data-ref="E${rd.best + 2}"]`);
+    const cellAns = await page.textContent('#cellAns');
+    ok(`cell answer: tapping a cell shows it as the answer (${cellAns.trim()})`, new RegExp(`cell E${rd.best + 2}, ${(rd.deals[rd.best].ann * 100).toFixed(2)}%`).test(cellAns));
+    await page.click('#btnCheck');
+    await page.waitForSelector('#result.on');
+    const disabledNow = await page.$$eval('#rActions button', bs => bs.every(b => b.disabled));
+    ok('result: buttons wait, so fast tapping cannot skip the result', disabledNow);
+    const labels = await page.textContent('#rLabels'), pts = await page.textContent('#rPoints');
+    ok(`result: full solver sees "Pick: good" and "Number: correct" (${labels})`, /Pick: good/.test(labels) && /Number: correct/.test(labels));
+    ok(`result: full solver earns $40 (${pts})`, pts.trim() === '$40');
+    const shelf = await page.$$eval('#rShelf .blk.full', b => b.length);
+    ok(`result: shelf shows 4 of 4 blocks (${shelf})`, shelf === 4);
+    await page.click('#btnWhy'); const why = await page.textContent('#rWhy');
+    ok('result: "Why?" opens on tap and names Max\'s shortcut', /Max's shortcut/.test(why));
+    await page.click('#btnSeeDeals');
+    await screenChecks(page, 'result 360x640');
+    await page.screenshot({ path: path.join(SHOTS, '04-result.png'), fullPage: true });
+    // replay
+    await page.waitForTimeout(1000);
+    const seedBefore = rd.seed;
+    await page.click('#btnReplay'); await page.click('#oYes');
+    const rd2 = await round(page);
+    ok('replay: fresh numbers (new seed)', rd2.seed !== seedBefore);
+    const guideHidden = await page.$eval('#guide', g => g.hidden);
+    ok('replay: guided steps do not return', guideHidden);
+    // play the replay badly: pick a wrong option, wrong number twice
+    const wrong = [0, 1, 2, 'pass'].find(p => p !== (rd2.kind === 'pass' ? 'pass' : rd2.best));
+    await pickBtn(page, wrong);
+    await enterNumber(page, '1.23');
+    const msg = await page.textContent('#numMsg');
+    ok('number: first wrong try shows Mango\'s "Not yet" line', /Not yet/.test(msg));
+    const checkDisabled = await page.$eval('#btnCheck', b => b.disabled);
+    ok('number: a double tap with the same wrong number cannot use up the second try', checkDisabled);
+    await enterNumber(page, '2.34');
+    await page.waitForSelector('#result.on');
+    const l2 = await page.textContent('#rLabels'), p2 = await page.textContent('#rPoints');
+    ok(`replay: new result replaces the old one (${l2.trim()}, ${p2.trim()})`, /Pick: poor/.test(l2) && p2.trim() === '$0');
+    const replayGone = await page.$('#btnReplay');
+    ok('replay: only one replay is offered', !replayGone);
+    const st = await page.evaluate(() => AC.getState());
+    ok('seeds: never repeated', new Set(st.seeds).size === st.seeds.length && st.seeds.length === 2);
+    await page.screenshot({ path: path.join(SHOTS, '05-result-replay-poor.png'), fullPage: true });
+    await page.waitForTimeout(1000);
+    await page.click('#btnCont');
+    await page.waitForSelector('#reflect.on');
+    await screenChecks(page, 'reflection');
+    const doneDis = await page.$eval('#btnReflDone', b => b.disabled);
+    ok('reflection: cannot continue with an empty answer', doneDis);
+    await page.fill('#reflText', 'Annualized return lets me compare loans of different lengths.');
+    ok('reflection: one sentence is not enough', await page.$eval('#btnReflDone', b => b.disabled));
+    await page.fill('#reflText', 'When I compare a car loan and a store credit plan, the lengths are different, so the total cost is hard to compare. Annualized return turns each one into a yearly rate, so I can see which costs more per year. I could also use it to compare a savings account with a CD that lasts eighteen months.');
     await page.click('#btnReflDone');
-    ok('results screen shows', await visible(page, '#results'));
-    const res = await page.textContent('#resultsPage');
-    ok('results: score $39 of $560', res.includes('$39 of $560'));
-    ok('results: says score does not depend on the job', res.includes('whether or not you got the job'));
-    ok('results: not hired yet, hints 1, screenshot line', res.includes('Not hired yet') && res.includes('Hints bought1') && res.includes('screenshot'));
-    await page.fill('#stuName', 'Test Student');
-    await page.waitForTimeout(260); await page.screenshot({ path: path.join(SHOTS, '06-results-360.png'), fullPage: true });
-    await screenChecks(page, 'results 360', { exemptText: true });
-    // seeds never repeat over many attempts
-    const seeds = await page.evaluate(() => { const s = AC.S; for (let i = 0; i < 300; i++) AC.newSeed(); return { n: s.seeds.length, u: new Set(s.seeds).size, sig: new Set(s.sigs).size }; });
-    ok(`300 more attempts: no repeated seed or problem (${seeds.u}/${seeds.n})`, seeds.n === seeds.u && seeds.sig === seeds.n);
-    ok('no script errors during play-through', page.errs.length === 0, page.errs.join(' | '));
+    await page.waitForSelector('#results.on');
+    await page.fill('#nameIn', 'Test Student');
+    await page.click('#stars [data-n="4"]');
+    const rc = await page.textContent('#receipt');
+    const nb = await page.$$eval('#receipt .tile.nb', t => t.length), t1 = await page.getAttribute('#receipt .tile:first-child', 'aria-label');
+    ok('results: 14 level tiles, Level 1 filled, 13 "not built yet"', nb === 13 && (await page.$$eval('#receipt .tile', t => t.length)) === 14);
+    ok('results: total points, play time and replays shown, and no grade language', /\$0 of \$560/.test(rc) && /Play time/.test(rc) && /Replaysused1/.test(rc.replace(/\s/g, '')) && !/grade/i.test(rc));
+    ok(`results: Level 1 shows wrong, no hint, replay used (${t1})`, t1 === 'Level 1: wrong, no hint, replay used');
+    await page.fill('#commentIn', 'Fun but long.');
+    const rc2 = await page.textContent('#receipt');
+    ok('results: the rating and comment appear inside the box students screenshot', /★★★★☆/.test(rc2) && /Fun but long/.test(rc2));
+    const rh = await page.$eval('#receipt', e => e.getBoundingClientRect().height);
+    note(`Results box height at 360px wide: ${Math.round(rh)} px (one phone screen is about 640 px).`);
+    ok(`results: the box to screenshot fits on one phone screen (${Math.round(rh)} px <= 640)`, rh <= 640);
+    await screenChecks(page, 'results 360x640');
+    await page.screenshot({ path: path.join(SHOTS, '06-results.png'), fullPage: true });
+    await page.click('#btnShotHelp'); await screenChecks(page, 'screenshot help'); await page.keyboard.press('Escape');
+    ok('UI run 4a: no script errors', page.errs.length === 0, page.errs.join(' | '));
     await page.close();
   }
-
-  /* ---------- 5. Miss path, skip, and the preview endings ---------- */
+  // 4b. Hint path, Pass path and wrong-pass path (loop until a Pass round appears)
   {
-    const page = await newPage(browser);
-    await page.goto(FILE);
-    await page.click('#btnStart'); await page.click('#btnSkip');
-    ok('opening can be skipped', await visible(page, '#map'));
-    await page.click('.pin[data-n="1"]');
-    for (let i = 0; i < 2; i++) { await typeFormula(page, 'A1', '=0.01'); await page.click('#btnSend'); await page.click('#btnCheck'); await page.waitForTimeout(450); }
-    ok('two misses mark the piece missed and show what went wrong', await visible(page, '.wrongviz'));
-    await page.waitForTimeout(260); await page.screenshot({ path: path.join(SHOTS, '07-missed-360.png') });
-    await page.click('#btnWrongNext');
-    for (let i = 0; i < 2; i++) { await typeFormula(page, 'A1', '=0.01'); await page.click('#btnSend'); await page.click('#btnCheck'); await page.waitForTimeout(450); }
-    await page.click('#btnWrongNext'); await page.click('#ovNext').catch(() => {}); await page.waitForTimeout(100);
-    ok('Max uses a "missed" line', (await page.textContent('#line')).length > 0);
-    await page.click('#btnSkip');
-    const seed1 = await page.evaluate(() => AC.S.seeds.slice());
-    await page.click('.pin[data-n="1"]');
-    const seed2 = await page.evaluate(() => AC.S.seeds.slice());
-    ok('retry brings a new seed', seed2.length === seed1.length + 1 && !seed1.includes(seed2[seed2.length - 1]));
-    ok('retry redoes only missed pieces (both missed: 2 pending)', await page.evaluate(() => AC.S.attempt.pending.length === 2));
-    await page.close();
-
-    for (const kind of ['win', 'lose']) {
-      for (const vp of [{ width: 360, height: 640 }, { width: 1280, height: 800 }]) {
-        const pg = await newPage(browser, { viewport: vp });
-        await pg.goto(FILE + '?preview=' + kind);
-        const tag = `${kind}-${vp.width}`;
-        let n = await tapThroughCut(pg, 40, vp.width === 360 ? `cut-${kind}` : null, true);
-        if (kind === 'win') {
-          ok('win ending offers the loan choice', await pg.locator('#choices button').count() === 2);
-          await pg.waitForTimeout(320); await pg.screenshot({ path: path.join(SHOTS, `08-${tag}-choice.png`) });
-          await pg.click('#choices button:text("Fund MegaDose")');
-          ok('choosing MegaDose gets a Mango retry line', (await pg.textContent('#line')).includes('Try again'));
-          await pg.click('#choices button:text("Lend to Mango\'s")');
-          await pg.waitForTimeout(50);
-          await pg.waitForTimeout(320); await pg.screenshot({ path: path.join(SHOTS, `09-${tag}-bodega.png`) });
-          await tapThroughCut(pg, 10);
-        } else {
-          await pg.waitForTimeout(320); await pg.screenshot({ path: path.join(SHOTS, `09-${tag}-end.png`) });
-        }
-        ok(`${tag}: ending reaches the reflection`, await visible(pg, '#reflect'));
-        await pg.fill('#reflText', 'One sentence here is fine. Two sentences make it complete.');
-        await pg.click('#btnReflDone');
-        const t = await pg.textContent('#resultsPage');
-        ok(`${tag}: results show ${kind === 'win' ? 'Hired' : 'Not hired yet'}`, t.includes(kind === 'win' ? 'Hired' : 'Not hired yet'));
-        await pg.waitForTimeout(320); await pg.screenshot({ path: path.join(SHOTS, `10-${tag}-results.png`), fullPage: true });
-        ok(`${tag}: preview does not save progress`, await pg.evaluate(() => localStorage.getItem(AC.C.STORE_KEY) === null));
-        ok(`${tag}: no script errors`, pg.errs.length === 0, pg.errs.join(' | '));
-        await pg.close();
+    let sawPass = false, sawPoorPass = false, hintOk = false;
+    for (let k = 0; k < 40 && !(sawPass && sawPoorPass && hintOk); k++) {
+      const page = await newPage(browser); await toLevel(page);
+      const rd = await round(page);
+      if (!hintOk) {
+        await page.click('#btnHint'); await screenChecks(page, 'hint offer'); await page.click('#oBuy');
+        const txt = await page.textContent('#ovlCard');
+        await page.click('#oClose');
+        await solveSheet(page);
+        const best = rd.kind === 'pass' ? 'pass' : rd.best; await pickBtn(page, best);
+        await enterNumber(page, (rd.deals[rd.best].ann * 100).toFixed(2));
+        await page.waitForSelector('#result.on');
+        const pts = (await page.textContent('#rPoints')).trim();
+        hintOk = /Annualized return =/.test(txt) && !/\d+\.\d+%/.test(txt) && pts === '$30';
+        ok(`hint: shows formulas, no answer; correct pick with hint earns $30 (${pts})`, hintOk);
+        const shelf = await page.$$eval('#rShelf .blk.full', b => b.length);
+        ok(`hint: shelf shows 3 of 4 blocks for $30 (${shelf})`, shelf === 3);
+      } else if (rd.kind === 'pass' && !sawPass) {
+        await solveSheet(page); await pickBtn(page, 'pass');
+        const ask = await page.textContent('#decide');
+        ok('pass: asks for the best deal\'s annualized return', /best deal/.test(ask));
+        await enterNumber(page, (rd.deals[rd.best].ann * 100).toFixed(2));
+        await page.waitForSelector('#result.on');
+        const m = await page.textContent('#rMango'), x = await page.textContent('#rMax');
+        ok(`pass: correct Pass shows the safe-savings consequence and Max's action-bias line`, /savings stay safe/.test(m) && /bought nothing/.test(x));
+        await page.screenshot({ path: path.join(SHOTS, '07-result-pass.png'), fullPage: true });
+        sawPass = true;
+      } else if (rd.kind !== 'pass' && !sawPoorPass) {
+        await solveSheet(page); await pickBtn(page, 'pass');
+        await enterNumber(page, (rd.deals[rd.best].ann * 100).toFixed(2));
+        await page.waitForSelector('#result.on');
+        const m = await page.textContent('#rMango');
+        ok(`pass: wrong Pass names the deal that beat the index fund (${m.trim()})`, new RegExp(`Deal ${'ABC'[rd.best]} beat the index fund`).test(m));
+        sawPoorPass = true;
       }
+      ok(`UI run 4b-${k}: no script errors`, page.errs.length === 0, page.errs.join(' | '));
+      await page.close();
     }
-    // same state, both endings: grade identical
-    const pg = await newPage(browser); await pg.goto(FILE);
-    const same = await pg.evaluate(() => { const st = AC.previewState('lose'); const e1 = AC.expectedAlpha(st); const o = AC.outcome(st); return { e1, o, e2: AC.expectedAlpha(st) }; });
-    ok('grade is computed the same way whichever ending shows', same.e1 === same.e2);
-    await pg.close();
+    ok('pass rounds were reached in UI testing', sawPass && sawPoorPass);
   }
-
-  /* ---------- 6. Other sizes: map, level, results ---------- */
-  for (const vp of [{ width: 320, height: 568 }, { width: 390, height: 844 }, { width: 768, height: 1024 }, { width: 1280, height: 800 }, { width: 640, height: 360 }]) {
-    const page = await newPage(browser, { viewport: vp });
-    await page.goto(FILE);
-    await page.evaluate(() => { const s = AC.S; s.introSeen = true; AC.save(); }); await page.reload();
-    const tag = `${vp.width}x${vp.height}`;
-    await page.click('#btnStart');
-    await screenChecks(page, `map ${tag}`, { skipTargets: vp.width === 320 });
-    if (vp.width === 1280) { await page.waitForTimeout(260); await page.screenshot({ path: path.join(SHOTS, '02-map-1280.png') }); }
-    await page.click('.pin[data-n="1"]');
-    await placeChip(page, 'PAID', 'A1');
-    await page.click('button[data-ref="A2"]');
-    await screenChecks(page, `level ${tag}`, { skipTargets: vp.width === 320 });
-    const kp = await page.locator('#keypad').boundingBox(), ac = await page.locator('button.active').boundingBox();
-    ok(`${tag}: keypad never covers the active cell`, ac.y + ac.height <= kp.y + 1 || ac.x + ac.width <= kp.x);
-    if (vp.width === 1280) { await page.waitForTimeout(260); await page.screenshot({ path: path.join(SHOTS, '03-level-1280.png') }); }
-    if (vp.width === 390) { await page.waitForTimeout(260); await page.screenshot({ path: path.join(SHOTS, '03-level-390.png') }); }
-    ok(`${tag}: no script errors`, page.errs.length === 0, page.errs.join(' | '));
+  // 4c. Good pick, wrong number twice
+  {
+    const page = await newPage(browser); await toLevel(page); const rd = await round(page);
+    await solveSheet(page); await pickBtn(page, rd.kind === 'pass' ? 'pass' : rd.best);
+    await enterNumber(page, '1.11'); await enterNumber(page, '2.22');
+    await page.waitForSelector('#result.on');
+    const m = await page.textContent('#rMango'), l = await page.textContent('#rLabels'), p = await page.textContent('#rPoints');
+    ok(`good pick + wrong number: Pick good, Number not correct, $0, bank line (${m.trim()})`, /Pick: good/.test(l) && /not correct/.test(l) && p.trim() === '$0' && /bank needs your number/.test(m));
+    const shelf = await page.$$eval('#rShelf .blk.full', b => b.length);
+    ok('good pick + wrong number: store follows points (0 blocks)', shelf === 0);
     await page.close();
   }
-
-  /* ---------- 7. Keyboard-only and reduced motion ---------- */
+  // 4d. Reload mid-level resumes; locked cells; typed-number copy message
   {
-    const page = await newPage(browser, { reducedMotion: 'reduce' });
-    await page.goto(FILE);
-    await page.keyboard.press('Enter'); // Start is focused
-    ok('keyboard: Start works with Enter', await visible(page, '#cut'));
-    for (let i = 0; i < 25 && await page.locator('#cut.on').count(); i++) { await page.keyboard.press('Enter'); await page.waitForTimeout(30); }
-    ok('keyboard: opening advances with Enter', await visible(page, '#map'));
-    await page.focus('.pin[data-n="1"]'); await page.keyboard.press('Enter');
-    ok('keyboard: a map pin opens with Enter', await visible(page, '#level'));
-    await page.waitForTimeout(300); // a person can't type faster than this after the level opens
-    await page.keyboard.type('=1+1'); await page.keyboard.press('Enter');
-    await page.waitForFunction(() => document.querySelector('button[data-ref="A1"]').textContent.trim() === '2', null, { timeout: 1000 }).catch(() => {});
-    ok('keyboard: typing into the sheet works', (await page.textContent('button[data-ref="A1"]')).trim() === '2');
-    ok('reduced motion: no script errors', page.errs.length === 0, page.errs.join(' | '));
+    const page = await newPage(browser); await toLevel(page); const rd = await round(page);
+    await page.click('.deal[data-i="0"]'); await page.click('.deal[data-i="2"]');
+    await page.click('button[data-ref="B2"]'); await page.keyboard.type('5');
+    const lockMsg = await page.textContent('#sheetMsg');
+    ok("locked cells: typing on a deal's number shows a message and changes nothing", /holds the deal/.test(lockMsg));
+    await typeFormula(page, 'E2', '=(660-600)/600'); await page.click('button[data-ref="E2"]'); await page.click('#btnCopy');
+    const cm = await page.textContent('#sheetMsg');
+    ok('copy: typed numbers show the "will not change" message', /typed numbers/.test(cm));
+    await typeFormula(page, 'F2', '=(C2-B2)/B2');
+    await pickBtn(page, 1); await enterNumber(page, '12.5');
+    const before = await page.evaluate(() => JSON.stringify(AC.getState().lv));
+    await page.reload();
+    await page.waitForSelector('#level.on');
+    const after = await page.evaluate(() => JSON.stringify(AC.getState().lv));
+    const rd2 = await round(page);
+    ok('reload mid-level: same deals, revealed cards, sheet, pick and tries', before === after && rd2.seed === rd.seed);
+    const tries = await page.textContent('#decide');
+    ok('reload mid-level: shows 1 try left after one wrong try', /1 try left/.test(tries));
+    ok('UI run 4d: no script errors', page.errs.length === 0, page.errs.join(' | '));
     await page.close();
   }
-
-  /* ---------- 8. Script lines and single-file checks ---------- */
+  // 4e. Play time pauses while hidden
   {
+    const page = await newPage(browser); await toLevel(page);
+    await page.waitForTimeout(2200);
+    const t1 = await page.evaluate(() => AC.getState().playMs);
+    await page.evaluate(() => { Object.defineProperty(document, 'hidden', { configurable: true, get: () => true }); document.dispatchEvent(new Event('visibilitychange')); });
+    const h1 = await page.evaluate(() => AC.getState().playMs);
+    await page.waitForTimeout(3200);
+    const h2 = await page.evaluate(() => AC.getState().playMs);
+    await page.evaluate(() => { Object.defineProperty(document, 'hidden', { configurable: true, get: () => false }); document.dispatchEvent(new Event('visibilitychange')); });
+    await page.waitForTimeout(2200);
+    const t2 = await page.evaluate(() => AC.getState().playMs);
+    ok(`play time counts while visible (${Math.round(t1)} ms after 2.2 s)`, t1 >= 1000);
+    ok(`play time pauses while hidden (${Math.round(h1)} -> ${Math.round(h2)} over 3.2 s)`, h2 - h1 < 1100);
+    ok(`play time resumes when visible again (${Math.round(h2)} -> ${Math.round(t2)})`, t2 - h2 >= 1000);
+    await page.close();
+  }
+  // 4e2. Test mode for Brett: one button walks through correct work; students never see it
+  {
+    const page = await newPage(browser, null, '#test');
+    ok('test mode: the test bar appears with #test', await page.$('.testbar'));
+    for (let i = 0; i < 12 && !(await page.$('#results.on')); i++) { await page.click('#tSolve'); await page.waitForTimeout(150); }
+    const rc = await page.textContent('#receipt');
+    ok('test mode: "Do this step right" reaches the results with $40', /\$40 of \$560/.test(rc));
+    ok('test mode: the results box says TEST MODE', /TEST MODE: not a valid result/.test(rc));
+    const keys = await page.evaluate(() => Object.keys(localStorage));
+    ok('test mode: saved apart from real play', keys.includes('alphacat-v3-test') && !keys.includes('alphacat-v3'));
+    await page.click('#tReset'); await page.waitForSelector('#title.on');
+    ok('test mode: Start over clears the test game', (await page.textContent('#btnStart')).trim() === 'Start');
+    for (let i = 0; i < 3; i++) await page.click('#tSolve');
+    await page.click('#tSolve'); await page.click('#tWrong'); await page.click('#tSolve');
+    await page.waitForSelector('#result.on');
+    ok('test mode: "Pick wrong" gives a poor pick', /Pick: poor/.test(await page.textContent('#rLabels')));
+    await page.click('#tWin'); ok('test mode: Win ending button works', /job is yours/.test(await page.textContent('#ending')));
+    ok('test mode: no script errors', page.errs.length === 0, page.errs.join(' | '));
+    await page.close();
+    const p2 = await newPage(browser);
+    ok('student mode: no test bar', !(await p2.$('.testbar')));
+    await p2.close();
+  }
+  // 4g. The level template: a practice Level 2 added from a config alone
+  {
+    const page = await newPage(browser, null, '#test', addPracticeLevel);
+    const m = await page.evaluate(() => ({
+      n: AC.LEVELS.length,
+      p1: AC.parseEntry('$2,315.25', 'money') === 2315.25, p2: AC.parseEntry('5%', 'money') === null, p3: AC.parseEntry('0.5', 'money') === 0.5,
+      p4: Math.abs(AC.parseEntry('0.4641', 'pct') - 46.41) < 1e-9,
+      t1: AC.numberOk(2315, 2315.25, 'money'), t2: !AC.numberOk(2290, 2315.25, 'money'), t3: AC.numberOk(4.6, 4.8, 'money'), t4: !AC.numberOk(4.2, 4.8, 'money')
+    }));
+    ok('template: the practice level loads as Level 2', m.n === 2);
+    ok('template: dollar answers parse ($2,315.25; no %; 0.5 stays 0.5)', m.p1 && m.p2 && m.p3 && m.p4);
+    ok('template: dollar answers check within 1% or 50 cents', m.t1 && m.t2 && m.t3 && m.t4);
+    // play Level 1 right with the test bar, stop at the Level 1 result
+    for (let i = 0; i < 8 && !(await page.$('#result.on')); i++) { await page.click('#tSolve'); await page.waitForTimeout(100); }
+    ok('template: Level 1 result first', /Level 1 result/.test(await page.textContent('#rH')));
+    await page.waitForTimeout(1000); await page.click('#btnCont');
+    await page.waitForSelector('#intro.on');
+    ok('template: Continue after Level 1 opens the Level 2 intro', /Level 2: Practice level/.test(await page.textContent('#iH')));
+    await page.click('#btnIntroNext'); await page.click('#btnIntroNext'); await page.waitForSelector('#level.on');
+    const bar = await page.textContent('#lvTitle'), pts = await page.textContent('#ptsBar');
+    ok(`template: Level 2 bar and points carry over (${bar.trim()}; ${pts.trim()})`, /Level 2/.test(bar) && /\$40 of \$560/.test(pts));
+    ok('template: Level 2 has no Pass button', !(await page.$('[data-p="pass"]')));
+    ok('template: Level 2 sheet uses its own headings', (await page.textContent('button[data-ref="B1"]')).trim() === 'Deposit');
+    ok('template: hint and replay reset for Level 2', await page.evaluate(() => !AC.getState().hintUsed && AC.getState().replaysUsed === 0));
+    // reload mid-level: the game resumes in Level 2
+    await page.reload(); await page.waitForTimeout(200);
+    if (await page.$('#title.on')) await page.click('#btnStart');
+    ok('template: reload resumes in Level 2', /Level 2/.test(await page.textContent('#lvTitle')) && await page.$('#level.on'));
+    // solve Level 2 by hand: reveal, formula, copy, pick, type a dollar answer
+    await revealAll(page); await typeFormula(page, 'E2', '=B2*(1+C2)^D2'); await page.click('button[data-ref="E2"]'); await page.click('#btnCopy');
+    const rd = await round(page);
+    await pickBtn(page, rd.best);
+    await typeMode(page);
+    ok('template: dollar box shows $ and no %', /\$/.test(await page.textContent('.numbox')) && !/%/.test(await page.textContent('.numbox')));
+    await page.fill('#numIn', rd.deals[rd.best].fv.toFixed(2)); await page.click('#btnCheck');
+    await page.waitForSelector('#result.on');
+    ok(`template: Level 2 right answer earns $40 (${(await page.textContent('#rPoints')).trim()})`, (await page.textContent('#rPoints')).trim() === '$40');
+    ok('template: Level 2 result heading and table', /Level 2 result/.test(await page.textContent('#rH')) && /Future value/.test(await page.$eval('#rDeals', e => e.innerHTML)));
+    await page.waitForTimeout(1000); await page.click('#btnCont');
+    await page.waitForSelector('#reflect.on');
+    ok('template: after the last built level comes the reflection', true);
+    await page.click('#tSolve'); await page.waitForSelector('#results.on');
+    const rc = await page.textContent('#receipt');
+    const tiles = await page.$$eval('#receipt .tile', t => t.map(x => x.className));
+    ok(`template: results total $80 with tiles 1 and 2 filled, 12 not built`, /\$80 of \$560/.test(rc) && tiles.filter(c => /right/.test(c)).length === 2 && tiles.filter(c => /nb/.test(c)).length === 12);
+    const st = await page.evaluate(() => AC.getState());
+    ok('template: round signatures are tagged by level and never repeat', st.sigs.every(x => /^[12]:/.test(x)) && new Set(st.sigs).size === st.sigs.length);
+    ok('template: no script errors', page.errs.length === 0, page.errs.join(' | '));
+    await page.close();
+  }
+  // 4f. Endings preview, other sizes, keyboard, single file
+  {
+    for (const v of ['win', 'lose']) {
+      const page = await newPage(browser, null, '?preview=' + v);
+      const t = await page.textContent('#ending');
+      ok(`?preview=${v} shows the ${v} ending as plain text`, v === 'win' ? /job is yours/.test(t) : /Not this time/.test(t));
+      await screenChecks(page, 'ending ' + v);
+      await page.screenshot({ path: path.join(SHOTS, `08-ending-${v}.png`) });
+      await page.close();
+    }
+    for (const vp of [{ width: 320, height: 640 }, { width: 768, height: 1024 }, { width: 1280, height: 800 }, { width: 640, height: 360 }]) {
+      const page = await newPage(browser, { viewport: vp }); await toLevel(page); await solveSheet(page);
+      await screenChecks(page, `level ${vp.width}x${vp.height}`, { skipTargets: vp.width < 360 });
+      if (vp.width === 1280) await page.screenshot({ path: path.join(SHOTS, '09-level-desktop.png') });
+      ok(`${vp.width}x${vp.height}: no script errors`, page.errs.length === 0, page.errs.join(' | '));
+      await page.close();
+    }
     const page = await newPage(browser);
-    await page.goto(FILE);
-    const long = await page.evaluate(() => {
-      const lines = [...AC.OPENING.map(b => b.line), ...Object.values(AC.RIVAL_LINES).flat(2), ...AC.revealBeats(AC.previewState('win')).map(b => b.line), ...AC.revealBeats(AC.previewState('lose')).map(b => b.line)];
-      return lines.filter(l => l && l.split(/\s+/).length > 15);
-    });
-    ok('every dialogue line is 15 words or fewer', long.length === 0, long.join(' | '));
-    await page.close();
+    await page.focus('#btnStart'); await page.keyboard.press('Enter');
+    ok('keyboard: Start works with Enter', await page.$('#intro.on'));
+    await page.focus('#btnIntroNext'); await page.keyboard.press('Enter'); await page.focus('#btnIntroNext'); await page.keyboard.press('Enter');
+    await page.focus('.deal[data-i="0"]'); await page.keyboard.press('Enter');
+    ok('keyboard: a deal card opens with Enter', await page.$('.deal.shown'));
+    await page.click('button[data-ref="E2"]'); await page.keyboard.type('=1+1'); await page.keyboard.press('Enter');
+    ok('keyboard: typing into the sheet works', (await page.textContent('button[data-ref="E2"]')).trim() === '2');
     const html = fs.readFileSync(path.resolve(__dirname, '..', 'fnb100-mod15-alphacat.html'), 'utf8');
-    ok('single file: no external src/href/import/url()', !/(src|href)\s*=\s*["']https?:|@import|url\(\s*["']?https?:/i.test(html));
-    ok('no text highlighting: user-select none on body', /body\s*{[^}]*user-select:\s*none/.test(html));
+    ok('single file: no external src/href/import/url()', !/(src|href)\s*=\s*["'](https?:)?\/\//i.test(html) && !/@import|url\(\s*["']?https?:/i.test(html));
+    ok('no art: no <svg>, <img> or audio in the file', !/<svg|<img|AudioContext/i.test(html));
+    const us = await page.evaluate(() => getComputedStyle(document.body).userSelect);
+    ok('no text highlighting: user-select none on body', us === 'none');
+    // every line in the lines table is 15 words or fewer
+    const longLines = await page.evaluate(() => {
+      const out = []; const walk = (v, k) => {
+        if (typeof v === 'function') v = v('A', 1); if (typeof v === 'string') { if (k.includes('hintF')) return; const w = v.split(/\s+/).filter(Boolean).length; if (w > 15) out.push(k + ' ' + w); }
+        else if (Array.isArray(v)) v.forEach((x, i) => walk(Array.isArray(x) ? x.join(' ') : x, k + i)); else if (v && typeof v === 'object') Object.entries(v).forEach(([kk, x]) => walk(x, k + '.' + kk)); };
+      walk(AC.GAME_L, 'GAME_L'); AC.LEVELS.forEach(lv => walk(lv.L, 'L' + lv.id)); return out;
+    });
+    ok('every written line is 15 words or fewer', longLines.length === 0, longLines.join('; '));
+    await page.close();
   }
 
   await browser.close();
   const pass = results.filter(r => r.pass).length;
-  fs.writeFileSync(path.join(__dirname, 'results.txt'), results.map(r => `${r.pass ? 'PASS' : 'FAIL'}  ${r.name}${r.detail && !r.pass ? '  [' + r.detail + ']' : ''}`).join('\n') + `\n\n${pass} of ${results.length} passed\n`);
-  console.log(`${pass} of ${results.length} passed`);
+  const report = results.map(r => `${r.pass ? 'PASS' : 'FAIL'}  ${r.name}${r.pass || !r.detail ? '' : '  -- ' + r.detail}`).join('\n') +
+    `\n\n${pass} of ${results.length} passed\n\nNotes\n${notes.join('\n')}\n`;
+  fs.writeFileSync(path.join(__dirname, 'results.txt'), report);
+  console.log(`\n${pass} of ${results.length} passed`);
+  process.exit(pass === results.length ? 0 : 1);
 })();
+function AC_parse(s) { let v = parseFloat(String(s).replace('%', '')); if (Math.abs(v) < 1) v *= 100; return v; }
