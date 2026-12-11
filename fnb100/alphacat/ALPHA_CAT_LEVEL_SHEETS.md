@@ -22,7 +22,7 @@ Status: **draft, written by Claude, not approved.** Edit anything. Nothing here 
 
 | Batch | Levels | Answer type | Engine work needed |
 |---|---|---|---|
-| A | 3, 7, 11, 14 | Percent | None. Same shape as Level 1. |
+| A (settled Dec 11) | 3, 7, 11, 14 | Percent (Level 3: plain number too) | None, except Level 3's plain-number answers. |
 | B | 2, 4, 6, 10, 12 | Dollars | None. Dollar answers already work. |
 | C | 5, 13 | Plain number (years, a ratio) | Small: add a plain-number answer type. |
 | D | 8, 9 | Two choices | Allow a level with two choices (decided for Levels 8 and 9). |
@@ -56,27 +56,25 @@ Batches A and B can be built with no engine changes. C needs a small one. D need
 
 ## Level 3: Credit union, the Bronx (Module 3: DuPont and ROE)
 
-**Tests:** ROE = profit margin × asset turnover × equity multiplier.
-**Left out:** what each lever means on its own, unless the trap makes students notice it.
+**Decided (Dec 11):** diagnose the lever. A shop's ROE is below its industry. The student finds which DuPont lever explains it.
 
-**Decision:** the credit union's small-business fund can buy a stake in one of three local shops. Pick the highest ROE. Pass if none beats the fund's 15% target.
+**Tests:** computing profit margin, asset turnover and equity multiplier, and comparing each with the industry.
+**Left out:** multiplying the levers into ROE (students may do it, but the number step does not require it).
 
-**Facts per choice:** profit margin, asset turnover, equity multiplier.
-**Number to show:** ROE of the chosen shop, as a percent.
-**Pass benchmark:** 15% ROE.
+**Decision:** a shop asks the credit union for a loan. Its ROE trails similar shops. The loan officer must name the weak lever before the credit union lends. The three choices are the three levers: A profit margin, B asset turnover, C equity multiplier. No Pass [DEFAULT].
 
-**Trap:** the highest profit margin has a low turnover, so its ROE is not the highest.
-**Max's shortcut:** answering an easier question. Max asks "biggest margin?" instead of "biggest ROE?"
-**Mango, wrong pick:** "Great margins, slow sales. The fund earned less than it could."
+**Sheet rows (one per lever):** row 2 margin: net income, sales, industry margin. Row 3 turnover: sales, assets, industry turnover. Row 4 multiplier: assets, equity, industry multiplier. One formula, =B2/C2/D2, copied down, shows each lever as a share of the industry's. The weak lever has the smallest share.
+**Number to show:** the shop's value for the weak lever (for example, turnover 0.75). [DEFAULT] This needs the plain-number answer type (batch C) when the weak lever is turnover or the multiplier.
 
-**Worked example:** A: 12% × 0.8 × 1.5 = 14.40% (the trap, below 15%). B: 6% × 2.0 × 2.0 = **24.00% (best)**. C: 9% × 1.2 × 1.6 = 17.28%.
+**Trap:** profit margin is always the smallest raw number (6% looks tiny next to 0.75 and 2.0), but it is often not the weak lever.
+**Max's shortcut:** comparing numbers without a benchmark. "Margin is only 6%. Obviously that's the problem."
+**Mango, wrong pick:** "They fixed prices, but sales stayed slow. ROE didn't budge."
 
-**Your call**
-- [ ] Give the three ratios (tests the DuPont product) or give net income, sales, assets and equity (tests computing ratios). With raw numbers, students can skip DuPont and use net income ÷ equity.
-- [ ] A loan officer does not usually buy stakes. The role could become "fund analyst," or the setting could move.
-- [ ] ⚠️ A high equity multiplier also means more debt and more risk. Should a later round reward the lower-risk choice? That would be a second trap type.
+**Worked example:** industry: margin 8%, turnover 1.5, multiplier 2.0. Shop: net income $18,000, sales $300,000, assets $400,000, equity $200,000. Margin 6% (75% of industry). **Turnover 0.75 (50% of industry, the weak lever)**. Multiplier 2.0 (100%). Max picks margin.
 
----
+**Small calls [DEFAULT]**
+- Exactly one lever is clearly weakest, at least 15 points of "share of industry" below the next.
+- The equity multiplier is the weak lever in some rounds. ⚠️ A low multiplier means less debt, which is safer. The Mango line for those rounds should say the shop is cautious, not failing.
 
 ## Level 4: Bank branch, Staten Island (Module 4: present value)
 
@@ -145,28 +143,28 @@ Batches A and B can be built with no engine changes. C needs a small one. D need
 
 ---
 
-## Level 7: Apartment leasing office, the Bronx (Module 7: real rate)
+## Level 7: Money transfer shop, the Bronx (Module 7: real rate)
+
+**Decided (Dec 11):** savings abroad. Each choice has its own inflation rate, so the real rate can change the ranking. Setting: a money transfer shop in the Bronx [DEFAULT], replacing the leasing office.
 
 **Tests:** real rate = (1 + nominal) ÷ (1 + inflation) − 1.
 **Left out:** loanable funds (what moves rates).
 
-**Decision:** ⚠️ The leasing office setting fits this skill poorly. Draft: a renter has three job offers in three cities, each with a raise and a local inflation rate. Pick the biggest real raise. Pass (stay put) if none beats a 1% real raise.
+**Decision:** a customer is saving for a family member who will retire in one of three home towns. The money will be saved and spent in that country. Pick the account with the biggest real rate. Pass: keep saving in New York.
 
-**Facts per choice:** raise, local inflation.
-**Number to show:** the real raise of the chosen offer, as a percent.
-**Pass benchmark:** a 1% real raise from staying.
+**Facts per choice:** the account's yearly rate, that country's inflation.
+**Number to show:** the real rate of the chosen account, as a percent.
+**Pass benchmark:** a New York savings account at 4.5% with 3% inflation, a 1.46% real rate.
 
-**Trap:** the biggest raise is in the city with the highest inflation.
-**Max's shortcut:** money illusion. "6% raise. Biggest number, best life."
-**Mango, wrong pick:** "Rent rose faster than pay. The raise vanished."
+**Trap:** the highest rate is in the country with the highest inflation.
+**Max's shortcut:** money illusion. "12% a year! Nothing in New York pays that."
+**Mango, wrong pick:** "Prices rose almost as fast as the savings. Grandma's money bought less."
 
-**Worked example:** A: 6% raise, 5% inflation = 0.95% (the trap, below the 1% from staying). B: 4% raise, 1.5% inflation = **2.46% (best)**. C: 3% raise, 1% inflation = 1.98%.
+**Worked example:** A: 12% rate, 10% inflation = 1.82% (the trap). B: 6% rate, 2% inflation = **3.92% (best)**. C: 8% rate, 5% inflation = 2.86%.
 
-**Your call**
-- [ ] Keep the leasing office with another real-rate story, or change the setting (job offers, a raise review).
-- [ ] Exact formula only, or also accept nominal − inflation? Under a 1% tolerance, the shortcut fails on the trap rows. That could be a second trap.
-
----
+**Small calls [DEFAULT]**
+- Countries are not named. Choices read "Home town A, B, C." Named countries would need real rates and could stereotype.
+- Exchange rates are left out. The money is converted once and spent where it is saved. ⚠️ A sharp student may ask about currency risk. A Words entry can say the game ignores it.
 
 ## Level 8: Community bank, Queens (Module 8: spot and forward rates)
 
@@ -243,26 +241,24 @@ Batches A and B can be built with no engine changes. C needs a small one. D need
 
 ## Level 11: City budget office, Manhattan (Module 11: tax-equivalent yield)
 
-**Tests:** after-tax yield: a taxable bond keeps yield × (1 − tax rate), and a muni keeps its full yield.
+**Decided (Dec 11):** the number tests the tax-equivalent yield, the textbook formula.
+
+**Tests:** tax-equivalent yield = muni yield ÷ (1 − tax rate), compared with taxable yields.
 **Left out:** credit spreads, yield to call.
 
-**Decision:** an investor in the 32% bracket can buy one of three bonds. Pick the highest after-tax yield. Pass if none beats a 3% after-tax savings rate.
+**Decision:** a city worker in the 32% bracket asks the student which bond to buy [DEFAULT setting]. Each round has one muni and two taxable bonds [DEFAULT]. Compare them all on a pre-tax basis. Pass: keep the money in a 3% savings account (taxable).
 
-**Facts per choice:** yield, taxable (1 = yes, 0 = no). One formula then works for every row: yield × (1 − 32% × taxable).
-**Number to show:** after-tax yield of the chosen bond, as a percent.
+**Facts per choice:** yield, taxable (1 = yes, 0 = no). One formula then works for every row and the copy button works: =B2/(1−0.32×C2). Taxable bonds keep their yield; the muni's grows.
+**Number to show:** the muni's tax-equivalent yield, whichever bond is picked [DEFAULT]. A taxable bond's tax-equivalent yield is just its stated yield and would prove nothing.
 
-**Trap:** the highest stated yield is a taxable corporate bond.
-**Max's shortcut:** taking the number at face value. "4.4% beats 3.2%. Taxes are someone else's problem."
+**Trap:** the muni has the lowest stated yield but the highest tax-equivalent yield.
+**Max's shortcut:** taking numbers at face value. "4.4% beats 3.2%. Taxes are someone else's problem."
 **Mango, wrong pick:** "The tax bill ate the extra yield."
 
-**Worked example:** A: corporate 4.4%, after tax 2.99% (the trap). B: muni 3.2%, **after tax 3.20% (best)**. C: corporate 4.0%, after tax 2.72%.
+**Worked example:** A: corporate 4.4%. B: muni 3.2%, **tax-equivalent 4.71% (best)**. C: corporate 4.0%. Number: 4.71%.
 
-**Your call**
-- [ ] After-tax yield (above) or tax-equivalent yield (muni ÷ (1 − t)). They give the same pick, but the second is the textbook formula and needs two different formulas.
-- [ ] ⚠️ NYC residents' NY munis also skip state and city tax. Federal tax only keeps it simple. Not checked.
-- [ ] A budget office issues bonds rather than buying them. Change the role to "adviser to a city worker," or move the setting.
-
----
+**Small calls [DEFAULT]**
+- Federal tax only. ⚠️ NY munis bought by NYC residents also skip state and city tax. Not checked; a Words entry can say the game uses federal tax only.
 
 ## Level 12: New York Stock Exchange (Module 12: stock value)
 
@@ -318,7 +314,7 @@ Batches A and B can be built with no engine changes. C needs a small one. D need
 
 **Facts per choice:** beta, expected return.
 **Tray chips:** "Risk-free 4%," "Market premium 6%."
-**Number to show:** the required return of the chosen stock, as a percent.
+**Number to show:** the chosen stock's gap above the line: expected return − required return, as a percent [DEFAULT]. It needs the CAPM required return first, and it proves the pick.
 
 **Trap:** the highest expected return has a beta so high it falls below the line.
 **Max's shortcut:** chasing return and ignoring risk. "14% expected. Beta is just a Greek letter."
@@ -327,8 +323,8 @@ Batches A and B can be built with no engine changes. C needs a small one. D need
 **Worked example:** A: beta 1.2, expects 12%, requires 11.20% (+0.80). B: beta 1.8, expects 14%, requires 14.80% (−0.80, the trap). C: beta 0.6, expects 9.5%, **requires 7.60% (+1.90, best)**.
 
 **Your call**
-- [ ] The number is the required return (above) or the gap (expected − required). The gap proves the pick better but is one more step.
-- [ ] ⚠️ A real BMCC investment club? The brief says to stay generic unless one is verified.
+- [x] The number is the gap above the line [DEFAULT]. For Pass, the number is the best stock's gap (negative).
+- [x] The club stays generic, as the brief says [DEFAULT].
 
 ---
 
