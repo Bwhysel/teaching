@@ -23,9 +23,9 @@ Status: **draft, written by Claude, not approved.** Edit anything. Nothing here 
 | Batch | Levels | Answer type | Engine work needed |
 |---|---|---|---|
 | A (settled Dec 11) | 3, 7, 11, 14 | Percent (Level 3: plain number too) | None, except Level 3's plain-number answers. |
-| B | 2, 4, 6, 10, 12 | Dollars | None. Dollar answers already work. |
-| C | 5, 13 | Plain number (years, a ratio) | Small: add a plain-number answer type. |
-| D | 8, 9 | Two choices | Allow a level with two choices (decided for Levels 8 and 9). |
+| B (settled Dec 11) | 2, 4, 6, 10, 12 | Dollars | None. Dollar answers already work. |
+| C (settled Dec 11) | 5, 13 | Plain number (years, a ratio) | Small: add a plain-number answer type. |
+| D (settled Dec 11) | 8, 9 | Two choices | Allow a level with two choices (decided for Levels 8 and 9). |
 
 Batches A and B can be built with no engine changes. C needs a small one. D needs a design talk first.
 
@@ -49,8 +49,8 @@ Batches A and B can be built with no engine changes. C needs a small one. D need
 **Worked example:** A: $12,000 net income, $1,000 depreciation, receivables up $14,000. That gives −$1,000. B: $7,000 + $2,000 − $1,000 = **$8,000 (best)**. C: $9,000 + $500 − $3,000 = $6,500. The trap is A, the highest net income.
 
 **Your call**
-- [ ] Give net income directly (above), or make students compute it from revenue, costs and tax. The second tests more but adds a step.
-- [ ] Does your Module 2 use "operating cash flow" or "cash flow from operations"?
+- [x] Net income is given (decided Dec 11). Students compute operating cash flow only.
+- [x] Term: "operating cash flow" (decided Dec 11).
 
 ---
 
@@ -94,7 +94,7 @@ Batches A and B can be built with no engine changes. C needs a small one. D need
 **Worked example:** A: $10,000 now = **$10,000.00 (best)**. B: $11,500 in 3 years = $9,655.62. C: $13,000 in 5 years = $9,714.36 (the trap).
 
 **Your call**
-- [ ] Present value (above) or future value: "which account grows a deposit the most." Future value has a weaker trap.
+- [x] Present value (decided Dec 11).
 - [x] The later payout wins in about one round in four [DEFAULT], so "always take the money now" also fails.
 
 ---
@@ -116,7 +116,7 @@ Batches A and B can be built with no engine changes. C needs a small one. D need
 **Worked example:** A: $6,000 at 9% = **5.93 years (best)**. B: $7,000 at 5% = 7.31 years. C: $5,000 at 11% = 6.64 years (the trap).
 
 **Your call**
-- [ ] Time to goal (above), required rate, or Rule of 72. Rule of 72 could be Max's shortcut: it works when rates are near 8% and drifts when they are far.
+- [x] Time to reach a goal (decided Dec 11).
 - [x] The best plan beats the next by at least half a year [DEFAULT].
 
 ---
@@ -278,7 +278,7 @@ Batches A and B can be built with no engine changes. C needs a small one. D need
 **Worked example:** A: $2.00, 4%, price $38, **worth $41.60 (best)**. B: $3.00, 1%, price $40, worth $37.88 (the trap, highest dividend). C: $0.50, 7%, price $30, worth $26.75 (the trap, fastest growth).
 
 **Your call**
-- [ ] Constant growth (above) or P/E. P/E is one multiplication, so it is a weaker test.
+- [x] Constant growth (decided Dec 11).
 - [x] Both trap types appear [DEFAULT]: Max chases the highest dividend in some rounds and the fastest growth in others.
 
 ---
@@ -300,8 +300,8 @@ Batches A and B can be built with no engine changes. C needs a small one. D need
 **Worked example:** A: 8% return, 12% std. dev. = 1.50. B: 11%, 22% = 2.00 (the trap). C: 6%, 7.5% = **1.25 (best)**.
 
 **Your call**
-- [ ] CV only (above), or first compute each mix's return from weights (more facts, more steps).
-- [ ] ⚠️ Lowest CV is not always right for a family. A young saver might accept more risk. Is "lowest CV wins" the rule your course teaches?
+- [x] CV only (decided Dec 11).
+- [x] The family states the goal on screen: "We want the least risk for each point of return." Lowest CV wins because the family says so (decided Dec 11).
 
 ---
 
