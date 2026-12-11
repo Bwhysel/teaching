@@ -1725,7 +1725,8 @@ function curUnit() {
 function parseEntry(raw, unit) {
   unit = unit || curUnit();
   if (unit === 'num' && /[$%]/.test(String(raw == null ? '' : raw))) return null;
-  let s = String(raw == null ? '' : raw).replace(/[,$]/g, '').trim().replace(/\s+%$/, '%'); if (!s) return null;
+  let s = String(raw == null ? '' : raw).replace(/[,$]/g, '').replace(/[−–]/g, '-').trim().replace(/\s+%$/, '%'); if (!s) return null;
+  const paren = s.match(/^\((.*)\)$/); if (paren) s = '-' + paren[1].trim(); // Excel shows some negatives as (925.61)
   let pctSign = false; if (s.endsWith('%')) { if (unit === 'money') return null; pctSign = true; s = s.slice(0, -1); }
   if (!/^[+-]?(\d+\.?\d*|\.\d+)$/.test(s)) return null;
   let v = parseFloat(s); if (unit === 'pct' && !pctSign && Math.abs(v) < 1) v *= 100; return v;
@@ -1742,7 +1743,7 @@ function numberOk(entry, target, unit) {
 function entryOk(raw, target, unit) {
   unit = unit || curUnit();
   if (numberOk(parseEntry(raw, unit), target, unit)) return true;
-  const s = String(raw == null ? '' : raw).replace(/[,$]/g, '').trim();
+  const s = String(raw == null ? '' : raw).replace(/[,$]/g, '').replace(/[−–]/g, '-').trim();
   return unit === 'pct' && /^[+-]?(\d+\.?\d*|\.\d+)$/.test(s) && Math.abs(parseFloat(s)) < 1 && numberOk(parseFloat(s), target, unit);
 }
 // The choice whose answer-column cell holds the number to show (test mode and checks).

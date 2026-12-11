@@ -734,6 +734,34 @@ async function screenChecks(page, label, opts) {
     await page.close();
   }
   {
+    // Excel's minus sign on the real levels that use PV, PMT or NPER: a negative cell or typed answer counts by its size.
+    const page = await newPage(browser, null, '#test', null, true);
+    const absIds = await page.evaluate(() => AC.LEVELS.filter(l => l.absOk).map(l => l.id));
+    for (const id of absIds) {
+      for (let i = 0; i < 400; i++) {
+        const st = await page.evaluate(() => ({ id: AC.LVL.id, ph: AC.getState().lv && AC.getState().lv.phase, on: !!document.querySelector('#level.on') }));
+        if (st.on && st.id === id && st.ph === 'number') break;
+        await page.click('#tSolve'); await page.waitForTimeout(30);
+      }
+      const typed = await page.evaluate(() => {
+        const t = AC.targetFor(AC.getRound(), AC.getState().lv.pick), u = AC.LVL.unit, s = t.toFixed(2);
+        const forms = ['-' + s, '−' + s, '(' + s + ')', u === 'money' ? '-$' + s : '-' + s];
+        return forms.every(x => AC.entryOk(x, t, u)) && !AC.entryOk('-' + (t * 1.2).toFixed(2), t, u);
+      });
+      ok(`Level ${id}: a typed negative answer (minus sign or parentheses) counts by its size`, typed);
+      await page.evaluate(() => {
+        const lv = AC.getState().lv, f = Object.keys(lv.cells).filter(k => /^=/.test(lv.cells[k] || ''));
+        for (const k of f) lv.cells[k] = '=-(' + lv.cells[k].slice(1) + ')';
+      });
+      await page.click('#tSolve'); await page.waitForTimeout(80);
+      const lab = await page.textContent('#rLabels');
+      ok(`Level ${id}: an Excel-style negative cell answer is marked correct`, /Number: correct/.test(lab), lab);
+      await page.click('#tSolve'); await page.waitForTimeout(60);
+    }
+    ok("Excel's minus sign on real levels: no script errors", page.errs.length === 0, page.errs.join(' | '));
+    await page.close();
+  }
+  {
     // Each new level's screen, by hand: reveal, results labels, and a screenshot for Brett.
     const page = await newPage(browser, null, '#test', null, true);
     const n = await page.evaluate(() => AC.LEVELS.length);
