@@ -159,14 +159,17 @@ Open the game with `#test` at the end of its address (or use Brett's test copy).
 The game file is now a shared engine plus one config object per level. To add a level, write a config and add it to `LEVELS`. Do not change the engine. The comment at the top of the script lists every field a config needs. The main ones:
 
 - **Numbers and lines:** `C` (the level's numbers) and `L` (its lines). Each line is 15 words or fewer. They sit on top of the game-wide `GAME_C` and `GAME_L`.
-- **Answer unit:** `unit` is `'pct'` (percent, as in Level 1) or `'money'` (dollars, for the TVM levels). Dollar answers count as right within 1% or 50 cents, whichever is wider.
+- **Answer unit:** `unit` is `'pct'` (percent, as in Level 1), `'money'` (dollars, for the TVM levels) or `'num'` (a plain number). Dollar answers count as right within 1% or 50 cents, whichever is wider.
 - **Round generator:** `gen(seed)` returns three options and the index of the best one, plus a signature so a round never repeats.
 - **Answer rules:** `correctPick`, `targetFor` and `caseFor` decide the right choice, the number to check, and which Max and Mango lines to show.
 - **Pass button:** leave `L.passBtn` out and the level has no Pass button.
+- **Two choices:** set `options: 2` (Levels 8 and 9). `label(i)` names each choice (default "Deal A").
+- **Plain-number answers:** `unit: 'num'` for years or a ratio (Levels 5 and 13), checked within 1% or 0.01, whichever is wider.
+- **Answer type by round:** `unitFor(rd, pick)` when the answer is a percent in some rounds and a plain number in others (Level 3).
 - **Sheet:** `head` and `facts` set the sheet's locked columns. The first free column becomes the answer column.
 - **Test mode:** `solve` and `wrongPick` let "Do this step right" and "Pick wrong" work.
 
-Levels play in order. After the last built level comes the reflection, then the results. Hint, replay and the guide reset for each level. Points and play time carry over. The tests include a practice Level 2 (dollar answers, no Pass), which exists only in the tests, to show the engine runs a new level from a config alone.
+Levels play in order. After the last built level comes the reflection, then the results. Hint, replay and the guide reset for each level. Points and play time carry over. The tests include two practice levels that exist only in the tests: one with dollar answers and no Pass, one with two choices and plain-number answers. They show the engine runs a new level from a config alone.
 
 ## Stop and report
 
