@@ -579,7 +579,7 @@ const LEVEL_2 = (() => {
   const ocf = d => d.ni + d.dep - d.ar;
   const L = {
     introMango: 'Catering firms bill offices and get paid 30 days later.',
-    introMango2: 'Profit is not cash. A loan is paid in cash.',
+    introMango2: 'The bank will lend to one firm, or to none.',
     introMax: 'Lend to the biggest profit. Profit pays the bills.',
     lead: 'Each firm owes $6,000 in cash next month. Lend to the strongest cash flow.',
     dealWhat: 'Operating cash flow: cash the business actually brought in from running it.',
@@ -672,7 +672,7 @@ const LEVEL_3 = (() => {
     introMango2: 'Find the one lever that drags ROE down. Compare each to the industry.',
     introMax: 'Margins are always the problem. Everyone knows that.',
     lead: 'Which lever explains the low ROE? Compare each one to the industry average.',
-    dealWhat: 'ROE = profit margin × asset turnover × equity multiplier.',
+    dealWhat: 'ROE has three levers: profit margin, asset turnover and equity multiplier.',
     guide: ['1. Tap each lever to see its numbers.', '2. Write a formula in row 2. Tap Copy for the other rows.', '3. Choose the weak lever.'],
     pickBtn: d => ({ A: 'Margin is weak', B: 'Turnover is weak', C: 'Multiplier is weak' })[d],
     confirmInvest: d => `Is ${({ A: 'profit margin', B: 'asset turnover', C: 'equity multiplier' })[d]} the weak lever?`,
@@ -771,7 +771,7 @@ const LEVEL_4 = (() => {
   const pv = d => d.amt / Math.pow(1 + K.RATE, d.yrs);
   const L = {
     introMango: 'A customer won a settlement. There are three ways to be paid.',
-    introMango2: 'Money later is worth less than money now. The bank uses 6% a year.',
+    introMango2: 'The bank uses a 6% yearly rate.',
     introMax: 'Take the biggest check. A bigger number is a bigger number.',
     lead: 'Pick the payout worth the most today, at 6% a year.',
     dealWhat: 'Present value: what a future payment is worth today.',
@@ -914,7 +914,7 @@ const LEVEL_6 = (() => {
   const interest = d => pmtOf(d) * d.n - K.AMOUNT;
   const L = {
     introMango: 'A student must borrow $10,000. Three private lenders made offers.',
-    introMango2: 'A lower payment can still cost more in total.',
+    introMango2: 'Each offer has its own rate and length.',
     introMax: 'Smallest payment wins. Future you can worry later.',
     lead: 'Pick the loan with the least total interest.',
     dealWhat: 'Each offer: a yearly rate and a number of monthly payments.',
@@ -986,7 +986,7 @@ const LEVEL_7 = (() => {
   K.BENCH = (1 + K.NY_RATE) / (1 + K.NY_INFL) - 1;
   const L = {
     introMango: 'A customer saves for a parent who will retire back home.',
-    introMango2: 'The money will be saved and spent there. Prices rise there too.',
+    introMango2: 'The money will be saved and spent there.',
     introMax: 'Pick the biggest rate. Inflation is just a word.',
     lead: 'Pick the account that grows buying power most, or Pass and save in New York.',
     dealWhat: 'Real rate: how fast savings grow after rising prices.',
@@ -1450,7 +1450,7 @@ const LEVEL_12 = (() => {
     introMango2: 'Investors want 9% a year. Value each stock, then compare to its price.',
     introMax: 'Fast growth or a fat dividend. Price never matters for winners.',
     lead: 'Buy the stock priced furthest below its value, or Pass if all cost too much.',
-    dealWhat: 'Constant growth value: next year’s dividend ÷ (required return − growth).',
+    dealWhat: 'Constant growth: the dividend grows at the same rate every year.',
     guide: ['1. Tap each stock to see its numbers.', '2. Write a formula in row 2. Tap Copy for the other stocks.', '3. Choose a stock, or Pass.'],
     pickBtn: d => `Buy ${d}`,
     passBtn: 'Pass: buy nothing',
@@ -1537,7 +1537,7 @@ const LEVEL_13 = (() => {
     introMango2: "They say: 'We want the least risk for each point of return.'",
     introMax: 'Highest return wins. Risk is for people who lose.',
     lead: 'Pick the mix with the least risk per point of return.',
-    dealWhat: 'Coefficient of variation: standard deviation ÷ expected return. Lower is better here.',
+    dealWhat: 'Coefficient of variation: a way to compare risk to return.',
     guide: ['1. Tap each mix to see its numbers.', '2. Write a formula in row 2. Tap Copy for the other mixes.', '3. Choose a mix.'],
     pickBtn: d => `Choose ${d}`,
     confirmInvest: d => `Choose Mix ${d}?`,
@@ -1609,7 +1609,7 @@ const LEVEL_14 = (() => {
     introMango2: 'Risk-free pays 4%. The market pays 6% more for average risk.',
     introMax: 'Highest expected return. Beta is just a Greek letter.',
     lead: 'Buy the stock furthest above the security market line, or Pass.',
-    dealWhat: 'Required return = 4% + beta × 6%. Expected above required means cheap.',
+    dealWhat: 'Security market line: the return each level of beta should earn.',
     guide: ['1. Tap each stock to see its numbers.', '2. Write a formula in row 2. Tap Copy for the other stocks.', '3. Choose a stock, or Pass.'],
     pickBtn: d => `Buy ${d}`,
     passBtn: 'Pass: buy nothing',
