@@ -95,7 +95,7 @@ Batches A and B can be built with no engine changes. C needs a small one. D need
 
 **Your call**
 - [ ] Present value (above) or future value: "which account grows a deposit the most." Future value has a weaker trap.
-- [ ] Should one round in four have the later payout win, so "always take the money now" fails too?
+- [x] The later payout wins in about one round in four [DEFAULT], so "always take the money now" also fails.
 
 ---
 
@@ -113,11 +113,11 @@ Batches A and B can be built with no engine changes. C needs a small one. D need
 **Max's shortcut:** highest rate wins. "12%? Done. Starting amounts are details."
 **Mango, wrong pick:** "The down payment came months late. The apartment went to someone else."
 
-**Worked example:** A: $6,000 at 9% = **5.93 years (best)**. B: $7,000 at 5% = 7.31 years. C: $5,000 at 12% = 6.12 years (the trap).
+**Worked example:** A: $6,000 at 9% = **5.93 years (best)**. B: $7,000 at 5% = 7.31 years. C: $5,000 at 11% = 6.64 years (the trap).
 
 **Your call**
 - [ ] Time to goal (above), required rate, or Rule of 72. Rule of 72 could be Max's shortcut: it works when rates are near 8% and drifts when they are far.
-- [ ] Is the gap between A and C (0.19 year) big enough? The rule can require a bigger gap.
+- [x] The best plan beats the next by at least half a year [DEFAULT].
 
 ---
 
@@ -138,8 +138,8 @@ Batches A and B can be built with no engine changes. C needs a small one. D need
 **Worked example:** A: 6%, 60 months: $193.33 a month, $1,599.68 interest. B: 5%, 120 months: $106.07 a month, $2,727.86 interest (the trap, lowest payment). C: 7%, 36 months: $308.77 a month, **$1,115.75 interest (best)**.
 
 **Your call**
-- [ ] ⚠️ Federal student loans give every undergraduate the same fixed rate, so offers with different rates would be private loans. Say "private loan offers," or change the setting. I have not checked current federal terms.
-- [ ] Lowest total interest ignores the time value of money. Is that fine for this course, or should a round include "can the student afford the payment?"
+- [x] The offers are called "private loan offers" [DEFAULT]. Federal loans give every undergraduate the same fixed rate, so different rates would only come from private lenders. ⚠️ Current federal terms not checked.
+- [x] Lowest total interest decides the pick [DEFAULT]. It ignores the time value of money, which is fine at this level.
 
 ---
 
@@ -234,8 +234,8 @@ Batches A and B can be built with no engine changes. C needs a small one. D need
 **Worked example:** A: 8%, 10 years, asking $1,180, worth $1,147.20 (the trap, overpriced). B: 5%, 10 years, asking $900, **worth $926.40 (best, $26.40 below value)**. C: 4%, 5 years, asking $930, worth $915.75.
 
 **Your call**
-- [ ] Annual coupons (simpler, as in the example) or semiannual. Bond Dealer uses semiannual coupons (I checked its code). Semiannual keeps the two games consistent and changes the example values.
-- [ ] Show the number as the bond's value, or as the gap between value and price?
+- [x] Semiannual coupons [DEFAULT], matching Bond Dealer. With semiannual coupons the example values become A $1,148.77, B $925.61 (best), C $914.70.
+- [x] The number is the bond's value [DEFAULT].
 
 ---
 
@@ -279,7 +279,7 @@ Batches A and B can be built with no engine changes. C needs a small one. D need
 
 **Your call**
 - [ ] Constant growth (above) or P/E. P/E is one multiplication, so it is a weaker test.
-- [ ] Two trap types (dividend, growth): both, or only one?
+- [x] Both trap types appear [DEFAULT]: Max chases the highest dividend in some rounds and the fastest growth in others.
 
 ---
 
