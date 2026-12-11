@@ -50,7 +50,7 @@ Do **not** use the words "alpha," "expected alpha" or "luck" on screen.
    - If the formula uses typed numbers instead of cells, say: "This formula uses typed numbers. The copy will not change for each deal."
    - The sheet never reveals answers or suggests formulas.
 6. **Choose.** Invest in A, B or C, or Pass (index fund, 8%). A Yes/No confirmation asks "Invest in Deal B?" (or "Pass and earn 8% in the index fund?") and "You cannot change your choice after this." **Once confirmed, the pick is locked** (Brett decided Dec 10): the next screen names "annualized return," so changing the pick would give away the trap. The game does not tell students to choose by annualized return.
-7. **Enter the number.** "Type the annualized return of the deal you chose." If the student chose Pass: "Type the annualized return of the best deal." The student may type it or **Send it from a sheet cell.** Show a fixed "%" after the box and the line "Round to 2 decimals." **2 tries.**
+7. **Show the number (Brett decided Dec 11).** "Tap the cell with Deal B's annualized return. Then tap Check." (For Pass: "...the best deal's annualized return.") The answer box starts empty after the pick and shows "Your answer: cell E3, 52.42%" once a cell is tapped. A **"Type it instead"** link opens a box (fixed "%", "Round to 2 decimals") for students who worked on paper or a calculator. The game never searches the sheet for the right number on its own. **2 tries.**
 8. **Result screen.** The two labels, Max's line with a **"Why?" button**, Mango's consequence line, the points, and the store shelf.
 9. **Replay.** One replay, with fresh numbers. The new result replaces the old one. Never reuse a seed.
 10. **Results page** (screenshot for Brightspace), then the reflection.
@@ -147,6 +147,10 @@ Completion means at least two sentences. It cannot be skipped by accident.
 3. **A mini spreadsheet** with a copy button is part of the game.
 4. **A story with a rival and two endings** sits on top of the three layers.
 5. **Reflection** is written and graded for completion only.
+
+## Test mode (for Brett only)
+
+Open the game with `#test` at the end of its address (or use Brett's test copy). A bar at the bottom offers: **Do this step right** (opens deals and fills correct formulas, then picks correctly, then submits the right cell, then continues), **Pick wrong**, **Start over**, and the two endings. Test play is saved apart from real play, and the results box says "TEST MODE: not a valid result." Students who find `#test` can use it, but their screenshot would show that line.
 
 ## Stop and report
 

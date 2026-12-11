@@ -66,7 +66,7 @@ A single combined formula, such as `=(C2/B2)^(12/D2)-1`, is also correct.
 - **Tolerance:** within **1% of the correct answer, with a floor of 0.1 percentage point.**
 - **Formats accepted:** `46.41`, `46.4`, `46.41%`, `0.4641`, `0.464`. **An entry below 1 is read as a decimal** (0.4641 = 46.41%). This is safe because every return in the game is at least 2%.
 - **Screen:** a fixed "%" after the box, and "Round to 2 decimals."
-- **Send from cell:** the student may send a sheet cell's value instead of typing.
+- **Tap the cell (default):** the student taps the cell holding the answer, then Check; the cell's exact value is checked. **Type it instead** is the backup. The game never searches the sheet for the answer.
 - **Tries:** 2.
 
 Why this tolerance (checked against all possible deals): a student who rounds the HPR to one decimal (8.3%) before annualizing is accepted every time, compared with 86% under ±0.1 point. Wrong methods are not let in any more often: simple annualizing still passes about 20% of the time and no annualizing about 17%, almost all on 12-month deals, where the two methods give the same number.
