@@ -10,8 +10,9 @@ const results = [], notes = [];
 const ok = (name, pass, detail) => { results.push({ name, pass: !!pass, detail: detail || '' }); if (!pass) console.log('FAIL', name, detail || ''); };
 const note = t => { notes.push(t); console.log(t); };
 
-async function newPage(browser, opts, query, init) {
+async function newPage(browser, opts, query, init, full) {
   const ctx = await browser.newContext(Object.assign({ viewport: { width: 360, height: 640 }, deviceScaleFactor: 1 }, opts || {}));
+  if (!full) await ctx.addInitScript(() => { window.AC_LEVEL_LIMIT = 1; });
   if (init) await ctx.addInitScript(init);
   await ctx.route(/^(?!file:)/, r => { ok('no network request: ' + r.request().url(), false); r.abort(); });
   const page = await ctx.newPage();
@@ -572,8 +573,11 @@ async function screenChecks(page, label, opts) {
     ok('plain numbers: "6.64" and "0.5" read as typed', u.a);
     ok('plain numbers: % and $ are refused', u.b);
     ok('plain numbers: checked within 1% or 0.01', u.c);
-    const neg = await page.evaluate(() => AC.numberOk(-925.61, 925.61, 'money') && AC.numberOk(-6.64, 6.64, 'num') && !AC.numberOk(1000, -1000, 'money') && AC.numberOk(-1000, -1000, 'money'));
-    ok("Excel's minus sign: -925.61 counts for $925.61; a negative answer keeps its sign", neg);
+    const neg = await page.evaluate(() => { const lv = AC.LVL, was = lv.absOk;
+      lv.absOk = true; const a = AC.numberOk(-925.61, 925.61, 'money') && AC.numberOk(-6.64, 6.64, 'num') && !AC.numberOk(1000, -1000, 'money') && AC.numberOk(-1000, -1000, 'money');
+      lv.absOk = false; const b = !AC.numberOk(-925.61, 925.61, 'money');
+      lv.absOk = was; return a && b; });
+    ok("Excel's minus sign: counts by size only on levels that use PV, PMT, FV or NPER", neg);
     for (let i = 0; i < 8 && !(await page.$('#result.on')); i++) { await page.click('#tSolve'); await page.waitForTimeout(100); }
     await page.waitForTimeout(1000); await page.click('#btnCont');
     await page.waitForSelector('#intro.on'); await page.click('#btnIntroNext'); await page.click('#btnIntroNext'); await page.waitForSelector('#level.on');
@@ -630,7 +634,7 @@ async function screenChecks(page, label, opts) {
       ok(`${vp.width}x${vp.height}: no script errors`, page.errs.length === 0, page.errs.join(' | '));
       await page.close();
     }
-    const page = await newPage(browser);
+    const page = await newPage(browser, null, '', null, true);
     await page.focus('#btnStart'); await page.keyboard.press('Enter');
     ok('keyboard: Start works with Enter', await page.$('#intro.on'));
     await page.focus('#btnIntroNext'); await page.keyboard.press('Enter'); await page.focus('#btnIntroNext'); await page.keyboard.press('Enter');
@@ -651,6 +655,100 @@ async function screenChecks(page, label, opts) {
       walk(AC.GAME_L, 'GAME_L'); AC.LEVELS.forEach(lv => walk(lv.L, 'L' + lv.id)); return out;
     });
     ok('every written line is 15 words or fewer', longLines.length === 0, longLines.join('; '));
+    await page.close();
+  }
+
+  /* ---------- 6. LEVELS 2 AND UP: math, personas, full playthrough ---------- */
+  {
+    const page = await newPage(browser, null, '', null, true);
+    const M = await page.evaluate(() => {
+      const res = [], cols = 'BCDEF';
+      for (const lv of AC.LEVELS.slice(1)) {
+        const o = { id: lv.id, title: lv.title, n: 0, nulls: 0, kinds: {}, solveBad: 0, overlap: 0, oneRight: true, cases: new Set(), linesOk: true,
+          pts: { solver: 0, maxShortcut: 0 } };
+        const N = 20000;
+        for (let i = 0; i < N; i++) {
+          const rd = lv.gen((Math.random() * 4294967296) >>> 0); o.n++;
+          if (!rd) { o.nulls++; continue; }
+          o.kinds[rd.kind] = (o.kinds[rd.kind] || 0) + 1;
+          const picks = [...rd.deals.keys()].concat(lv.L.passBtn ? ['pass'] : []);
+          if (picks.filter(p => p === lv.correctPick(rd)).length !== 1) o.oneRight = false;
+          const right = lv.correctPick(rd), row = (right === 'pass' ? rd.best : right);
+          const unit = lv.unitFor ? lv.unitFor(rd, right) : lv.unit, tgt = lv.targetFor(rd, right);
+          const cells = {}; rd.deals.forEach((d, j) => lv.facts(d).forEach((v, k) => { cells[cols[k] + (j + 2)] = v; }));
+          const v = AC.evalExpr(lv.solve(row + 2, rd), cells), shown = unit === 'pct' ? v * 100 : v;
+          if (!AC.numberOk(Math.round(shown * 100) / 100, tgt, unit)) o.solveBad++;
+          rd.deals.forEach((d, j) => { if (j === row) return; const u2 = lv.unitFor ? lv.unitFor(rd, j) : lv.unit, t2 = lv.targetFor(rd, j);
+            if (u2 === unit && AC.numberOk(unit === 'pct' ? t2 * 100 : t2, tgt, unit)) o.overlap++; });
+          for (const p of picks) for (const nOk of [true, false]) { const c = lv.caseFor(rd, p, nOk); o.cases.add(c); if (!lv.L.max[c] || !lv.L.why[c] || !lv.mangoLine(rd, p, nOk)) o.linesOk = false; }
+          // personas: points this level
+          o.pts.solver += 40;
+          o.pts.maxShortcut += right === rd.hi ? 40 : 0;
+        }
+        for (const k in o.pts) o.pts[k] = +(o.pts[k] / o.n).toFixed(1);
+        o.cases = [...o.cases];
+        res.push(o);
+      }
+      return res;
+    });
+    for (const o of M) {
+      const pass = (o.kinds.pass || 0) / o.n, trap = (o.kinds.trap || 0) / (o.n - (o.kinds.pass || 0));
+      ok(`Level ${o.id} math: 20,000 seeds all give a round`, o.nulls === 0, String(o.nulls));
+      ok(`Level ${o.id} math: exactly one correct choice in every round`, o.oneRight);
+      ok(`Level ${o.id} math: the test-mode formula gives the right number in every round`, o.solveBad === 0, String(o.solveBad));
+      ok(`Level ${o.id} math: no other choice's number passes as the right one`, o.overlap === 0, String(o.overlap));
+      ok(`Level ${o.id} math: trap share ${(trap * 100).toFixed(1)}% (target 66.7%)`, Math.abs(trap - 2 / 3) < 0.03);
+      if (o.kinds.pass) ok(`Level ${o.id} math: Pass rounds ${(pass * 100).toFixed(1)}% (target 25%)`, Math.abs(pass - 0.25) < 0.03);
+      ok(`Level ${o.id} cases: every result case has Max, Why and Mango lines (${o.cases.join(', ')})`, o.linesOk);
+      ok(`Level ${o.id} personas: Max's shortcut averages $${o.pts.maxShortcut} of $40 (well below the solver's $40)`, o.pts.maxShortcut <= 15 && o.pts.solver === 40);
+      note(`Level ${o.id} (${o.title}): Max's shortcut gets the pick right ${(o.pts.maxShortcut / 40 * 100).toFixed(0)}% of the time; a full solver earns $40.`);
+    }
+    await page.close();
+  }
+  {
+    // Test mode plays all levels right, through the reflection, to the results.
+    const page = await newPage(browser, null, '#test', null, true);
+    const n = await page.evaluate(() => AC.LEVELS.length);
+    const seen = new Set();
+    for (let i = 0; i < 12 * n && !(await page.$('#results.on')); i++) {
+      if (await page.$('#level.on')) { const t = (await page.textContent('#lvTitle')).trim(); if (!seen.has(t)) { seen.add(t); await page.click('#tSolve'); await screenChecks(page, t); continue; } }
+      await page.click('#tSolve'); await page.waitForTimeout(60);
+    }
+    const rc = await page.textContent('#receipt');
+    ok(`full game: test mode plays all ${n} levels to the results`, seen.size === n && await page.$('#results.on'), [...seen].join(' | '));
+    ok(`full game: total $${40 * n} of $560 with ${n} tiles right`, rc.includes(`$${40 * n} of $560`) && (await page.$$('#receipt .tile.right')).length === n);
+    ok('full game: no script errors', page.errs.length === 0, page.errs.join(' | '));
+    await page.screenshot({ path: path.join(SHOTS, '12-results-full.png'), fullPage: true });
+    await page.close();
+  }
+  {
+    // A wrong pick on every level still reaches the results, with $0 points.
+    const page = await newPage(browser, null, '#test', null, true);
+    for (let i = 0; i < 150 && !(await page.$('#results.on')); i++) {
+      const lv = await page.$('#level.on'); const deal = lv && await page.evaluate(() => AC.getState().lv && AC.getState().lv.phase === 'deal' && AC.getState().lv.revealed.every(Boolean));
+      await page.click(deal ? '#tWrong' : '#tSolve'); await page.waitForTimeout(40);
+    }
+    const rc = await page.textContent('#receipt');
+    ok('full game: wrong picks everywhere still finish, with $0', rc.includes('$0 of $560'));
+    ok('full game (wrong picks): no script errors', page.errs.length === 0, page.errs.join(' | '));
+    await page.close();
+  }
+  {
+    // Each new level's screen, by hand: reveal, results labels, and a screenshot for Brett.
+    const page = await newPage(browser, null, '#test', null, true);
+    const n = await page.evaluate(() => AC.LEVELS.length);
+    for (let lvl = 1; lvl <= n; lvl++) {
+      while (!(await page.$('#level.on'))) { await page.click('#tSolve'); await page.waitForTimeout(40); }
+      const nc = (await page.$$('.deal')).length; for (let i = 0; i < nc; i++) await page.click(`.deal[data-i="${i}"]`);
+      await page.screenshot({ path: path.join(SHOTS, `20-level${lvl}.png`), fullPage: true });
+      while (!(await page.$('#result.on'))) { await page.click('#tSolve'); await page.waitForTimeout(40); }
+      const lab = await page.textContent('#rLabels');
+      ok(`Level ${lvl} by hand: right work earns a good pick and a correct number`, /Pick: good/.test(lab) && /Number: correct/.test(lab), lab);
+      await page.click('#btnSeeDeals'); await screenChecks(page, `Level ${lvl} result`);
+      await page.screenshot({ path: path.join(SHOTS, `21-level${lvl}-result.png`), fullPage: true });
+      await page.waitForTimeout(950); await page.click('#btnCont'); await page.waitForTimeout(60);
+    }
+    ok('level screens: no script errors', page.errs.length === 0, page.errs.join(' | '));
     await page.close();
   }
 
