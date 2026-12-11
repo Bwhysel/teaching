@@ -9,6 +9,7 @@ Status: **draft, written by Claude, not approved.** Edit anything. Nothing here 
 - ⚠️ marks things I am unsure of, or facts I have not checked. **Your call** lists choices I left open on purpose. I give options there, not a pick.
 - Worked examples were checked by computation. Settings and roles come from the brief and Checkpoint 1, but some do not fit the skill. I flag those.
 - Max lines and Mango lines are drafts, 15 words or fewer.
+- **Who decides what (Brett, Dec 11):** Brett makes the high-level calls: the skill tested, the decision, the trap, settings that matter, fairness. Claude makes small calls (shares of round types, gaps, ranges, wording) and marks them **[DEFAULT]** so Brett can overrule them.
 
 ## Decisions that apply to every level (prefilled from Level 1)
 
@@ -24,7 +25,7 @@ Status: **draft, written by Claude, not approved.** Edit anything. Nothing here 
 | A | 3, 7, 11, 14 | Percent | None. Same shape as Level 1. |
 | B | 2, 4, 6, 10, 12 | Dollars | None. Dollar answers already work. |
 | C | 5, 13 | Plain number (years, a ratio) | Small: add a plain-number answer type. |
-| D | 8, 9 | Different shape | Larger: Level 8 has two choices; Level 9 has no number. |
+| D | 8, 9 | Two choices | Allow a level with two choices (decided for Levels 8 and 9). |
 
 Batches A and B can be built with no engine changes. C needs a small one. D needs a design talk first.
 
@@ -167,47 +168,55 @@ Batches A and B can be built with no engine changes. C needs a small one. D need
 
 ---
 
-## Level 8: Rent-to-own store, Queens (Module 8: spot and forward rates) — needs a design talk
+## Level 8: Community bank, Queens (Module 8: spot and forward rates)
 
-**Tests:** forward rate = (1 + 2-year spot)² ÷ (1 + 1-year spot) − 1.
+**Decided (Dec 11):** forward rate, two choices. The setting moves from the rent-to-own store to a bank. This needs a small engine change: a level with two choices instead of three.
+
+**Tests:** forward rate = (1 + 2-year rate)² ÷ (1 + 1-year rate) − 1.
 **Left out:** spot rate from forwards.
 
-**Problem:** the natural decision here has two choices, not three: lock in 2 years now, or take 1 year twice. The rent-to-own setting also fits a loan-cost skill, not the yield curve.
+**Decision:** a saver has two years. Choice A: a 2-year CD now. Choice B: a 1-year CD now, then a new 1-year CD next year. **Max forecasts next year's 1-year rate (decided Dec 11).** The student assumes the forecast comes true and checks whether it is high enough to matter. Pick B only if Max's forecast beats the forward rate. In some rounds Max is right that rolling over wins.
 
-**Draft decision:** a saver can buy a 2-year CD now, or a 1-year CD and roll it over. The bank forecasts next year's 1-year rate. Pick the 2-year CD if the forecast is below the forward rate.
-
+**Facts on screen:** 1-year rate, 2-year rate, Max's forecast for next year's 1-year rate.
 **Number to show:** the forward rate, as a percent.
-**Worked example:** 1-year 3%, 2-year 4%: forward **5.01%**. If the forecast is 4.5%, lock in 2 years.
-**Trap:** the bigger rate on the screen (Max picks whichever single rate is biggest).
+
+**Trap:** the forecast is above the 2-year rate but below the forward rate. Rolling over looks better and is not.
+**Max's shortcut:** comparing the wrong numbers. "Rates will hit 4.5%. That beats 4%. Roll it over."
+**Max, when right:** "Told you rates would rise. Rolling over wins." ⚠️ Max should not sound right for the wrong reason: Max never computes the forward rate.
+**Mango, wrong pick:** "Max was right about 4.5%. Locking in still paid more."
+
+**Worked example:** 1-year 3%, 2-year 4%, forecast 4.5%. Forward = 1.04² ÷ 1.03 − 1 = **5.01%**. The forecast is below 5.01%, so **lock in the 2-year CD (best)**. Check: $1 grows to $1.0816 locked, $1.0764 rolled over.
 
 **Your call**
-- [ ] Build a two-choice level (engine change) or find a three-choice story.
-- [ ] Keep rent-to-own, which could test a different Module 8 skill, or move this level to a bank or a Treasury auction.
-- [ ] ⚠️ Is spot/forward the Module 8 skill you most want to test?
+- [x] Setting: a community bank in Queens (decided Dec 11). ⚠️ Neighborhood details still need research.
+- [x] Max's forecast is at least 0.5 point above or below the forward rate (decided Dec 11).
+- [x] Rolling over is the right pick in about one third of rounds (decided Dec 11), as in Level 1.
 
----
+## Level 9: Mango's bodega, Brooklyn (Module 9: monetary policy)
 
-## Level 9: The Fed, Manhattan (Module 9: monetary policy) — needs a design talk
+**Decided (Dec 11):** the student is the junior analyst, not a Fed official. They predict the Fed's next move from the data and use it to pick Mango's loan. Two choices, like Level 8.
 
-**Tests:** reading inflation and unemployment and choosing raise, hold or cut.
-**Problem:** no number to show. The engine needs a number step.
+**Tests:** reading inflation and unemployment to predict the Fed's move, then pricing its effect on a loan.
+**Left out:** the Fed's tools other than the policy rate; redlining.
 
-**Draft decision:** show inflation vs. the 2% target and unemployment vs. its normal rate. Choices: raise rates, hold, cut. The rule follows the brief: tighten when inflation is high and jobs are strong, and ease in the opposite case.
+**Decision:** Mango needs a 2-year, interest-only loan for new coolers. Choice A: a fixed rate. Choice B: a variable rate, lower in year 1, that moves with the Fed in year 2.
+**The rule on screen:** a Fed raise adds 1.5 points to the variable rate, a hold changes nothing, a cut takes off 1 point. ⚠️ Real Fed moves are 0.25 to 0.5 point per meeting, so the wording must say this stands for a year of moves.
+**The Fed rule (from the brief):** inflation above target and unemployment at or below normal: raise. Unemployment high and inflation at or below target: cut. Otherwise: hold.
 
-**Options for the number step**
-- Full points for the pick alone (40), no number (engine change).
-- The number is the "inflation gap" (inflation − 2%). This is easy, so it adds little.
-- Replace the number step with a second pick: "which tradeoff does this move cause?" There are 4 options, with one best.
+**Facts on screen:** inflation and its 2% target, unemployment and its normal rate, loan amount, fixed rate, variable rate in year 1.
+**Number to show:** total interest on the chosen loan over 2 years, in dollars. Predicting the Fed is built into the number, so a guesser cannot earn points.
 
-**Trap:** acting on one dial only. Max looks at one number and ignores the other.
-**Max's shortcut:** focusing on one number. "Prices up? Raise rates. Who cares about jobs?"
+**Trap:** the Fed will raise, but the variable loan still costs less.
+**Max's shortcut:** fear of rising rates. "Rates are going up. Lock in fixed!"
+**Mango, wrong pick:** "Fixed felt safe. It cost $300 more."
+
+**Worked example:** $20,000. Inflation 4.1%, unemployment 3.8% (normal about 4.2%), so the Fed raises. Fixed 6.5%: $1,300 + $1,300 = $2,600. Variable 5% then 6.5%: $1,000 + $1,300 = **$2,300 (best)**.
 
 **Your call**
-- [ ] Which number-step option, if any.
-- [ ] ⚠️ The Fed's rate committee meets in Washington, D.C., not at the New York Fed. Change "Conference room at the Fed, Manhattan" or say it is the New York Fed. Not checked.
-- [ ] Mixed-signal rounds (high inflation and high unemployment): accept any reasoned move, or leave them out? Leaving them out keeps grading simple.
-
----
+- [x] Setting: Mango's bodega [DEFAULT, Dec 11: Brett had no preference]. The brief reserved the bodega as home base, not a level; change if that matters.
+- [x] Mixed signals (high inflation and high unemployment) are left out (decided Dec 11). Every round has a clear Fed move.
+- [x] Fixed is the right pick in about half of rounds [DEFAULT], so neither "always fixed" nor "always variable" beats a coin flip.
+- [ ] ⚠️ Interest-only is common for small-business credit lines (from memory, not checked). The story's big stake is the bodega's loan; this is a smaller equipment loan, so the wording must keep the two apart.
 
 ## Level 10: Bond desk, Wall Street (Module 10: bond price)
 
@@ -326,6 +335,6 @@ Batches A and B can be built with no engine changes. C needs a small one. D need
 ## Facts to check before building
 
 - Level 6: current federal student loan terms (fixed rate, same for all undergraduates).
-- Level 9: where the Fed's rate committee meets; the 2% target and which inflation measure it uses.
+- Level 9: the Fed's 2% target and which inflation measure it uses; typical size of rate moves; interest-only small-business loans.
 - Level 11: tax treatment of NY munis for NYC residents.
 - Every level: terms match your textbook (for example, "operating cash flow").
