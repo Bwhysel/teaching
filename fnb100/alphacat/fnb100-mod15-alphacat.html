@@ -281,14 +281,16 @@ table.lvls td.nb { color: var(--ink2); }
    is shared by every level. Each level is one config object in LEVELS,
    below. To add a level, add a config; do not change the engine.
    A level config must provide:
-     id, title, short, unit ('pct' or 'money'), C (its numbers), L (its lines),
+     id, title, short, unit ('pct', 'money' or 'num'), C (its numbers), L (its lines),
      head (sheet row 1), facts(deal) (strings for columns B, C, ...),
      card(deal) ({ sub, lines, aria }), chips (tray buttons),
      gen(seed) (a round: { seed, kind, deals[3], best, sig }; null if none),
      correctPick(rd), targetFor(rd, pick) (the number to type),
      caseFor(rd, pick, numOk) (a key into L.max and L.why),
      mangoLine(rd, pick, numOk), table(rd) (the "see all" table),
-     solve(row) (a correct formula, for test mode), wrongPick(rd) (test mode).
+     solve(row, rd) (a correct formula, for test mode), wrongPick(rd) (test mode).
+   Optional: options (2 or 3 choices; default 3), label(i) (a choice's name;
+     default "Deal A"), unitFor(rd, pick) (when the answer type changes by round).
    ===================================================================== */
 
 /* =====================================================================
@@ -305,6 +307,7 @@ const GAME_C = {
   TOL_REL: 0.01,          // number check: within 1% of the correct answer...
   TOL_ABS_PP: 0.1,        // ...or 0.1 percentage point (percent answers), whichever is wider
   TOL_ABS_MONEY: 0.5,     // ...or 50 cents (dollar answers), whichever is wider
+  TOL_ABS_NUM: 0.01,      // ...or 0.01 (plain-number answers such as years or a ratio), whichever is wider
   SHELF_BLOCKS: 4,
   RESULT_HOLD_MS: 900,    // result buttons wait this long, so fast taps cannot skip the result
   STORE_KEY: 'alphacat-v3'
@@ -511,6 +514,10 @@ function useLevel(i) {
   C = Object.assign({}, GAME_C, LVL.C); L = Object.assign({}, GAME_L, LVL.L);
 }
 useLevel(0);
+// How many choices the level has (2 or 3), and each choice's name.
+const NOPT = () => LVL.options || 3;
+const optName = i => LVL.label ? LVL.label(i) : `Deal ${NAMES[i]}`;
+const optRows = () => Array.from({ length: NOPT() }, (_, i) => i + 2);
 const genRound = seed => LVL.gen(seed);
 const correctPick = rd => LVL.correctPick(rd);
 const isCorrectPick = (rd, pick) => pick === correctPick(rd);
@@ -521,10 +528,16 @@ const mangoLine = (rd, pick, numOk) => LVL.mangoLine(rd, pick, numOk);
 /* =====================================================================
    NUMBER ENTRY AND SCORING (shared)
    ===================================================================== */
+// The answer type for the current pick: the level's unit, or unitFor(rd, pick) when it changes by round.
+function curUnit() {
+  if (LVL.unitFor && typeof S !== 'undefined' && S.lv && S.lv.pick != null && RD) return LVL.unitFor(RD, S.lv.pick);
+  return LVL.unit;
+}
 // Percent entries: "46.41", "46.41%", "0.4641". An entry below 1 without % is read as a decimal.
-// Dollar entries: "2315.25", "$2,315.25".
+// Dollar entries: "2315.25", "$2,315.25". Plain-number entries: "6.64", "1.25" (no % or $).
 function parseEntry(raw, unit) {
-  unit = unit || LVL.unit;
+  unit = unit || curUnit();
+  if (unit === 'num' && /[$%]/.test(String(raw == null ? '' : raw))) return null;
   let s = String(raw == null ? '' : raw).replace(/[,$]/g, '').trim().replace(/\s+%$/, '%'); if (!s) return null;
   let pctSign = false; if (s.endsWith('%')) { if (unit === 'money') return null; pctSign = true; s = s.slice(0, -1); }
   if (!/^[+-]?(\d+\.?\d*|\.\d+)$/.test(s)) return null;
@@ -532,12 +545,12 @@ function parseEntry(raw, unit) {
 }
 // entry: percent points for 'pct' (46.41), dollars for 'money'. target: a decimal for 'pct' (0.4641), dollars for 'money'.
 function numberOk(entry, target, unit) {
-  unit = unit || LVL.unit;
+  unit = unit || curUnit();
   if (entry == null || !isFinite(entry)) return false;
-  const t = unit === 'pct' ? target * 100 : target, floor = unit === 'pct' ? C.TOL_ABS_PP : C.TOL_ABS_MONEY;
+  const t = unit === 'pct' ? target * 100 : target, floor = { pct: C.TOL_ABS_PP, money: C.TOL_ABS_MONEY, num: C.TOL_ABS_NUM }[unit];
   return Math.abs(entry - t) <= Math.max(floor, C.TOL_REL * Math.abs(t));
 }
-const showEntry = (v, unit) => (unit || LVL.unit) === 'money' ? money2(v) : v.toFixed(2) + '%';
+const showEntry = (v, unit) => { unit = unit || curUnit(); return unit === 'money' ? money2(v) : unit === 'num' ? v.toFixed(2) : v.toFixed(2) + '%'; };
 function scoreFor(rd, pick, numOk, hint) { return isCorrectPick(rd, pick) && numOk ? Math.max(0, C.POINTS - (hint ? C.HINT_COST : 0)) : 0; }
 
 /* =====================================================================
@@ -739,7 +752,7 @@ function newRound() {
 let RD = null; // the current round, rebuilt from its seed
 function startAttempt(n) {
   const seed = newRound();
-  S.lv = { attempt: n, seed, revealed: [false, false, false], cells: {}, pick: null, phase: 'deal', tries: 0, entry: '', lastWrong: null, copied: false };
+  S.lv = { attempt: n, seed, revealed: Array(NOPT()).fill(false), cells: {}, pick: null, phase: 'deal', tries: 0, entry: '', lastWrong: null, copied: false };
   RD = genRound(seed); LV.active = answerCol() + '2'; LV.editing = false; LV.buf = ''; LV.armed = null;
   save();
 }
@@ -785,10 +798,10 @@ const LV = { active: 'E2', editing: false, buf: '', armed: null, fx: false }; //
 // Column A names the options; the level's fact columns follow (B, C, ...). Rows 1 to 4 of those columns are locked.
 const factCols = () => COLS.slice(1, 1 + Object.keys(LVL.head).length - 1);
 const answerCol = () => COLS[1 + factCols().length];
-function isLocked(ref) { return ('A' + factCols()).includes(ref[0]) && +ref.slice(1) <= 4; }
+function isLocked(ref) { return ('A' + factCols()).includes(ref[0]) && +ref.slice(1) <= NOPT() + 1; }
 function factCells() {
   const o = Object.assign({}, LVL.head), fc = factCols();
-  for (let i = 0; i < 3; i++) {
+  for (let i = 0; i < NOPT(); i++) {
     const r = i + 2; o['A' + r] = NAMES[i];
     if (S.lv.revealed[i]) LVL.facts(RD.deals[i]).forEach((v, j) => { o[fc[j] + r] = v; });
   }
@@ -870,9 +883,9 @@ function shiftRefs(f, dr) { return f.replace(REF_RE, (m, pre, dc, c, dR, r) => p
 function copyDown() {
   if (LV.editing && !commit()) return;
   const src = LV.active, row = +src.slice(1), raw = S.lv.cells[src];
-  if (row < 2 || row > 4 || isLocked(src)) { sheetMsg(L.copyNeedRow); return; }
+  if (row < 2 || row > NOPT() + 1 || isLocked(src)) { sheetMsg(L.copyNeedRow); return; }
   if (!raw || raw[0] !== '=') { sheetMsg(L.copyNeedFormula); return; }
-  for (let r = 2; r <= 4; r++) if (r !== row) S.lv.cells[src[0] + r] = shiftRefs(raw, r - row);
+  for (const r of optRows()) if (r !== row) S.lv.cells[src[0] + r] = shiftRefs(raw, r - row);
   S.lv.copied = true; save(); renderSheet(); renderGuide();
   sheetMsg(hasRefs(raw.slice(1)) ? '' : L.copyTyped);
   if (hasRefs(raw.slice(1))) toast(L.copied);
@@ -911,7 +924,7 @@ function ptsNow() { return S.recs.reduce((t, r) => t + (r ? r.points : 0), 0); }
 function renderBar() { $('ptsBar').textContent = `Points: ${money(ptsNow())} of ${money(C.MAX_POINTS)}`; }
 function guideStep() {
   if (!S.lv.revealed.every(Boolean)) return 0;
-  const rowsDone = COLS.slice(1 + factCols().length).split('').some(c => [2, 3, 4].every(r => (S.lv.cells[c + r] || '')[0] === '='));
+  const rowsDone = COLS.slice(1 + factCols().length).split('').some(c => optRows().every(r => (S.lv.cells[c + r] || '')[0] === '='));
   if (!S.lv.copied && !rowsDone) return 1;
   return 2;
 }
@@ -923,8 +936,8 @@ function renderGuide() {
 }
 function renderDeals() {
   $('deals').innerHTML = RD.deals.map((d, i) => { const c = LVL.card(d); return S.lv.revealed[i]
-    ? `<button class="deal shown" data-i="${i}" aria-label="Deal ${NAMES[i]}, ${esc(c.aria)}"><b>Deal ${NAMES[i]}</b><span class="muted">${esc(c.sub)}</span>${c.lines.map(t => `<span class="f">${esc(t)}</span>`).join('')}</button>`
-    : `<button class="deal" data-i="${i}"><b>Deal ${NAMES[i]}</b><span class="muted">${esc(c.sub)}</span><span class="muted">${L.tapToSee}</span></button>`; }).join('');
+    ? `<button class="deal shown" data-i="${i}" aria-label="${esc(optName(i))}, ${esc(c.aria)}"><b>${esc(optName(i))}</b><span class="muted">${esc(c.sub)}</span>${c.lines.map(t => `<span class="f">${esc(t)}</span>`).join('')}</button>`
+    : `<button class="deal" data-i="${i}"><b>${esc(optName(i))}</b><span class="muted">${esc(c.sub)}</span><span class="muted">${L.tapToSee}</span></button>`; }).join('');
   $('deals').querySelectorAll('.deal').forEach(b => b.onclick = () => {
     const i = +b.dataset.i; if (S.lv.revealed[i]) return;
     S.lv.revealed[i] = true; save(); renderDeals(); renderSheet(); renderGuide();
@@ -940,17 +953,17 @@ function renderHintBtn() { $('btnHint').textContent = S.hintUsed ? "Mango's hint
 function renderDecide() {
   const d = $('decide'), lv = S.lv;
   if (lv.phase === 'deal') {
-    d.innerHTML = `<h2>${L.choose}</h2><div class="picks">` + NAMES.map((n, i) => `<button class="btn" data-p="${i}">${esc(L.pickBtn(n))}</button>`).join('') +
+    d.innerHTML = `<h2>${L.choose}</h2><div class="picks">` + NAMES.slice(0, NOPT()).map((n, i) => `<button class="btn" data-p="${i}">${esc(L.pickBtn(n))}</button>`).join('') +
       (L.passBtn ? `<button class="btn" data-p="pass">${esc(L.passBtn)}</button>` : '') + '</div>';
     d.querySelectorAll('[data-p]').forEach(b => b.onclick = () => confirmPick(b.dataset.p === 'pass' ? 'pass' : +b.dataset.p, b));
     return;
   }
-  const chosen = lv.pick === 'pass' ? 'You chose Pass.' : `You chose Deal ${NAMES[lv.pick]}.`;
+  const chosen = lv.pick === 'pass' ? 'You chose Pass.' : `You chose ${optName(lv.pick)}.`;
   const pass = lv.pick === 'pass', typing = !!lv.typing;
   const ask = typing ? (pass ? L.askPass : L.askChosen(NAMES[lv.pick])) : (pass ? L.tapPass : L.tapChosen(NAMES[lv.pick]));
   d.innerHTML = `<h2>${chosen}</h2><p>${esc(ask)}</p>` +
     (typing
-      ? `<p class="muted">${L.round2}</p><div class="numrow"><label class="numbox"><span class="sr">${esc(L.numLabel)}</span>${LVL.unit === 'money' ? '<span aria-hidden="true">$</span>' : ''}<input id="numIn" inputmode="decimal" autocomplete="off" value="${esc(lv.entry)}">${LVL.unit === 'pct' ? '<span aria-hidden="true">%</span>' : ''}</label></div>`
+      ? `<p class="muted">${L.round2}</p><div class="numrow"><label class="numbox"><span class="sr">${esc(L.numLabel)}</span>${curUnit() === 'money' ? '<span aria-hidden="true">$</span>' : ''}<input id="numIn" inputmode="decimal" autocomplete="off" value="${esc(lv.entry)}">${curUnit() === 'pct' ? '<span aria-hidden="true">%</span>' : ''}</label></div>`
       : `<p class="cellans" id="cellAns" aria-live="polite"></p>`) +
     `<div class="numrow"><button class="btn primary" id="btnCheck">Check</button><button class="ghost" id="btnMode">${typing ? L.useCell : L.typeInstead}</button></div>
     <p class="muted">${L.triesLeft(C.TRIES - lv.tries)}</p>
@@ -1169,8 +1182,8 @@ function resume() {
   showIntro();
 }
 function testFill() {
-  S.lv.revealed = [true, true, true];
-  for (let r = 2; r <= 4; r++) S.lv.cells[answerCol() + r] = LVL.solve(r);
+  S.lv.revealed = Array(NOPT()).fill(true);
+  for (const r of optRows()) S.lv.cells[answerCol() + r] = LVL.solve(r, RD);
   S.lv.copied = true; LV.editing = false; LV.buf = ''; save(); showLevel();
 }
 function testSolve(wrong) {

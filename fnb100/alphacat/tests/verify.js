@@ -61,6 +61,47 @@ function addPracticeLevel() {
     wrongPick: rd => (rd.best + 1) % 3
   }];
 }
+
+// A practice two-choice level (tests only): plain-number answers, custom choice names,
+// and an answer type that changes with the pick (years for Plan A, a percent for Plan B).
+function addTwoChoiceLevel() {
+  window.AC_EXTRA_LEVELS = [{
+    id: 2, title: 'Two-choice practice', short: 'Two choices', unit: 'num', options: 2, C: {},
+    label: i => ['Plan A', 'Plan B'][i],
+    unitFor: (rd, p) => p === 0 ? 'num' : 'pct',
+    L: { introMango: 'Two-choice practice for the tests.', introMango2: 'Reach $10,000 soonest.', introMax: 'Highest rate wins.',
+      lead: 'Pick the plan that reaches $10,000 soonest.', dealWhat: 'Each plan: a deposit and a yearly rate.',
+      guide: ['1. Tap each plan.', '2. Write a formula. Tap Copy.', '3. Choose a plan.'],
+      pickBtn: d => `Choose ${d}`, confirmInvest: d => `Choose Plan ${d}?`,
+      askChosen: d => d === 'A' ? 'Type the years for Plan A.' : 'Type the rate of Plan B.',
+      tapChosen: d => `Tap the cell for Plan ${d}. Then tap Check.`,
+      cellAnswer: (ref, v) => `Your answer: cell ${ref}, ${v}`, numLabel: 'Your answer', seeAll: 'See both plans',
+      hint: ['Years = LN(goal ÷ deposit) ÷ LN(1 + rate)'], words: [['Goal:', 'the amount you want to reach.']],
+      max: { good: 'Lucky.', goodNumWrong: 'Numbers again?', poor: 'Told you.' },
+      why: { good: ['Shortcut: none.', 'You did the math.'], goodNumWrong: ['Shortcut: none.', 'Check the number.'], poor: ['Shortcut: highest rate.', 'Deposits matter too.'] } },
+    gen(seed) {
+      const r = mulberry32(seed);
+      for (let k = 0; k < 5000; k++) {
+        const d = [0, 1].map(() => { const dep = 4000 + 500 * Math.floor(r() * 9), rate = (3 + Math.floor(r() * 10)) / 100;
+          return { dep, rate, years: Math.log(10000 / dep) / Math.log(1 + rate) }; });
+        if (Math.abs(d[0].years - d[1].years) < 0.5) continue;
+        return { seed, kind: 'invest', deals: d, best: d[0].years < d[1].years ? 0 : 1, sig: d.map(x => x.dep + '-' + x.rate).join('|') };
+      }
+      return null;
+    },
+    correctPick: rd => rd.best,
+    targetFor: (rd, p) => p === 0 ? rd.deals[0].years : rd.deals[1].rate,
+    caseFor: (rd, p, n) => p === rd.best ? (n ? 'good' : 'goodNumWrong') : 'poor',
+    mangoLine: () => 'Practice consequence line.',
+    head: { A1: 'Plan', B1: 'Deposit', C1: 'Rate' },
+    facts: d => [String(d.dep), String(d.rate)],
+    card: d => ({ sub: 'Savings', lines: [`Deposit ${money(d.dep)}`, `Rate ${(d.rate * 100).toFixed(0)}%`], aria: 'savings plan' }),
+    chips: [],
+    table: rd => ({ head: ['Plan', 'Deposit', 'Rate', 'Years'], rows: rd.deals.map((d, i) => ['AB'[i], money(d.dep), d.rate.toFixed(2), d.years.toFixed(2)]) }),
+    solve: (r, rd) => r === 2 ? `=LN(10000/B${r})/LN(1+C${r})` : `=C${r}`,
+    wrongPick: rd => 1 - rd.best
+  }];
+}
 async function toLevel(page) { await page.click('#btnStart'); await page.click('#btnIntroNext'); await page.click('#btnIntroNext'); }
 const round = page => page.evaluate(() => AC.getRound());
 async function revealAll(page) { for (let i = 0; i < 3; i++) await page.click(`.deal[data-i="${i}"]`); }
@@ -518,6 +559,45 @@ async function screenChecks(page, label, opts) {
     const st = await page.evaluate(() => AC.getState());
     ok('template: round signatures are tagged by level and never repeat', st.sigs.every(x => /^[12]:/.test(x)) && new Set(st.sigs).size === st.sigs.length);
     ok('template: no script errors', page.errs.length === 0, page.errs.join(' | '));
+    await page.close();
+  }
+  // 4h. Shared code: two choices, plain-number answers, answer type that changes with the pick
+  {
+    const page = await newPage(browser, null, '#test', addTwoChoiceLevel);
+    const u = await page.evaluate(() => ({
+      a: AC.parseEntry('6.64', 'num') === 6.64 && AC.parseEntry('0.5', 'num') === 0.5,
+      b: AC.parseEntry('5%', 'num') === null && AC.parseEntry('$5', 'num') === null,
+      c: AC.numberOk(6.6, 6.64, 'num') && !AC.numberOk(6.5, 6.64, 'num') && AC.numberOk(1.24, 1.25, 'num') && !AC.numberOk(1.2, 1.25, 'num')
+    }));
+    ok('plain numbers: "6.64" and "0.5" read as typed', u.a);
+    ok('plain numbers: % and $ are refused', u.b);
+    ok('plain numbers: checked within 1% or 0.01', u.c);
+    for (let i = 0; i < 8 && !(await page.$('#result.on')); i++) { await page.click('#tSolve'); await page.waitForTimeout(100); }
+    await page.waitForTimeout(1000); await page.click('#btnCont');
+    await page.waitForSelector('#intro.on'); await page.click('#btnIntroNext'); await page.click('#btnIntroNext'); await page.waitForSelector('#level.on');
+    ok('two choices: two cards named Plan A and Plan B', (await page.$$('.deal')).length === 2 && /Plan A/.test(await page.textContent('#deals')));
+    ok('two choices: two pick buttons, no Pass', (await page.$$('[data-p]')).length === 2);
+    for (let i = 0; i < 2; i++) await page.click(`.deal[data-i="${i}"]`);
+    ok('two choices: row 4 of the sheet is free', !(await page.$eval('button[data-ref="B4"]', b => b.classList.contains('lock'))) && (await page.textContent('button[data-ref="B4"]')).trim() === '');
+    await typeFormula(page, 'D2', '=LN(10000/B2)/LN(1+C2)'); await page.click('button[data-ref="D2"]'); await page.click('#btnCopy');
+    ok('two choices: Copy fills row 3 only', (await page.textContent('button[data-ref="D3"]')).trim() !== '' && (await page.textContent('button[data-ref="D4"]')).trim() === '');
+    let rd = await round(page);
+    await pickBtn(page, 0); await typeMode(page);
+    ok('plain numbers: the answer box shows no % and no $', !/[%$]/.test(await page.textContent('.numbox')));
+    ok('two choices: the ask names Plan A', /You chose Plan A/.test(await page.textContent('#decide')));
+    await page.fill('#numIn', rd.deals[0].years.toFixed(2)); await page.click('#btnCheck');
+    await page.waitForSelector('#result.on');
+    ok('plain numbers: years for Plan A accepted', /Number: correct/.test(await page.textContent('#rLabels')));
+    ok('two choices: the result table has two rows', (await page.$$('#rDeals tbody tr')).length === 2);
+    await page.waitForTimeout(1000); await page.click('#btnReplay'); await page.click('#oYes'); await page.waitForSelector('#level.on');
+    for (let i = 0; i < 2; i++) await page.click(`.deal[data-i="${i}"]`);
+    rd = await round(page);
+    await pickBtn(page, 1); await typeMode(page);
+    ok('answer type by pick: Plan B asks for a percent', /%/.test(await page.textContent('.numbox')));
+    await page.fill('#numIn', (rd.deals[1].rate * 100).toFixed(2)); await page.click('#btnCheck');
+    await page.waitForSelector('#result.on');
+    ok('answer type by pick: Plan B percent accepted', /Number: correct/.test(await page.textContent('#rLabels')));
+    ok('two choices: no script errors', page.errs.length === 0, page.errs.join(' | '));
     await page.close();
   }
   // 4f. Endings preview, other sizes, keyboard, single file
