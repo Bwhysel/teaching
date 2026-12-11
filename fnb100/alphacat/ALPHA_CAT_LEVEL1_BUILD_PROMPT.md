@@ -154,6 +154,20 @@ Completion means at least two sentences. It cannot be skipped by accident.
 
 Open the game with `#test` at the end of its address (or use Brett's test copy). A bar at the bottom offers: **Do this step right** (opens deals and fills correct formulas, then picks correctly, then submits the right cell, then continues), **Pick wrong**, **Start over**, and the two endings. Test play is saved apart from real play, and the results box says "TEST MODE: not a valid result." Students who find `#test` can use it, but their screenshot would show that line.
 
+## Adding a level (template, Dec 11)
+
+The game file is now a shared engine plus one config object per level. To add a level, write a config and add it to `LEVELS`. Do not change the engine. The comment at the top of the script lists every field a config needs. The main ones:
+
+- **Numbers and lines:** `C` (the level's numbers) and `L` (its lines). Each line is 15 words or fewer. They sit on top of the game-wide `GAME_C` and `GAME_L`.
+- **Answer unit:** `unit` is `'pct'` (percent, as in Level 1) or `'money'` (dollars, for the TVM levels). Dollar answers count as right within 1% or 50 cents, whichever is wider.
+- **Round generator:** `gen(seed)` returns three options and the index of the best one, plus a signature so a round never repeats.
+- **Answer rules:** `correctPick`, `targetFor` and `caseFor` decide the right choice, the number to check, and which Max and Mango lines to show.
+- **Pass button:** leave `L.passBtn` out and the level has no Pass button.
+- **Sheet:** `head` and `facts` set the sheet's locked columns. The first free column becomes the answer column.
+- **Test mode:** `solve` and `wrongPick` let "Do this step right" and "Pick wrong" work.
+
+Levels play in order. After the last built level comes the reflection, then the results. Hint, replay and the guide reset for each level. Points and play time carry over. The tests include a practice Level 2 (dollar answers, no Pass), which exists only in the tests, to show the engine runs a new level from a config alone.
+
 ## Stop and report
 
 Stop after this build. Report what you kept and removed, test results, persona results, UX findings and any design questions. Do not start Level 2.
