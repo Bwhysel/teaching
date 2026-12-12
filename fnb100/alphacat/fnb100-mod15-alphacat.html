@@ -193,6 +193,17 @@ body:not(.kb) [tabindex="-1"]:focus { outline: none; }
 .hero.lose .lights { opacity: .12; } .hero.lose .win { opacity: .25; } .hero.lose .open { display: none; }
 .say.av-on { position: relative; padding-left: 66px; min-height: 66px; }
 .say .av { position: absolute; left: 8px; top: 10px; width: 48px; height: 48px; border-radius: 50%; border: 2px solid var(--ink); background: var(--peach); }
+/* Manga-style reactions over a speaker's face: sparkles, a sweat drop, speed lines behind points */
+.say .fx { position: absolute; left: 0; top: 2px; width: 64px; height: 64px; pointer-events: none; overflow: visible; }
+.fx-sparkle .st { transform-box: fill-box; transform-origin: center; animation: twinkle 1.1s ease-in-out 3 both; }
+.fx-sparkle .st:nth-child(2) { animation-delay: .2s; } .fx-sparkle .st:nth-child(3) { animation-delay: .4s; }
+@keyframes twinkle { 0%, 100% { transform: scale(1); } 50% { transform: scale(.55); } }
+.fx-sweat .drop { animation: sweat .9s ease-out both; }
+@keyframes sweat { from { transform: translateY(-5px); opacity: 0; } to { transform: none; opacity: 1; } }
+.ptswrap { position: relative; display: inline-block; }
+.ptswrap .speed { position: absolute; left: -10px; top: -8px; width: 92px; height: 56px; pointer-events: none; opacity: 0; }
+.ptswrap.burst .speed { animation: speed .7s ease-out both; }
+@keyframes speed { 0% { opacity: 0; transform: scale(.6); } 30% { opacity: .9; } 100% { opacity: 0; transform: scale(1.15); } }
 .say.max .av, .say.text .av { background: #e7e0f4; } .say.chen .av { background: #d6ecea; }
 .say.chen .who { color: var(--teal); }
 .lvhead { display: flex; align-items: center; gap: 12px; }
@@ -277,7 +288,7 @@ body:not(.kb) [tabindex="-1"]:focus { outline: none; }
   <div class="page">
     <h2 id="rH" tabindex="-1"></h2>
     <div class="labels" id="rLabels"></div>
-    <div><div class="muted">Points this level</div><div class="pointsbig" id="rPoints"></div></div>
+    <div><div class="muted">Points this level</div><div class="ptswrap" id="rPtsWrap"><svg class="speed" viewBox="0 0 92 56" aria-hidden="true" focusable="false"><g stroke="#1f1a17" stroke-width="2" stroke-linecap="round"><path d="M4 28H16M88 28H76M10 8L20 16M82 8L72 16M10 48L20 40M82 48L72 40M46 2V9M46 54V47M28 4L31 11M64 4L61 11M28 52L31 45M64 52L61 45"/></g></svg><div class="pointsbig" id="rPoints"></div></div></div>
     <div class="say max"><div class="who">Max</div><p id="rMax"></p>
       <button class="ghost" id="btnWhy" aria-expanded="false" aria-controls="rWhy">Why?</button>
       <div class="why" id="rWhy" hidden></div>
@@ -2391,6 +2402,9 @@ function showResult() {
   $('rLabels').innerHTML = `<span class="label ${good ? 'good' : 'poor'}">Pick: ${good ? 'good' : 'poor'}</span><span class="label ${r.numOk ? 'good' : 'poor'}">Number: ${r.numOk ? 'correct' : 'not correct'}</span>`;
   $('rPoints').textContent = money(r.points); $('rPoints').classList.remove('pop'); void $('rPoints').offsetWidth; if (r.points > 0) $('rPoints').classList.add('pop');
   $('rMax').textContent = L.max[r.cs];
+  react($('rMax').parentNode, ['goodTrap', 'goodPass'].includes(r.cs) ? 'sweat' : ['goodNoTrap', 'poorMax', 'poorHpr'].includes(r.cs) ? 'sparkle' : null);
+  react($('rMango').parentNode, r.points > 0 ? 'sparkle' : 'sweat');
+  const pw = $('rPtsWrap'); pw.classList.remove('burst'); void pw.offsetWidth; if (r.points > 0) pw.classList.add('burst');
   $('rWhy').innerHTML = `<b>${esc(L.why[r.cs][0])}</b><span>${esc(L.why[r.cs][1])}</span>`;
   $('rWhy').hidden = true; $('btnWhy').setAttribute('aria-expanded', 'false');
   $('rMango').textContent = (r.numOk ? '' : L.wrong2 + ' ') + mangoLine(RD, r.pick, r.numOk);
@@ -2452,6 +2466,7 @@ function showEnding() {
   $('e3').textContent = L.endWise[v];
   const any = Object.values(S.recs).some(Boolean); $('board').hidden = !any; if (any) $('board').innerHTML = boardHTML();
   $('moves').innerHTML = movesHTML(); $('moves').hidden = true; $('btnMoves').textContent = L.movesBtn; $('btnMoves').setAttribute('aria-expanded', 'false');
+  react($('e1').parentNode, v === 'win' ? 'sparkle' : null);
   show('ending'); if (v === 'win') confetti();
 }
 $('btnEndNext').onclick = () => S.reflDone ? showResults() : showReflect();
@@ -2542,7 +2557,7 @@ $('btnMoves').onclick = () => { const m = $('moves'); m.hidden = !m.hidden; $('b
 function showIntro() {
   $('introLine').innerHTML = lineHTML(LVL.id); $('introIcon').setAttribute('href', '#i-l' + LVL.id);
   const mt = L.MAX_TEXT_AT.includes(LVL.id); $('maxTextBox').hidden = !mt;
-  if (mt) { const t = tally(); $('maxText').textContent = L.maxText(LVL.id, t.you, t.max); }
+  if (mt) { const t = tally(); $('maxText').textContent = L.maxText(LVL.id, t.you, t.max); react($('maxTextBox'), t.you > t.max ? 'sweat' : 'sparkle'); }
   $('iH').textContent = `Level ${LVL.id}: ${LVL.title}`;
   $('introMango').textContent = L.introMango; $('introMango2').textContent = L.introMango2; $('introMax').textContent = L.introMax;
   $('introMaxBox').hidden = S.introStep < 1;
@@ -2605,6 +2620,15 @@ function testBar() {
 }
 // Portraits in every speech box: Mango (from the suite's shared art), Max, Ms. Chen.
 const AV = { mango: ['14 8 92 90', 'i-mango', ' width="120" height="130"'], max: ['0 0 100 100', 'i-max', ''], text: ['0 0 100 100', 'i-max', ''], chen: ['0 0 100 100', 'i-chen', ''] };
+// Manga-style reaction on a speech box's face: 'sparkle', 'sweat' or none.
+const FX = {
+  sparkle: '<g fill="#f2c230" stroke="#1f1a17" stroke-width="1.5" stroke-linejoin="round"><path class="st" d="M51 2L53.3 8L59 10.3L53.3 12.6L51 18.6L48.7 12.6L43 10.3L48.7 8Z"/><path class="st" d="M7 40L8.8 44.2L13 46L8.8 47.8L7 52L5.2 47.8L1 46L5.2 44.2Z"/><path class="st" d="M55 48L56.2 51.3L59.5 52.5L56.2 53.7L55 57L53.8 53.7L50.5 52.5L53.8 51.3Z"/></g>',
+  sweat: '<path class="drop" d="M54 10C54 10 47 19 47 23.5A7 7 0 0 0 61 23.5C61 19 54 10 54 10Z" fill="#7cc4f0" stroke="#1f1a17" stroke-width="1.8"/><path d="M51.5 21.5Q51.5 19 53 17.5" stroke="#fff" stroke-width="1.6" fill="none" stroke-linecap="round"/>'
+};
+function react(box, kind) {
+  if (!box) return; const old = box.querySelector('.fx'); if (old) old.remove();
+  if (kind && FX[kind]) box.insertAdjacentHTML('beforeend', `<svg class="fx fx-${kind}" viewBox="0 0 64 64" aria-hidden="true" focusable="false">${FX[kind]}</svg>`);
+}
 function addAvatars() {
   document.querySelectorAll('.say').forEach(b => {
     const k = Object.keys(AV).find(c => b.classList.contains(c)); if (!k || b.querySelector('.av')) return;

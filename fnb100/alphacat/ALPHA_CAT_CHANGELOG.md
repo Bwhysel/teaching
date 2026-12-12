@@ -2,6 +2,15 @@
 
 Newest first. Each entry says what changed, why, and who decided it.
 
+## Dec 12, 2026: manga-style reactions (Brett chose "Manga reactions only")
+
+| Change | Why |
+|---|---|
+| Result screen: Mango sparkles after points and sweats after $0. Max sweats when the feed was wrong and you were right, and sparkles when the feed's pick matched yours. Speed lines burst behind the points | Louder emotional feedback in a style many Gen Z students know, without redrawing the art |
+| Max's texts at stops 5, 9 and 13: Max sweats if you are ahead, sparkles if Max is ahead | Same idea |
+| Win ending: Ms. Chen sparkles | Same idea |
+| Motion turns off for reduced-motion users; the reactions still show, standing still | Accessibility |
+
 ## Dec 12, 2026: ready for Brett's final play-through
 
 | Change | Why |
