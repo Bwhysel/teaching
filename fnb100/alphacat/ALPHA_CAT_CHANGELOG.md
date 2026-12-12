@@ -2,6 +2,22 @@
 
 Newest first. Each entry says what changed, why, and who decided it.
 
+## Dec 12, 2026: story rewrite for CUNY students (Brett chose: fix the logic, student as intern, rework Max)
+
+Based on six simulated CUNY students (Claude's guesses, not real student data).
+
+| Change | Why |
+|---|---|
+| The student is now a CUNY intern at a neighborhood credit union run by Ms. Chen (was "a finalist for an analyst job") | Puts the student on their own neighborhood's side, not judging neighbors for a distant bank |
+| Whose money: members' money. Points are what the student earns for members | Simulated students could not tell whose money they were investing |
+| Why winning helps Mango: "Earn members $280, and Ms. Chen hires you and funds Mango's bodega loan" | The old story never said why getting the job got Mango a loan |
+| Max is the other intern and follows money influencers ("my feed says..."). Max no longer says math is a waste of time, and is friendlier | A gut feeling is a dated shortcut; copying an unchecked tip is today's version and ties to the game's anti-shortcut aim. Old lines could shame math-anxious students |
+| Max learns over time: texts at stops 9 and 13 show curiosity; the win ending has Max asking for spreadsheet lessons | Shows that changing your process is possible |
+| Lose ending: "No offer yet, for you or Max. Mango's loan waits for next season." | Fits the new frame |
+| Why-box heading "trusting a gut feeling" is now "trusting a tip" | Matches Max's new shortcut |
+| Places renamed: Business loan desk (L3), Credit union branch, Staten Island (L4), Credit union main office (L5), Credit union branch, Queens (L8), CUNY student investment club (L14). "Customer" is now "member" | Consistent with a credit union. The level sheets still use the old names |
+| Unchanged: every level's math, numbers, scoring and Mango's role | |
+
 ## Dec 12, 2026: art and polish round (Claude, at Brett's request: "Add images, polish, and delight")
 
 | Change | Why |
