@@ -275,6 +275,8 @@ table.lvls td.nb { color: var(--ink2); }
     <p id="refl1"></p>
     <p id="refl2"></p>
     <p class="muted" id="refl3"></p>
+    <button class="ghost" id="btnReflMoves" aria-expanded="false" aria-controls="reflMoves">See your 14 money moves</button>
+    <ol class="moves" id="reflMoves" hidden></ol>
     <label class="sr" for="reflText">Your answer</label>
     <textarea id="reflText"></textarea>
     <p class="muted" id="reflCount" aria-live="polite"></p>
@@ -309,7 +311,7 @@ table.lvls td.nb { color: var(--ink2); }
     <div class="board" id="board" hidden></div>
     <button class="ghost" id="btnMoves" aria-expanded="false" aria-controls="moves">See your 14 money moves</button>
     <ol class="moves" id="moves" hidden></ol>
-    <div class="row"><button class="btn primary big" id="btnEndNext">See my results</button></div>
+    <div class="row"><button class="btn primary big" id="btnEndNext">Continue</button></div>
   </div>
 </section>
 
@@ -393,8 +395,8 @@ const GAME_L = {
   hintAsk2: 'It shows the formulas, not the answer.',
   replayAsk: 'Play again with new numbers?',
   replayAsk2: 'Your new result will replace this one.',
-  refl: ['Think of a real money choice, such as a loan, savings, or a purchase.',
-         'How could annualized return help you compare your choices?', 'Write 2 or 3 sentences.'],
+  refl: ['Pick one money move from your list.',
+         'Describe a real choice where you could use it, and what you would check.', 'Write 2 or 3 sentences.'],
   reflNeed: n => n >= 2 ? 'Thank you.' : `Write at least 2 sentences. You have ${n}.`,
   shotLine: 'Take a screenshot of the box below. Submit it in Brightspace.',
   legend: '✓ right, ✗ wrong, H hint, R replay',
@@ -2058,7 +2060,7 @@ let toastT = null;
 function toast(t) { const el = $('toast'); el.textContent = t; el.classList.add('on'); clearTimeout(toastT); toastT = setTimeout(() => el.classList.remove('on'), 2600); }
 function show(id) {
   document.querySelectorAll('.screen').forEach(s => s.classList.toggle('on', s.id === id));
-  if (!PREVIEW && ['title', 'intro', 'level', 'result', 'reflect', 'results'].includes(id)) { S.screen = id; save(); }
+  if (!PREVIEW && ['title', 'intro', 'level', 'result', 'ending', 'reflect', 'results'].includes(id)) { S.screen = id; save(); }
   window.scrollTo(0, 0);
   const h = document.querySelector('#' + id + ' [tabindex="-1"]'); if (h) h.focus({ preventScroll: true });
 }
@@ -2390,7 +2392,7 @@ function nextLevel() {
     Object.assign(S, { lv: null, introStep: 0, guideDone: false, hintUsed: false, replaysUsed: 0 }); RD = null; save();
     return showIntro();
   }
-  if (S.reflDone) showResults(); else showReflect();
+  showEnding();
 }
 function askReplay() {
   openOverlay(`<h2 id="ovlH">${esc(L.replayAsk)}</h2><p>${esc(L.replayAsk2)}</p><div class="row"><button class="btn" id="oNo">Not now</button><button class="btn primary" id="oYes">Play again</button></div>`, $('btnReplay'));
@@ -2408,10 +2410,11 @@ function sentences(t) { return String(t).split(/[.!?]+(?:\s|$)/).map(s => s.trim
 function updateRefl() { const n = sentences($('reflText').value); $('reflCount').textContent = L.reflNeed(n); $('btnReflDone').disabled = n < 2; }
 function showReflect() {
   $('refl1').textContent = L.refl[0]; $('refl2').textContent = L.refl[1]; $('refl3').textContent = L.refl[2];
+  $('reflMoves').innerHTML = movesHTML(); $('reflMoves').hidden = true; $('btnReflMoves').textContent = L.movesBtn; $('btnReflMoves').setAttribute('aria-expanded', 'false');
   $('reflText').value = S.reflection; updateRefl(); show('reflect');
 }
 $('reflText').addEventListener('input', () => { S.reflection = $('reflText').value; save(); updateRefl(); });
-$('btnReflDone').onclick = () => { if (sentences($('reflText').value) < 2) return; S.reflDone = true; save(); showEnding(); };
+$('btnReflDone').onclick = () => { if (sentences($('reflText').value) < 2) return; S.reflDone = true; save(); showResults(); };
 // The ending depends only on total points against the hiring bar.
 const endingKind = () => ptsNow() >= C.BAR ? 'win' : 'lose';
 function setEnding(v) { const e = v === 'win' ? L.endWin : L.endLose; $('eH').textContent = e[0]; $('e1').textContent = e[1]; $('e2').textContent = e[2]; }
@@ -2422,7 +2425,7 @@ function showEnding() {
   $('moves').innerHTML = movesHTML(); $('moves').hidden = true; $('btnMoves').textContent = L.movesBtn; $('btnMoves').setAttribute('aria-expanded', 'false');
   show('ending'); if (v === 'win') confetti();
 }
-$('btnEndNext').onclick = () => showResults();
+$('btnEndNext').onclick = () => S.reflDone ? showResults() : showReflect();
 function renderStars() {
   $('stars').innerHTML = [1, 2, 3, 4, 5].map(n => `<button class="${n <= S.rating ? 'on' : ''}" aria-pressed="${S.rating === n}" aria-label="${n} star${n > 1 ? 's' : ''}" data-n="${n}">${n <= S.rating ? '★' : '☆'}</button>`).join('');
   $('stars').querySelectorAll('button').forEach(b => b.onclick = () => { S.rating = +b.dataset.n; save(); renderStars(); renderReceipt(); $('stars').querySelector(`[data-n="${b.dataset.n}"]`).focus(); });
@@ -2505,6 +2508,7 @@ function boardHTML() {
 function movesHTML() {
   return LEVELS.map(l => { const r = S.recs[l.id], got = r && r.correct && r.numOk; return `<li class="${got ? 'got' : ''}">${esc(l.L.move)}</li>`; }).join('');
 }
+$('btnReflMoves').onclick = () => { const m = $('reflMoves'); m.hidden = !m.hidden; $('btnReflMoves').setAttribute('aria-expanded', String(!m.hidden)); $('btnReflMoves').textContent = m.hidden ? L.movesBtn : L.movesHide; };
 $('btnMoves').onclick = () => { const m = $('moves'); m.hidden = !m.hidden; $('btnMoves').setAttribute('aria-expanded', String(!m.hidden)); $('btnMoves').textContent = m.hidden ? L.movesBtn : L.movesHide; };
 function showIntro() {
   $('introLine').innerHTML = lineHTML(LVL.id);
@@ -2526,8 +2530,7 @@ $('btnWords').onclick = openWords;
 $('btnCopy').onclick = copyDown;
 function resume() {
   if (S.resultsSeen) return showResults();
-  if (S.reflDone) return showEnding();
-  if (S.lv && S.lv.phase === 'done') { if (S.screen === 'reflect') return showReflect(); return showResult(); }
+  if (S.lv && S.lv.phase === 'done') { if (S.screen === 'reflect') return showReflect(); if (S.screen === 'ending') return showEnding(); return showResult(); }
   if (S.lv) return showLevel();
   showIntro();
 }

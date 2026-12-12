@@ -2,6 +2,14 @@
 
 Newest first. Each entry says what changed, why, and who decided it.
 
+## Dec 12, 2026: iteration round 4 (Claude)
+
+| Change | Why |
+|---|---|
+| New end order: last level → ending with Ms. Chen's board and the money moves → reflection → results | The reflection used to come first and asked only about annualized return (Level 1). Now students reflect after seeing the lesson and their list |
+| New reflection prompt: "Pick one money move from your list. Describe a real choice where you could use it, and what you would check." The list opens on the reflection screen too | Transfer to their own lives, and retrieval of one rule in their own words |
+| Reloading at the ending, mid-reflection (text kept) or at the results returns to the same place; new test | Students on phones switch apps often |
+
 ## Dec 12, 2026: iteration round 3 (Claude)
 
 | Change | Why |
