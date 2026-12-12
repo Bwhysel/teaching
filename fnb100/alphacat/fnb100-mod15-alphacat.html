@@ -419,7 +419,7 @@ const GAME_L = {
   endWise: { win: "Ms. Chen: 'Keep checking the math. That is the whole job.'", lose: "Ms. Chen: 'My bar is high because I know you can reach it.'" },
   maxRow: (m, n) => `${m} of ${n} right`,
   endWin: ['You got the job', "Ms. Chen: 'You checked every deal. The job is yours.'", "Mango's bodega gets its loan. The shelves are full."],
-  endLose: ['Not this time', "Ms. Chen: 'Not this time. Too many picks missed.'", "Max gets the job. Mango's bodega still needs a loan."]
+  endLose: ['Not this time', "Ms. Chen: 'Not this time. Too many picks missed.'", "Nobody gets the job yet, not even Max. Mango's bodega still needs a loan."]
 };
 
 /* =====================================================================
@@ -2115,8 +2115,11 @@ function renderSheet() {
     }
     h += '</tr>';
   }
+  // Keyboard users keep their place: if focus was in the sheet (or fell to the page after a sheet action), it returns to the active cell.
+  const ae = document.activeElement, keep = ae && ($('gridwrap').contains(ae) || ae === document.body) && $('level').classList.contains('on') && !$('ovl').classList.contains('on');
   $('gridwrap').innerHTML = h + '</tbody></table>';
   $('gridwrap').querySelectorAll('button[data-ref]').forEach(b => b.onclick = () => tapCell(b.dataset.ref));
+  if (keep && kbUsed) { const b = $('gridwrap').querySelector(`button[data-ref="${LV.active}"]`); if (b) b.focus({ preventScroll: true }); }
   const raw = isLocked(LV.active) ? (factCells()[LV.active] || '') : (S.lv.cells[LV.active] || '');
   $('fName').textContent = LV.active;
   const tx = $('fText'); tx.textContent = LV.editing ? LV.buf : raw; tx.classList.toggle('editing', LV.editing);
@@ -2194,8 +2197,13 @@ function renderKeypad() {
   }
   kp.querySelectorAll('button').forEach(b => b.onclick = () => { keyInput(b.dataset.k); if (b.dataset.k.endsWith('(') && LV.fx) { LV.fx = false; renderKeypad(); } });
 }
+var kbUsed = false; // set once the student uses the keyboard; tap users never get focus moved
 document.addEventListener('keydown', e => {
   if (!$('level').classList.contains('on') || !S.lv || $('ovl').classList.contains('on')) return;
+  kbUsed = true;
+  // A focused sheet cell is the cell the keys act on (like clicking it), unless a formula is being built.
+  const cellBtn = e.target.closest && e.target.closest('#gridwrap button[data-ref]');
+  if (cellBtn && !LV.editing && cellBtn.dataset.ref !== LV.active && !['Tab', 'Shift', 'Control', 'Alt', 'Meta', 'Escape'].includes(e.key)) { LV.active = cellBtn.dataset.ref; if (e.key === 'Enter') { e.preventDefault(); tapCell(cellBtn.dataset.ref); return; } }
   const tag = (e.target.tagName || '').toLowerCase(); if (tag === 'textarea' || tag === 'input') return;
   if (e.ctrlKey || e.metaKey || e.altKey) return;
   const k = e.key;
@@ -2298,7 +2306,7 @@ function confirmPick(p, opener) {
 function choose(p) {
   if (S.lv.phase !== 'deal') return;
   S.lv.pick = p; S.lv.phase = 'number'; S.lv.cellPicked = false; S.guideDone = true; save(); renderGuide(); renderDecide();
-  const inp = $('numIn'); if (inp) inp.focus({ preventScroll: true });
+  const inp = $('numIn'); if (inp) inp.focus({ preventScroll: true }); else { const h = $('decide').querySelector('h2'); if (h) { h.tabIndex = -1; h.focus({ preventScroll: true }); } }
 }
 let checking = false;
 function check() {

@@ -2,6 +2,18 @@
 
 Newest first. Each entry says what changed, why, and who decided it.
 
+## Dec 12, 2026: iteration round 3 (Claude)
+
+| Change | Why |
+|---|---|
+| Keyboard: Enter on a focused sheet cell selects that cell (like a click), and typing goes there | Before, keys acted on the previously active cell, so a keyboard user's formula landed in the wrong cell |
+| Keyboard: focus stays on the active cell after every sheet redraw | Focus fell to the page body after each keystroke that redrew the sheet |
+| Keyboard: tabbing past cells no longer moves the active cell | Copy failed with "Write the formula in a deal's row first" |
+| Keyboard: after confirming a pick, focus moves to the next prompt | It fell to the page body |
+| New test: a keyboard-only student plays Level 1 start to finish (Tab, Enter, typing) | Keeps the fixes above from breaking again |
+| Lose ending: "Nobody gets the job yet, not even Max." (was "Max gets the job.") | **Story change, reversible.** Ms. Chen's board says Max was right only by luck; hiring Max right after would undercut the lesson. The brief said the rival gets the job, so this is a departure. Say the word and it goes back |
+| Checked, no change needed: AA contrast for every new color pair; no sideways scroll at 320 px on any screen; reloading on the ending screen returns to it with the board intact | |
+
 ## Dec 12, 2026: delight pass (Claude, with carte blanche from Brett)
 
 Brett asked for something delightful for him and his students, built from his other games, game-design research and college-teaching research. Claude made these changes and kept the old behavior where it wasn't improved.
