@@ -375,12 +375,17 @@ async function screenChecks(page, label, opts) {
     ok('reflection: one sentence is not enough', await page.$eval('#btnReflDone', b => b.disabled));
     await page.fill('#reflText', 'When I compare a car loan and a store credit plan, the lengths are different, so the total cost is hard to compare. Annualized return turns each one into a yearly rate, so I can see which costs more per year. I could also use it to compare a savings account with a CD that lasts eighteen months.');
     await page.click('#btnReflDone');
+    await page.waitForSelector('#ending.on');
+    ok('ending: plays after the reflection, and $0 is below the bar (Not this time)', /Not this time/.test(await page.textContent('#ending')));
+    await screenChecks(page, 'ending after play');
+    await page.click('#btnEndNext');
     await page.waitForSelector('#results.on');
     await page.fill('#nameIn', 'Test Student');
     await page.click('#stars [data-n="4"]');
     const rc = await page.textContent('#receipt');
     const nb = await page.$$eval('#receipt .tile.nb', t => t.length), t1 = await page.getAttribute('#receipt .tile:first-child', 'aria-label');
     ok('results: 14 level tiles, Level 1 filled, 13 "not built yet"', nb === 13 && (await page.$$eval('#receipt .tile', t => t.length)) === 14);
+    ok('results: the receipt names the ending', /EndingNotthistime/.test(rc.replace(/\s/g, '')));
     ok('results: total points, play time and replays shown, and no grade language', /\$0 of \$560/.test(rc) && /Play time/.test(rc) && /Replaysused1/.test(rc.replace(/\s/g, '')) && !/grade/i.test(rc));
     ok(`results: Level 1 shows wrong, no hint, replay used (${t1})`, t1 === 'Level 1: wrong, no hint, replay used');
     await page.fill('#commentIn', 'Fun but long.');
@@ -553,7 +558,7 @@ async function screenChecks(page, label, opts) {
     await page.waitForTimeout(1000); await page.click('#btnCont');
     await page.waitForSelector('#reflect.on');
     ok('template: after the last built level comes the reflection', true);
-    await page.click('#tSolve'); await page.waitForSelector('#results.on');
+    await page.click('#tSolve'); await page.waitForSelector('#ending.on'); await page.click('#tSolve'); await page.waitForSelector('#results.on');
     const rc = await page.textContent('#receipt');
     const tiles = await page.$$eval('#receipt .tile', t => t.map(x => x.className));
     ok(`template: results total $80 with tiles 1 and 2 filled, 12 not built`, /\$80 of \$560/.test(rc) && tiles.filter(c => /right/.test(c)).length === 2 && tiles.filter(c => /nb/.test(c)).length === 12);
@@ -717,6 +722,7 @@ async function screenChecks(page, label, opts) {
     const rc = await page.textContent('#receipt');
     ok(`full game: test mode plays all ${n} levels to the results`, seen.size === n && await page.$('#results.on'), [...seen].join(' | '));
     ok(`full game: total $${40 * n} of $560 with ${n} tiles right`, rc.includes(`$${40 * n} of $560`) && (await page.$$('#receipt .tile.right')).length === n);
+    ok('full game: all right earns the job ending, named on the receipt', /EndingGotthejob/.test(rc.replace(/\s/g, '')));
     ok('full game: no script errors', page.errs.length === 0, page.errs.join(' | '));
     await page.screenshot({ path: path.join(SHOTS, '12-results-full.png'), fullPage: true });
     await page.close();
@@ -730,6 +736,7 @@ async function screenChecks(page, label, opts) {
     }
     const rc = await page.textContent('#receipt');
     ok('full game: wrong picks everywhere still finish, with $0', rc.includes('$0 of $560'));
+    ok('full game: all wrong gets the Not this time ending', /EndingNotthistime/.test(rc.replace(/\s/g, '')));
     ok('full game (wrong picks): no script errors', page.errs.length === 0, page.errs.join(' | '));
     await page.close();
   }

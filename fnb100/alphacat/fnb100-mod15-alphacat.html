@@ -262,12 +262,13 @@ table.lvls td.nb { color: var(--ink2); }
   </div>
 </section>
 
-<!-- ENDING (preview only in this build) -->
+<!-- ENDING: after the reflection, before the results -->
 <section class="screen" id="ending" aria-labelledby="eH">
   <div class="page">
-    <div class="preview-tag">PREVIEW: ending screen</div>
+    <div class="preview-tag" id="endTag" hidden>PREVIEW: ending screen</div>
     <h2 id="eH" tabindex="-1"></h2>
     <p id="e1"></p><p id="e2"></p><p class="muted" id="e3"></p>
+    <div class="row"><button class="btn primary big" id="btnEndNext">See my results</button></div>
   </div>
 </section>
 
@@ -355,7 +356,7 @@ const GAME_L = {
          'How could annualized return help you compare your choices?', 'Write 2 or 3 sentences.'],
   reflNeed: n => n >= 2 ? 'Thank you.' : `Write at least 2 sentences. You have ${n}.`,
   shotLine: 'Take a screenshot of the box below. Submit it in Brightspace.',
-  legend: '✓ right, ✗ wrong, H hint, R replay, – not built yet',
+  legend: '✓ right, ✗ wrong, H hint, R replay',
   shotSteps: [['iPhone:', 'press the side button and volume up together.'], ['Android:', 'press power and volume down together.'],
               ['Windows:', 'press Windows + Shift + S.'], ['Mac:', 'press Shift + Command + 4.'], ['Chromebook:', 'press Ctrl + Show windows.']],
   comment: { 40: 'You found the best choice and proved it.', 30: 'Right choice, with help from Mango.', 0: 'This level did not earn points.' },
@@ -601,8 +602,8 @@ const LEVEL_2 = (() => {
     hint: ['Operating cash flow = net income + depreciation − increase in receivables'],
     words: [
       ['Operating cash flow:', 'cash brought in by running the business.'],
-      ['Depreciation:', 'a cost on paper. No cash leaves, so add it back.'],
-      ['Receivables:', 'money clients still owe. More owed means less cash now.']
+      ['Depreciation:', 'a cost on paper. No cash leaves the business for it.'],
+      ['Receivables:', 'money clients owe the firm but have not paid yet.']
     ],
     max: {
       goodNoTrap: 'Same firm I picked. Biggest profit. No math needed.',
@@ -752,7 +753,7 @@ const LEVEL_3 = (() => {
     card: d => {
       const names = [['Net income', 'Sales'], ['Sales', 'Assets'], ['Assets', 'Equity']][d.lever];
       const avg = d.lever === 0 ? pct0(d.avg) : d.avg.toFixed(1);
-      return { sub: ['Net income ÷ sales', 'Sales ÷ assets', 'Assets ÷ equity'][d.lever],
+      return { sub: 'Shop vs. industry',
         lines: [`${names[0]} ${money(d.top)}`, `${names[1]} ${money(d.bottom)}`, `Industry avg ${avg}`],
         aria: `${names[0]} ${money(d.top)}, ${names[1]} ${money(d.bottom)}, industry average ${avg}` };
     },
@@ -767,7 +768,7 @@ const LEVEL_3 = (() => {
    LEVEL 4: Bank branch, Staten Island (Module 4: present value)
    ===================================================================== */
 const LEVEL_4 = (() => {
-  const K = { RATE: 0.06, GAP_REL: 0.02, TRAP_SHARE: 2 / 3 };
+  const K = { RATE: 0.06, GAP_REL: 0.02, TRAP_SHARE: 2 / 3, TOL_REL: 0.002 }; // 0.2%: simple discounting misses
   const pv = d => d.amt / Math.pow(1 + K.RATE, d.yrs);
   const L = {
     introMango: 'A customer won a settlement. There are three ways to be paid.',
@@ -822,11 +823,11 @@ const LEVEL_4 = (() => {
       score: pv,
       gapOk: (a, b, sa, sb) => sa - sb >= K.GAP_REL * sa,
       maxPick: d => argBy(d, x => x.amt),
-      extraOk: d => new Set(d.map(x => x.yrs)).size === d.length && d.filter(x => x.yrs === 0).length <= 1
+      extraOk: d => new Set(d.map(x => x.yrs)).size === d.length && d.filter(x => x.yrs === 0).length <= 1 && d[argBy(d, pv)].yrs >= 2
     }),
     head: { A1: 'Payout', B1: 'Amount', C1: 'Years' },
     facts: d => [String(d.amt), String(d.yrs)],
-    card: d => ({ sub: d.yrs === 0 ? 'Paid now' : `Paid in ${d.yrs} year${d.yrs > 1 ? 's' : ''}`, lines: [money(d.amt), d.yrs === 0 ? 'Today' : `In ${d.yrs} year${d.yrs > 1 ? 's' : ''}`],
+    card: d => ({ sub: 'Settlement', lines: [money(d.amt), d.yrs === 0 ? 'Paid today' : `Paid in ${d.yrs} year${d.yrs > 1 ? 's' : ''}`],
                   aria: `${money(d.amt)}, ${d.yrs === 0 ? 'paid now' : 'paid in ' + d.yrs + ' years'}` }),
     chips: [{ t: 'Rate 6% a year', v: '0.06' }],
     table: rd => ({ head: ['Payout', 'Amount', 'Years', 'Worth today'],
@@ -1076,7 +1077,7 @@ const LEVEL_8 = (() => {
     introMango: 'A saver has two years. Lock in a 2-year CD, or roll over 1-year CDs.',
     introMango2: "Max forecasts next year's 1-year rate. Suppose Max is right.",
     introMax: 'Rates are going up. Rolling over is obviously better.',
-    lead: "Lock in, or roll over? Check if Max's forecast beats the forward rate.",
+    lead: "Lock in, or roll over? Suppose Max's forecast comes true.",
     dealWhat: 'Forward rate: the year 2 rate that makes both choices equal.',
     guide: ['1. Tap each choice to see its rates.', '2. Find the forward rate in any empty cell.', '3. Lock in or roll over.'],
     pickBtn: d => d === 'A' ? 'Lock in 2 years' : 'Roll over',
@@ -1169,7 +1170,7 @@ const LEVEL_9 = (() => {
     introMango2: 'Fixed stays put. Variable follows the Fed in year 2.',
     introMax: 'Prices are up? Rates will soar. Always lock in fixed.',
     lead: 'Predict the Fed from the data. Then pick the cheaper loan for Mango.',
-    dealWhat: 'Fed rule: high inflation with plenty of jobs, raise. Scarce jobs, cut. Otherwise, hold.',
+    dealWhat: 'Fed rule: inflation high and jobs plenty, raise. Inflation low and jobs scarce, cut.',
     guide: ['1. Tap each loan to see its rates.', '2. Find each total interest. Use the Fed move for year 2.', '3. Choose fixed or variable.'],
     pickBtn: d => d === 'A' ? 'Fixed' : 'Variable',
     confirmInvest: d => d === 'A' ? 'Choose the fixed loan?' : 'Choose the variable loan?',
@@ -1256,7 +1257,7 @@ const LEVEL_9 = (() => {
    Semiannual coupons, $1,000 par, 6% market yield.
    ===================================================================== */
 const LEVEL_10 = (() => {
-  const K = { Y: 0.06, PAR: 1000, GAP: 10, INVEST_MIN: 10, PASS_MAX: -10, PASS_SHARE: 0.25 };
+  const K = { Y: 0.06, PAR: 1000, GAP: 10, INVEST_MIN: 10, PASS_MAX: -10, PASS_SHARE: 0.25, TOL_REL: 0.0005 }; // about $0.50: annual compounding misses
   const val = d => { const T = d.yrs * 2, c = K.PAR * d.cpn / 2, y = K.Y / 2; return c * (1 - Math.pow(1 + y, -T)) / y + K.PAR / Math.pow(1 + y, T); };
   const L = {
     introMango: 'Three bonds for sale. Each pays coupons twice a year, $1,000 at the end.',
@@ -1326,7 +1327,9 @@ const LEVEL_10 = (() => {
       score: d => val(d) - d.price,
       gapOk: (a, b, sa, sb) => sa - sb >= K.GAP,
       maxPick: d => argBy(d, x => x.cpn),
-      extraOk: d => { const v = d.map(val).sort((a, b) => a - b); return v[1] - v[0] > Math.max(1, v[0] * .02) && v[2] - v[1] > Math.max(1, v[1] * .02); }
+      // the answer bond is 5+ years out with a coupon far from 6%, so annual compounding gives a different number
+      extraOk: d => { const v = d.map(val).sort((a, b) => a - b), b = d[argBy(d, x => val(x) - x.price)];
+        return v[1] - v[0] > Math.max(1, v[0] * .02) && v[2] - v[1] > Math.max(1, v[1] * .02) && b.yrs >= 5 && Math.abs(b.cpn - K.Y) >= 0.015; }
     }),
     head: { A1: 'Bond', B1: 'Coupon', C1: 'Years', D1: 'Price' },
     facts: d => [String(d.cpn), String(d.yrs), String(d.price)],
@@ -1443,7 +1446,7 @@ const LEVEL_11 = (() => {
    LEVEL 12: New York Stock Exchange (Module 12: constant growth)
    ===================================================================== */
 const LEVEL_12 = (() => {
-  const K = { R: 0.09, GAP: 0.03, INVEST_MIN: 0.03, PASS_MAX: -0.03, PASS_SHARE: 0.25 };
+  const K = { R: 0.09, GAP: 0.03, INVEST_MIN: 0.03, PASS_MAX: -0.03, PASS_SHARE: 0.25, TOL_ABS_MONEY: 0.05 }; // 5 cents: stock values are small
   const val = d => d.div * (1 + d.g) / (K.R - d.g);
   const L = {
     introMango: 'Three stocks. Each pays a dividend that grows every year.',
@@ -1508,7 +1511,7 @@ const LEVEL_12 = (() => {
     belowBench: d => gapOf(d) < 0,
     gen: makeGen({
       pass: { passOk: s => s <= K.PASS_MAX, investOk: s => s >= K.INVEST_MIN }, PASS_SHARE: K.PASS_SHARE,
-      draw: r => { const d = { div: step(r, 0.5, 4, 0.25), g: step(r, 0, 0.07, 0.005) };
+      draw: r => { const d = { div: step(r, 0.5, 4, 0.25), g: step(r, 0.02, 0.07, 0.005) };
         d.price = Math.round(val(d) * (1 + step(r, -0.15, 0.15, 0.01)) * 2) / 2; return d; },
       sigOf: d => d.div + '-' + d.g + '-' + d.price,
       score: gapOf,
@@ -1553,7 +1556,7 @@ const LEVEL_13 = (() => {
     words: [
       ['Expected return:', 'the average yearly return the mix should earn.'],
       ['Standard deviation:', 'how far a year can swing from the average.'],
-      ['Coefficient of variation:', 'risk for each point of return. Lower means less risk per point.']
+      ['Coefficient of variation:', 'a measure of risk for each point of return.']
     ],
     max: {
       goodNoTrap: 'Highest return, like I said. Risk, schmisk.',
@@ -1629,7 +1632,7 @@ const LEVEL_14 = (() => {
     words: [
       ['Beta:', "how much a stock swings with the market. 1 is average."],
       ['Required return:', 'what a stock must pay for its risk.'],
-      ['Security market line:', 'required return for every beta. Above it means cheap.']
+      ['Security market line:', 'the required return for every level of beta.']
     ],
     max: {
       goodNoTrap: 'Highest return, like I said. Beta, schmeta.',
@@ -1725,7 +1728,7 @@ function curUnit() {
 function parseEntry(raw, unit) {
   unit = unit || curUnit();
   if (unit === 'num' && /[$%]/.test(String(raw == null ? '' : raw))) return null;
-  let s = String(raw == null ? '' : raw).replace(/[,$]/g, '').replace(/[−–]/g, '-').trim().replace(/\s+%$/, '%'); if (!s) return null;
+  let s = String(raw == null ? '' : raw).replace(/^([+-]?\$?\d+),(\d{1,2})(%?)$/, '$1.$2$3').replace(/[,$]/g, '').replace(/[−–]/g, '-').trim().replace(/\s+%$/, '%'); if (!s) return null;
   const paren = s.match(/^\((.*)\)$/); if (paren) s = '-' + paren[1].trim(); // Excel shows some negatives as (925.61)
   let pctSign = false; if (s.endsWith('%')) { if (unit === 'money') return null; pctSign = true; s = s.slice(0, -1); }
   if (!/^[+-]?(\d+\.?\d*|\.\d+)$/.test(s)) return null;
@@ -1759,6 +1762,7 @@ class XErr { constructor(c) { this.c = c; } toString() { return this.c; } }
 class Syntax extends Error {}
 const isErr = v => v instanceof XErr;
 function tokenize(s) {
+  s = s.replace(/×/g, '*').replace(/÷/g, '/').replace(/[\u2212\u2013]/g, '-');
   const t = []; let i = 0;
   while (i < s.length) {
     const ch = s[i];
@@ -1793,7 +1797,8 @@ function parseFormula(src) {
     if (x.k === 'id') {
       p++; if (!isOp('(')) return { k: 'name', v: x.v };
       p++; const args = [];
-      if (!isOp(')')) { args.push(expr()); while (isOp(',')) { p++; args.push(expr()); } }
+      const arg = () => (isOp(',') || isOp(')')) ? { k: 'num', v: 0 } : expr();
+      if (!isOp(')')) { args.push(arg()); while (isOp(',')) { p++; args.push(arg()); } }
       eat(')'); return { k: 'fn', f: x.v, args };
     }
     if (isOp('(')) { p++; const n = expr(); eat(')'); return n; }
@@ -1862,23 +1867,28 @@ function listVals(args, ctx, stack) {
   }
   return out;
 }
-const FNS = ['SUM', 'AVERAGE', 'SQRT', 'LN', 'EXP', 'FV', 'PV', 'PMT', 'NPER', 'RATE'];
+const FNS = ['PV', 'FV', 'PMT', 'NPER', 'RATE', 'SUM', 'AVERAGE', 'SQRT', 'LN', 'EXP', 'ABS', 'ROUND', 'LOG', 'POWER', 'MAX', 'MIN'];
 function fv(r, n, pmt, pv, type) { if (r === 0) return -(pv + pmt * n); const g = Math.pow(1 + r, n); return -(pv * g + pmt * (1 + r * type) * (g - 1) / r); }
 function callFn(f, args, ctx, stack) {
   if (!FNS.includes(f)) return new XErr('#NAME?');
-  if (f === 'SUM' || f === 'AVERAGE') {
+  if (f === 'SUM' || f === 'AVERAGE' || f === 'MAX' || f === 'MIN') {
     const l = listVals(args, ctx, stack); if (isErr(l)) return l;
+    if (f === 'MAX') return l.length ? Math.max(...l) : 0; if (f === 'MIN') return l.length ? Math.min(...l) : 0;
     const s = l.reduce((x, y) => x + y, 0);
     if (f === 'SUM') return s; return l.length ? s / l.length : new XErr('#DIV/0!');
   }
   const v = []; for (const a of args) { const x = num(evalNode(a, ctx, stack)); if (isErr(x)) return x; v.push(x); }
-  const need = { SQRT: [1, 1], LN: [1, 1], EXP: [1, 1], FV: [3, 5], PV: [3, 5], PMT: [3, 5], NPER: [3, 5], RATE: [3, 6] }[f];
+  const need = { SQRT: [1, 1], LN: [1, 1], EXP: [1, 1], ABS: [1, 1], ROUND: [1, 2], LOG: [1, 2], POWER: [2, 2], FV: [3, 5], PV: [3, 5], PMT: [3, 5], NPER: [3, 5], RATE: [3, 6] }[f];
   if (v.length < need[0] || v.length > need[1]) return new XErr('#VALUE!');
   const d = (i, def) => v[i] === undefined ? def : v[i];
   switch (f) {
     case 'SQRT': return v[0] < 0 ? new XErr('#NUM!') : Math.sqrt(v[0]);
     case 'LN': return v[0] <= 0 ? new XErr('#NUM!') : Math.log(v[0]);
     case 'EXP': return Math.exp(v[0]);
+    case 'ABS': return Math.abs(v[0]);
+    case 'ROUND': { const k = Math.pow(10, Math.trunc(d(1, 0))); return Math.sign(v[0]) * Math.round(Math.abs(v[0]) * k + 1e-9) / k; }
+    case 'LOG': { const base = d(1, 10); return v[0] <= 0 || base <= 0 || base === 1 ? new XErr('#NUM!') : Math.log(v[0]) / Math.log(base); }
+    case 'POWER': { const r = Math.pow(v[0], v[1]); return isNaN(r) ? new XErr('#NUM!') : r; }
     case 'FV': return fv(v[0], v[1], v[2], d(3, 0), d(4, 0) ? 1 : 0);
     case 'PV': { const [r, n, pmt] = v, f2 = d(3, 0), t = d(4, 0) ? 1 : 0; if (r === 0) return -(f2 + pmt * n); const g = Math.pow(1 + r, n); return -(f2 + pmt * (1 + r * t) * (g - 1) / r) / g; }
     case 'PMT': { const [r, n, pv] = v, f2 = d(3, 0), t = d(4, 0) ? 1 : 0; if (n === 0) return new XErr('#NUM!'); if (r === 0) return -(pv + f2) / n; const g = Math.pow(1 + r, n); return -(r * (f2 + pv * g)) / ((1 + r * t) * (g - 1)); }
@@ -2102,7 +2112,7 @@ function copyDown() {
 function renderKeypad() {
   const kp = $('keypad');
   if (LV.fx) {
-    kp.className = 'fxlist'; kp.innerHTML = FNS.map(f => `<button data-k="${f}(">${f}</button>`).join('') + '<button data-k="FX" style="grid-column:span 5">Back to keys</button>';
+    kp.className = 'fxlist'; kp.innerHTML = FNS.map(f => `<button data-k="${f}(">${f}</button>`).join('') + '<button data-k="FX" style="grid-column:span 4">Back to keys</button>';
   } else {
     kp.className = 'keypad';
     const keys = [['7'], ['8'], ['9'], ['(', 'op'], [')', 'op'], ['^', 'op'], ['⌫', 'op', 'BK'], ['4'], ['5'], ['6'], ['*', 'op'], ['/', 'op'], ['%', 'op'], ['C', 'op', 'CLR'],
@@ -2320,7 +2330,12 @@ function showReflect() {
   $('reflText').value = S.reflection; updateRefl(); show('reflect');
 }
 $('reflText').addEventListener('input', () => { S.reflection = $('reflText').value; save(); updateRefl(); });
-$('btnReflDone').onclick = () => { if (sentences($('reflText').value) < 2) return; S.reflDone = true; save(); showResults(); };
+$('btnReflDone').onclick = () => { if (sentences($('reflText').value) < 2) return; S.reflDone = true; save(); showEnding(); };
+// The ending depends only on total points against the hiring bar.
+const endingKind = () => ptsNow() >= C.BAR ? 'win' : 'lose';
+function setEnding(v) { const e = v === 'win' ? L.endWin : L.endLose; $('eH').textContent = e[0]; $('e1').textContent = e[1]; $('e2').textContent = e[2]; }
+function showEnding() { setEnding(endingKind()); show('ending'); }
+$('btnEndNext').onclick = () => showResults();
 function renderStars() {
   $('stars').innerHTML = [1, 2, 3, 4, 5].map(n => `<button class="${n <= S.rating ? 'on' : ''}" aria-pressed="${S.rating === n}" aria-label="${n} star${n > 1 ? 's' : ''}" data-n="${n}">${n <= S.rating ? '★' : '☆'}</button>`).join('');
   $('stars').querySelectorAll('button').forEach(b => b.onclick = () => { S.rating = +b.dataset.n; save(); renderStars(); renderReceipt(); $('stars').querySelector(`[data-n="${b.dataset.n}"]`).focus(); });
@@ -2342,7 +2357,7 @@ function renderReceipt() {
     <div><div class="muted">Total points</div><div class="score">${money(total)} of ${money(C.MAX_POINTS)}</div><div>${esc(comment)}</div></div>
     <div class="tiles" role="list" aria-label="Levels">${tiles}</div>
     <div class="small">${esc(L.legend)}</div>
-    <div class="kv"><span>Ending</span><b>${PREVIEW ? (PREVIEW === 'win' ? 'Got the job' : 'Not this time') : 'After all 14 levels'}</b></div>
+    <div class="kv"><span>Ending</span><b>${(PREVIEW || endingKind()) === 'win' ? 'Got the job' : 'Not this time'}</b></div>
     <div class="kv"><span>Play time</span><b>${fmtTime(S.playMs)}</b></div>
     <div class="kv"><span>Replays used</span><b>${played.filter(r => r.replay).length}</b></div>
     <div class="kv"><span>Rating</span><b id="rcStars">${S.rating ? '★'.repeat(S.rating) + '☆'.repeat(5 - S.rating) : '—'}</b></div>
@@ -2387,6 +2402,7 @@ $('btnWords').onclick = openWords;
 $('btnCopy').onclick = copyDown;
 function resume() {
   if (S.resultsSeen) return showResults();
+  if (S.reflDone) return showEnding();
   if (S.lv && S.lv.phase === 'done') { if (S.screen === 'reflect') return showReflect(); return showResult(); }
   if (S.lv) return showLevel();
   showIntro();
@@ -2410,6 +2426,7 @@ function testSolve(wrong) {
     }
     if (lv.phase === 'number') { lv.typing = false; lv.cellPicked = true; LV.active = answerCol() + (ansRow(RD, lv.pick) + 2); renderDecide(); renderSheet(); return check(); }
   }
+  if (on('ending')) return $('btnEndNext').click();
   if (on('result')) { clearTimeout(holdT); $('btnCont').disabled = false; return $('btnCont').click(); }
   if (on('reflect')) {
     $('reflText').value = 'Test reflection one is here. Test reflection two is here.';
@@ -2417,8 +2434,7 @@ function testSolve(wrong) {
   }
 }
 function testEnding(v) {
-  const e = v === 'win' ? L.endWin : L.endLose;
-  $('eH').textContent = e[0]; $('e1').textContent = e[1]; $('e2').textContent = e[2]; show('ending');
+  setEnding(v); show('ending');
 }
 function testBar() {
   document.body.classList.add('testing');
@@ -2435,8 +2451,7 @@ function boot() {
   if (TEST) testBar();
   $('story1').textContent = L.story1; $('story2').textContent = L.story2; $('mangoHelp').textContent = L.mangoHelp;
   if (PREVIEW) {
-    const e = PREVIEW === 'win' ? L.endWin : L.endLose;
-    $('eH').textContent = e[0]; $('e1').textContent = e[1]; $('e2').textContent = e[2];
+    setEnding(PREVIEW); $('endTag').hidden = false; $('btnEndNext').hidden = true;
     show('ending'); return;
   }
   load(); useLevel(S.cur);
