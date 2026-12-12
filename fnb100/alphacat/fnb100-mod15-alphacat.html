@@ -179,7 +179,9 @@ body:not(.kb) [tabindex="-1"]:focus { outline: none; }
 .hardnote { margin: 4px 0 8px; padding: 6px 10px; border-left: 4px solid var(--teal); background: #e3f1ef; border-radius: 6px; font-weight: 700; }
 .review { margin-top: 10px; padding: 10px 12px; border: 2px solid var(--ink); border-radius: 12px; background: var(--card); }
 .review #eShort { font-weight: 800; margin: 0 0 4px; }
-.helpline { margin-top: 10px; } .helpline .mail { display: inline-block; min-height: 44px; line-height: 44px; font-weight: 700; color: var(--ink); overflow-wrap: anywhere; }
+.helpline { margin-top: 10px; }
+/* Long unbroken text (a name with no spaces) wraps instead of pushing the page sideways */
+.page p, .say p, .receipt .kv span, .receipt .refl { overflow-wrap: anywhere; }
 .fx-zzz text { font: 900 16px -apple-system, Segoe UI, sans-serif; fill: #3b5bdb; stroke: #fff; stroke-width: 3px; paint-order: stroke; animation: zzz 2.4s ease-in-out infinite; }
 .fx-zzz text:nth-child(2) { animation-delay: .4s; } .fx-zzz text:nth-child(3) { animation-delay: .8s; }
 @keyframes zzz { 0%, 100% { opacity: .35; transform: translateY(2px); } 50% { opacity: 1; transform: translateY(-2px); } }
@@ -419,9 +421,8 @@ const GAME_L = {
   story2: bar => `Earn members $${bar}, and Ms. Chen hires you and funds Mango's bodega loan.`,
   story3: 'Max, the other intern, trusts money influencers.',
   mangoHelp: 'Mango, the bodega cat, can help. Always right, never free.',
-  HELP_EMAIL: '[email removed]',
-  helpLine: ['Stuck, or something broke? Email your professor:', 'Your progress is saved.'],
-  helpEnd: ['Questions about your result? Email your professor:', ''],
+  helpLine: 'Stuck, or something broke? Email your professor. Your progress is saved.',
+  helpEnd: 'Questions about your result? Email your professor.',
   hi: n => `Hi, ${n}!`,
   NAP_AT: 8,
   nap: n => `Halfway${n ? ', ' + n : ''}! Mango is taking a nap. Stretch and drink some water.`,
@@ -2485,8 +2486,6 @@ const endingKind = () => ptsNow() >= C.BAR ? 'win' : 'lose';
 // The ending reuses the title scene: the bodega lit up for the job, dark for "not this time".
 function sceneFor(v) { const h = document.querySelector('#title .hero'); if (!h) return; const c = h.cloneNode(true); c.classList.toggle('lose', v !== 'win');
   c.setAttribute('aria-label', v === 'win' ? "Mango's bodega, lit up and open" : "Mango's bodega, dark for now"); $('endScene').replaceChildren(c); }
-// Help line with a tap-to-email link (the professor's address, added at Brett's request).
-const helpHTML = ([a, b]) => `${esc(a)} <a class="mail" href="mailto:${L.HELP_EMAIL}?subject=${encodeURIComponent('Alpha Cat help')}">${esc(L.HELP_EMAIL)}</a>${b ? ' ' + esc(b) : ''}`;
 const firstName = () => (S.name || '').trim().split(/\s+/)[0].slice(0, 20);
 function setEnding(v) { const e = v === 'win' ? L.endWin : L.endLose; $('eH').textContent = e[0]; $('e1').textContent = e[1](firstName()); $('e2').textContent = e[2]; }
 function showEnding() {
@@ -2501,7 +2500,7 @@ function showEnding() {
     const miss = LEVELS.filter(l => { const r = S.recs[l.id]; return !(r && r.correct && r.numOk); }).slice(0, 3);
     $('eStart').textContent = L.reviewStart; $('eStart').hidden = !miss.length;
     $('eMoves').innerHTML = miss.map(l => `<li><b>${esc(l.short)}:</b> ${esc(l.L.move)}</li>`).join('');
-    $('eHelp').innerHTML = helpHTML(L.helpEnd);
+    $('eHelp').textContent = L.helpEnd;
   }
   show('ending'); if (v === 'win') confetti();
 }
@@ -2682,7 +2681,7 @@ function boot() {
   addAvatars();
   if (TEST) testBar();
   $('titleLine').innerHTML = lineHTML(null);
-  $('story1').textContent = L.story1; $('story2').textContent = L.story2(GAME_C.BAR); $('helpTitle').innerHTML = helpHTML(L.helpLine); $('resHelp').innerHTML = helpHTML(L.helpEnd); $('nameTitle').value = S.name; $('story3').textContent = L.story3; $('mangoHelp').textContent = L.mangoHelp;
+  $('story1').textContent = L.story1; $('story2').textContent = L.story2(GAME_C.BAR); $('helpTitle').textContent = L.helpLine; $('resHelp').textContent = L.helpEnd; $('nameTitle').value = S.name; $('story3').textContent = L.story3; $('mangoHelp').textContent = L.mangoHelp;
   if (PREVIEW) {
     setEnding(PREVIEW); sceneFor(PREVIEW); $('e3').textContent = L.endWise[PREVIEW]; $('moves').innerHTML = movesHTML(); $('endTag').hidden = false; $('btnEndNext').hidden = true;
     show('ending'); return;

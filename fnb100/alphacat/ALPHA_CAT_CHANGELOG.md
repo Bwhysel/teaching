@@ -2,11 +2,24 @@
 
 Newest first. Each entry says what changed, why, and who decided it.
 
+## Dec 12, 2026: pre-play-through checks (Claude)
+
+| Change or check | Result |
+|---|---|
+| Removed the email address from the game; a new test fails if any email address or mailto link appears | Brett: "My email should not be in it." |
+| Fix: a long name with no spaces pushed the page sideways on a 320 px phone | Text now wraps |
+| Full test suite | 426 of 426 pass |
+| Tap-only phone student, all 14 levels | All correct, 17–43 taps a level, no errors |
+| Keyboard-only student, Level 1 | Finishes correctly |
+| Risky names (code-like text, emoji and accents, 60 letters, spaces only), with reduced motion, at 320 px | 28 of 28 checks pass: no script runs, the name shows where expected, the break survives a reload, the loss review shows, the receipt carries the name |
+| Wrong methods | Rejected on every level except the Level 5 Rule of 72 estimate (accepted in 61% of rounds, kept on purpose as an approximation) |
+| Reloads at the ending, mid-reflection and at the results | Each returns to the same place, reflection text kept |
+
 ## Dec 12, 2026: care for students (Brett chose: help line, break and kind loss, first name)
 
 | Change | Why |
 |---|---|
-| Help line on the title screen: "Stuck, or something broke? Email your professor: [your BMCC email]. Your progress is saved." The ending and results say "Questions about your result? Email your professor: [email]." The address is a tap-to-email link with the subject "Alpha Cat help" | Students had no way to reach you. Brett chose email over Brightspace messages (Dec 12) |
+| Help line on the title screen: "Stuck, or something broke? Email your professor. Your progress is saved." The ending and results say "Questions about your result? Email your professor." No address appears in the game (Brett, Dec 12) | Students had no way to know how to reach you |
 | Name box on the title screen (optional). Mango says "Hi, [first name]!" on Level 1, the halfway break and Ms. Chen's verdict use it, and Max uses it at stop 13. It fills the results name box too | Being seen. The name stays on the student's own phone |
 | Halfway break on Level 8's intro: Mango naps (z's) and says "Stretch and drink some water. Your progress is saved." | Many students play between jobs and classes during finals |
 | "Many students find this level hard. Take your time." on Levels 8, 10, 12 and 14 [DEFAULT choice of levels] | Normalizing struggle helps students who doubt they belong (Walton & Cohen, 2011) |
