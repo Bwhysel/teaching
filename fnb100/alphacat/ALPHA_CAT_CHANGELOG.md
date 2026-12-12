@@ -2,6 +2,14 @@
 
 Newest first. Each entry says what changed, why, and who decided it.
 
+## Dec 12, 2026: ready for Brett's final play-through
+
+| Change | Why |
+|---|---|
+| New `ALPHA_CAT_PLAYTHROUGH_GUIDE.md`: the story, a checklist, and each level's decision, formula, Max's shortcut and money move, pulled from the game file | One page to keep beside the game while playing |
+| New play-through copy: the real student game, all 14 levels, no test buttons, its own save | The test copy shows test buttons over the screen and keeps old saves |
+| Level sheets, Level 1 answer key and brief now point to the current story and names | They still described the old analyst-job story |
+
 ## Dec 12, 2026: story rewrite for CUNY students (Brett chose: fix the logic, student as intern, rework Max)
 
 Based on six simulated CUNY students (Claude's guesses, not real student data).

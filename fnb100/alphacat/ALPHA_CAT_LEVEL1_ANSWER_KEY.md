@@ -1,3 +1,5 @@
+> **Story and names updated Dec 12, 2026.** The student is now a CUNY intern at a credit union, and Max follows money influencers. Max and Mango lines below are early drafts. The live lines and place names are in `ALPHA_CAT_PLAYTHROUGH_GUIDE.md` and `ALPHA_CAT_CHANGELOG.md`.
+
 # Alpha Cat, Level 1 Answer Key (Module 1: Holding Period Return and Annualized Return)
 
 *Updated Dec 9, 2026, after Brett's design review. Replaces the earlier Dec 9 draft. Changes: luck and story money removed; fixed consequences; Max's System 1 lines with "Why?" text; wider number tolerance; returns capped; copy button; simulated personas.*

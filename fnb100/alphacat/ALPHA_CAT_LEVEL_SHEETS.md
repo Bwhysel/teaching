@@ -1,3 +1,5 @@
+> **Story and names updated Dec 12, 2026.** The student is now a CUNY intern at a credit union, and Max follows money influencers. Max and Mango lines below are early drafts. The live lines and place names are in `ALPHA_CAT_PLAYTHROUGH_GUIDE.md` and `ALPHA_CAT_CHANGELOG.md`.
+
 # Alpha Cat: Level Decision Sheets, Levels 2–14 (DRAFT for Brett)
 
 Status: **all high-level calls settled by Brett (Dec 11).** Small calls are marked [DEFAULT] and can be overruled. Facts at the end still need checking before each level is built.
@@ -54,7 +56,7 @@ Batches A and B can be built with no engine changes. C needs a small one. D need
 
 ---
 
-## Level 3: Credit union, the Bronx (Module 3: DuPont and ROE)
+## Level 3: Business loan desk, the Bronx (Module 3: DuPont and ROE)
 
 **Decided (Dec 11):** diagnose the lever. A shop's ROE is below its industry. The student finds which DuPont lever explains it.
 
@@ -76,7 +78,7 @@ Batches A and B can be built with no engine changes. C needs a small one. D need
 - Exactly one lever is clearly weakest, at least 15 points of "share of industry" below the next.
 - The equity multiplier is the weak lever in some rounds. ⚠️ A low multiplier means less debt, which is safer. The Mango line for those rounds should say the shop is cautious, not failing.
 
-## Level 4: Bank branch, Staten Island (Module 4: present value)
+## Level 4: Credit union branch, Staten Island (Module 4: present value)
 
 **Tests:** present value = amount ÷ (1 + rate)^years.
 **Left out:** future value and APR to APY. ⚠️ APY was in the brief. It is hard to trap with: compounding changes rates only slightly, so the gap between choices stays under the 1-point minimum.
@@ -99,7 +101,7 @@ Batches A and B can be built with no engine changes. C needs a small one. D need
 
 ---
 
-## Level 5: Bank headquarters, Manhattan (Module 5: time to reach a goal)
+## Level 5: Credit union main office, Manhattan (Module 5: time to reach a goal)
 
 **Tests:** years = ln(goal ÷ deposit) ÷ ln(1 + rate), or `NPER`.
 **Left out:** required rate (too close to Level 1's annualized return) and the Rule of 72.
@@ -166,7 +168,7 @@ Batches A and B can be built with no engine changes. C needs a small one. D need
 - Countries are not named. Choices read "Home town A, B, C." Named countries would need real rates and could stereotype.
 - Exchange rates are left out. The money is converted once and spent where it is saved. ⚠️ A sharp student may ask about currency risk. A Words entry can say the game ignores it.
 
-## Level 8: Community bank, Queens (Module 8: spot and forward rates)
+## Level 8: Credit union branch, Queens (Module 8: spot and forward rates)
 
 **Decided (Dec 11):** forward rate, two choices. The setting moves from the rent-to-own store to a bank. This needs a small engine change: a level with two choices instead of three.
 
@@ -305,7 +307,7 @@ Batches A and B can be built with no engine changes. C needs a small one. D need
 
 ---
 
-## Level 14: Student investment club (Module 14: CAPM and the SML)
+## Level 14: CUNY student investment club (Module 14: CAPM and the SML)
 
 **Tests:** required return = risk-free rate + beta × market premium. Buy if the expected return is above the required return.
 **Left out:** drawing the SML.

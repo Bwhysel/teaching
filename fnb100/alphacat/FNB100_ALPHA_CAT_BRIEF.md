@@ -1,4 +1,4 @@
-> **OUTDATED (Dec 9, 2026).** The game was redesigned as "invest or pass." Use `ALPHA_CAT_LEVEL1_BUILD_PROMPT.md` and `ALPHA_CAT_LEVEL1_ANSWER_KEY.md` instead. Where this brief conflicts with them, they win. Levels 2–14 follow `ALPHA_CAT_LEVEL_SHEETS.md`; every later change, including the route strip, Max's texts, Ms. Chen's board and the end order, is in `ALPHA_CAT_CHANGELOG.md`.
+> **OUTDATED (Dec 9, 2026).** The game was redesigned as "invest or pass." Use `ALPHA_CAT_LEVEL1_BUILD_PROMPT.md` and `ALPHA_CAT_LEVEL1_ANSWER_KEY.md` instead. Where this brief conflicts with them, they win. Levels 2–14 follow `ALPHA_CAT_LEVEL_SHEETS.md`; every later change, including the route strip, Max's texts, Ms. Chen's board and the end order, is in `ALPHA_CAT_CHANGELOG.md`. The current story (CUNY intern at a credit union) and all 14 levels are summarized in `ALPHA_CAT_PLAYTHROUGH_GUIDE.md`.
 
 # Alpha Cat: Game Brief for Claude Code (VS Code Agent) and Fable
 
