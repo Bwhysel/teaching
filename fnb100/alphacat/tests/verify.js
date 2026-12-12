@@ -652,7 +652,7 @@ async function screenChecks(page, label, opts) {
     ok('keyboard: typing into the sheet works', (await page.textContent('button[data-ref="E2"]')).trim() === '2');
     const html = fs.readFileSync(path.resolve(__dirname, '..', 'fnb100-mod15-alphacat.html'), 'utf8');
     ok('single file: no external src/href/import/url()', !/(src|href)\s*=\s*["'](https?:)?\/\//i.test(html) && !/@import|url\(\s*["']?https?:/i.test(html));
-    ok('no art: no <svg>, <img> or audio in the file', !/<svg|<img|AudioContext/i.test(html));
+    ok('art: inline SVG only, no <img>, no outside image links, no audio', !/<img|AudioContext/i.test(html) && !/href="https?:/i.test(html) && /<svg class="sprite"/.test(html));
     const us = await page.evaluate(() => getComputedStyle(document.body).userSelect);
     ok('no text highlighting: user-select none on body', us === 'none');
     // every line in the lines table is 15 words or fewer

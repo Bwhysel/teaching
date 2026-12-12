@@ -2,6 +2,19 @@
 
 Newest first. Each entry says what changed, why, and who decided it.
 
+## Dec 12, 2026: art and polish round (Claude, at Brett's request: "Add images, polish, and delight")
+
+| Change | Why |
+|---|---|
+| Hand-drawn inline art (SVG, no image files, no outside links): a night bodega scene on the title, Mango, Max and Ms. Chen faces in every speech box, an icon for each of the 14 stops | The game was text only. Faces make it clear who is talking; the scene sets the story. Mango is reused from the BUS 220 mango-cat drawing |
+| Ending screen shows the bodega scene: lights on for the win, dimmed for the loss. Ms. Chen's verdict now sits in her own speech box | The ending should look like an ending |
+| Each stop's icon shows on its intro, in the level bar and on Ms. Chen's board | Ties every level back to the route map |
+| Small motion: screens slide in, buttons press down, card facts fade in. All of it turns off for students who ask for reduced motion | Feels responsive on phones |
+| Removed the 😺 after Mango's name | Mango now has a face, so the emoji was a repeat |
+| Heading focus box now shows only for keyboard users | Tap users saw a purple box around "Alpha Cat" on load |
+| **Bug fix (keyboard):** Enter on the answer cell did nothing when the cursor was already on it; it moved down a row instead | A keyboard-only student could get stuck unable to choose their answer. Found by the keyboard test after the art changes |
+| First try at a card "flip" made cards too narrow mid-motion (failed the 44 px tap test) and a points "pop" caused a 2 px sideways scroll. Both replaced with size-neutral motion | Caught by the test suite |
+
 ## Dec 12, 2026: iteration round 4 (Claude)
 
 | Change | Why |
