@@ -728,6 +728,33 @@ async function screenChecks(page, label, opts) {
     await page.close();
   }
   {
+    // A keyboard-only student plays Level 1: Tab, Enter and typing only, no mouse and no scripted focus.
+    const page = await newPage(browser, { viewport: { width: 1200, height: 800 } });
+    const tabTo = async (fn, max = 150) => { for (let i = 0; i < max; i++) { await page.keyboard.press('Tab'); if (await page.evaluate(fn)) return true; } return false; };
+    await tabTo(() => document.activeElement.id === 'btnStart'); await page.keyboard.press('Enter');
+    await tabTo(() => document.activeElement.id === 'btnIntroNext'); await page.keyboard.press('Enter'); await page.keyboard.press('Enter');
+    for (let i = 0; i < 3; i++) if (await tabTo(() => document.activeElement.classList.contains('deal') && !document.activeElement.classList.contains('shown'))) await page.keyboard.press('Enter');
+    ok('keyboard only: all three cards open', (await page.$$('.deal.shown')).length === 3);
+    await tabTo(() => (document.activeElement.dataset || {}).ref === 'F2');
+    const f = await page.evaluate(() => AC.LVL.solve(2, AC.getRound()));
+    await page.keyboard.press('Enter'); await page.keyboard.type(f); await page.keyboard.press('Enter');
+    ok('keyboard only: Enter on a focused cell selects it, the formula lands there, and focus stays in the sheet',
+      await page.evaluate(f => AC.getState().lv.cells.F2 === f && (document.activeElement.dataset || {}).ref === 'F3', f));
+    await page.keyboard.press('ArrowUp'); await tabTo(() => document.activeElement.id === 'btnCopy'); await page.keyboard.press('Enter');
+    ok('keyboard only: Copy works after tabbing past other cells', await page.evaluate(() => !!AC.getState().lv.cells.F3));
+    const right = await page.evaluate(() => AC.correctPick(AC.getRound()));
+    await tabTo(new Function(`return (document.activeElement.dataset || {}).p === '${right}'`)); await page.keyboard.press('Enter');
+    await tabTo(() => document.activeElement.id === 'oYes', 4); await page.keyboard.press('Enter');
+    ok('keyboard only: after confirming a pick, focus goes to the next prompt', await page.evaluate(() => document.activeElement.tagName === 'H2' && document.getElementById('decide').contains(document.activeElement)));
+    const row = await page.evaluate(r => (r === 'pass' ? AC.getRound().best : r) + 2, right);
+    await tabTo(new Function(`return (document.activeElement.dataset || {}).ref === 'F${row}'`)); await page.keyboard.press('Enter');
+    await tabTo(() => document.activeElement.id === 'btnCheck'); await page.keyboard.press('Enter');
+    await page.waitForSelector('#result.on', { timeout: 3000 }).catch(() => {});
+    ok('keyboard only: Level 1 finishes with a good pick and a correct number', /Pick: good/.test(await page.textContent('#rLabels')) && /Number: correct/.test(await page.textContent('#rLabels')));
+    ok('keyboard only: no script errors', page.errs.length === 0, page.errs.join(' | '));
+    await page.close();
+  }
+  {
     // Delight features: the route strip, Max's texts at three milestones, Ms. Chen's board, the money moves.
     const page = await newPage(browser, null, '#test', null, true);
     ok('route: the title shows 14 stops', (await page.$$('#titleLine .st')).length === 14);
