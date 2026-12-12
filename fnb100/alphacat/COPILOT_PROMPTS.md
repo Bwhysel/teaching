@@ -1,28 +1,42 @@
-# Alpha Cat: Character Sheet Prompts for Copilot
+# Alpha Cat: Copilot image prompts (updated Dec 12, 2026)
 
-Paste the **style block** at the start of every prompt, then one character prompt.
-Make one image per character: a single "character sheet" keeps poses consistent better than separate images.
-Save the best result for each as a PNG. Try 3 to 4 generations per character before choosing.
+Goal: faces for Max and Ms. Chen that match Brett's Mango art (the FNB 230 Mango's Millions icon), plus three Mango moods. The game shows each face in a small circle, about the size of a thumbnail.
+
+## How to use
+
+1. Start a new Copilot chat for each image.
+2. Attach `mango-reference.png` (the Mango icon) so Copilot can match its style.
+3. Paste the **style block**, then one **character prompt**.
+4. Make 3 or 4 tries and keep the best. Save it as a PNG.
+5. Send the PNGs back in the Claude chat. Claude crops them to circles and puts them in the game.
 
 ## Style block (paste first, every time)
 
-> Flat vector sticker illustration, thick dark brown outlines, simple shapes, warm New York palette (orange, teal, cream, brick red, navy). No gradients, no text, no logos. Plain cream background. Full body, front view, centered, even lighting. Character sheet layout: the same character shown in several poses side by side, same size, same proportions, same colors in every pose.
+> Match the art style of the attached image exactly: polished digital painting, soft cartoon realism, warm lighting, rich orange and navy colors, clean outlines. Square image. Head and shoulders only, centered, facing slightly toward the viewer, filling most of the frame. Background: a softly blurred New York City skyline at night in deep navy, like the attached image. No text, no letters, no logos, no badges, no border, no frame.
 
-## 1. Mango (bodega cat)
+## 1. Max (the other intern)
 
-> Character sheet of Mango, a chubby orange tabby bodega cat from Brooklyn with darker orange forehead stripes, a white chest, pink inner ears, and a thick tail. Four poses side by side: (1) smug: half-closed eyes, one eyebrow raised, sitting with tail curled; (2) startled: wide round eyes, ears up, fur slightly puffed; (3) proud: eyes closed, big open-mouth grin, chest out; (4) unimpressed: flat half-lidded eyes, straight mouth, sitting.
+> Max, a friendly, confident college student about 20 years old, androgynous, with gender left ambiguous. Short dark hair, warm brown skin. Wears a navy hoodie over a white collared shirt, and wireless earbuds. Holds a phone up near the chin, glancing at it with an excited, slightly overconfident grin, as if a money influencer just posted a hot tip. Likable, not smug or mean.
 
-## 2. Max (rival finalist, about 30)
+## 2. Ms. Chen (runs the credit union)
 
-> Character sheet of Max, a confident young finance job candidate, about 30, androgynous with gender left ambiguous, in a slightly too-shiny navy suit, white shirt, red tie, gold wristwatch, and black sunglasses, with slicked-back dark hair. Clear neck, shoulders, arms with hands, legs, and black shoes. Three poses side by side: (1) smug: hands on hips, smirking, sunglasses on; (2) startled: sunglasses on, mouth open, leaning back, hands up; (3) defeated: sunglasses off and held in one hand, shoulders slumped, eyes down.
+> Ms. Chen, a calm, sharp, kind East Asian woman in her 50s who runs a neighborhood credit union in New York. Dark shoulder-length hair, round glasses, teal blazer over a cream blouse, small gold earrings. A warm but demanding expression: one eyebrow slightly raised, a small encouraging smile, like a mentor who expects your best.
 
-## 3. Ms. Chen (hiring manager)
+## 3. Mango moods (optional)
 
-> Character sheet of Ms. Chen, a calm, sharp hiring manager in her 50s at a New York investment firm. Dark shoulder-length hair, round glasses, teal blazer over a cream blouse, dark trousers, flat shoes. Clear neck, shoulders, hands, and legs. Two poses side by side: (1) neutral: standing straight, holding a tablet, small polite smile; (2) explaining: one hand raised, palm open, serious but kind expression.
+Use the same Mango as the attached image: an orange tabby cat with green eyes, a white muzzle and a dark suit with a red tie.
+
+> **Mango, proud:** eyes bright, big satisfied grin, chin up, tiny sparkles near one eye.
+
+> **Mango, worried:** ears slightly back, eyebrows raised, one sweat drop on the forehead, a nervous half smile.
+
+> **Mango, napping:** eyes closed, head tilted and resting, peaceful smile, tie loosened.
 
 ## What to check before choosing
 
-- Neck, shoulders, hands, legs, and feet are all there. Nothing floats.
-- Each pose looks like the same character.
-- The face still reads when the image is shrunk to thumbnail size.
-- No text or logos appear anywhere in the image.
+- No text, letters or logos anywhere (Copilot often adds them; regenerate if so).
+- The face is centered and large, with hair or ears not cut off at the top.
+- The face still reads when shrunk to a thumbnail.
+- Hands, if shown, have the right number of fingers.
+- Max looks friendly, not mocking; Ms. Chen looks kind, not stern.
+- Each image looks like it belongs next to the Mango icon.
