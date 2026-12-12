@@ -220,6 +220,7 @@ body:not(.kb) [tabindex="-1"]:focus { outline: none; }
     <div class="aline" id="titleLine"></div>
     <p class="story" id="story1"></p>
     <p class="story" id="story2"></p>
+    <p class="story" id="story3"></p>
     <p class="muted" id="mangoHelp"></p>
     <div class="row" style="justify-content:center">
       <button class="btn primary big" id="btnStart">Start</button>
@@ -389,9 +390,10 @@ const GAME_C = {
    A level's own lines (in its L) are added on top of these.
    ===================================================================== */
 const GAME_L = {
-  story1: 'You are a finalist for an analyst job in New York.',
-  story2: "Win the job, and Mango's bodega gets its loan.",
-  mangoHelp: 'Mango can help. Always right, never free.',
+  story1: 'You are a CUNY intern at a neighborhood credit union in New York.',
+  story2: bar => `Earn members $${bar}, and Ms. Chen hires you and funds Mango's bodega loan.`,
+  story3: 'Max, the other intern, trusts money influencers.',
+  mangoHelp: 'Mango, the bodega cat, can help. Always right, never free.',
   tapToSee: 'Tap to see',
   sheetTip: 'Start a formula with =',
   choose: 'Your choice',
@@ -431,19 +433,19 @@ const GAME_L = {
   // Max texts at three milestones; the claims match Max's real record in the student's rounds.
   MAX_TEXT_AT: [5, 9, 13],
   maxText: (at, you, max) => at === 5
-    ? (max >= 2 ? `My gut picked right ${max} of 4. No spreadsheet needed.` : max === 1 ? 'My gut got 1 of 4. The other 3 were bad luck.' : 'My gut missed all 4. Bad luck. Pure bad luck.')
+    ? (max >= 2 ? `My feed picked right ${max} of 4. Influencers know stuff.` : max === 1 ? 'My feed got 1 of 4. The others were just unlucky.' : 'My feed missed all 4. Maybe I should check the math too.')
     : at === 9
-      ? (you > max ? "You're ahead? Lucky. My gut is due for a streak." : 'Still ahead of you. Bold beats careful, every time.')
-      : (you > max ? 'Ms. Chen loves confidence. I am wearing my lucky tie.' : 'Two stops left. I already bought a suit for day one.'),
+      ? (you > max ? "You're ahead. Maybe I'll try the spreadsheet. After this video." : 'Still ahead of you. My feed is on a streak.')
+      : (you > max ? 'Okay, real talk. How do you check the deals so fast?' : 'Two stops left. My feed says the job is mine.'),
   boardH: "Ms. Chen's board",
   boardHead: ['Stop', 'You', 'Max'],
   boardSum: (you, max) => `You: ${you} of 14 right. Max's shortcut: ${max} of 14.`,
-  boardLesson: max => max > 0 ? 'Max was right only by luck. Results can be luck. Decisions are not.' : 'Max never got lucky. Shortcuts skip the math every time.',
+  boardLesson: max => max > 0 ? "Max's feed was right only by luck. Results can be luck. Decisions are not." : "Max's feed never got lucky. A tip is not a check.",
   movesBtn: 'See your 14 money moves', movesHide: 'Hide the money moves',
   endWise: { win: "Ms. Chen: 'Keep checking the math. That is the whole job.'", lose: "Ms. Chen: 'My bar is high because I know you can reach it.'" },
   maxRow: (m, n) => `${m} of ${n} right`,
-  endWin: ['You got the job', "You checked every deal. The job is yours.", "Mango's bodega gets its loan. The shelves are full."],
-  endLose: ['Not this time', "Not this time. Too many picks missed.", "Nobody gets the job yet, not even Max. Mango's bodega still needs a loan."]
+  endWin: ['You got the job', "You checked every deal. The job is yours.", "Mango's bodega gets its loan. Max asks you for spreadsheet lessons."],
+  endLose: ['Not this time', "Not this time. Too many picks missed.", "No offer yet, for you or Max. Mango's loan waits for next season."]
 };
 
 /* =====================================================================
@@ -473,10 +475,10 @@ const LEVEL_1 = (() => {
     BEST_GAP: 0.01          // best deal beats the second best by at least 1 point
   };
   const L = {
-    introMango: 'If you pass, your money goes into an index fund.',
+    introMango: "If you pass, members' money goes into an index fund.",
     introMango2: 'It earns 8% a year. A deal must beat that to be worth it.',
     move: 'Compare returns as yearly rates, and against what you could earn anyway.',
-    introMax: 'My return is 90% a year. Trust me.',
+    introMax: 'My feed says this deal pays 90% a year. Easy money.',
     lead: 'Invest in the best deal, or pass and earn 8% in an index fund.',
     passBtn: 'Pass: index fund, 8%',
     dealWhat: 'Each deal: buy a batch of parts now, sell it over the months.',
@@ -498,13 +500,13 @@ const LEVEL_1 = (() => {
       ['Benchmark:', 'an index fund that earns 8% a year. A deal must beat it.']
     ],
     max: {
-      goodNoTrap: 'Same deal I picked. And I did no math.',
-      goodTrap: 'Too slow. I picked the biggest gain in one second.',
-      goodPass: 'You bought nothing? Boring. I always buy something.',
-      goodNumWrong: 'See? Numbers are a waste of time.',
-      poorHpr: 'Good. You picked the biggest gain, like me.',
-      poorOther: 'Math is slow. Next time, go with your gut.',
-      poorPass: 'You missed a good deal. I never miss a deal.'
+      goodNoTrap: 'Same deal my feed picked. We both win this one.',
+      goodTrap: 'My feed said biggest gain. You checked the yearly rate. Huh.',
+      goodPass: 'You bought nothing? My feed says always be investing.',
+      goodNumWrong: 'Good pick. The number got away, though.',
+      poorHpr: 'Biggest gain, same as my feed. We think alike.',
+      poorOther: 'My feed picked the biggest gain. You went another way.',
+      poorPass: 'You passed? My feed loved one of those deals.'
     },
     why: {
       goodNoTrap: ["Max's shortcut: picking the biggest gain.", 'It worked this time. It will not always work.'],
@@ -512,16 +514,16 @@ const LEVEL_1 = (() => {
       goodPass: ["Max's shortcut: action bias.", 'Max thinks doing something beats doing nothing, even when nothing is best.'],
       goodNumWrong: ["Max's shortcut: skipping the math.", 'A good pick still needs a number to prove it.'],
       poorHpr: ["Max's shortcut: answering an easier question.", 'Max asked which gain is biggest, not which yearly rate is biggest.'],
-      poorOther: ["Max's shortcut: trusting a gut feeling.", 'A gut feeling skips the yearly rate. Checking every deal does not.'],
+      poorOther: ["Max's shortcut: trusting a tip.", 'A tip skips the yearly rate. Checking every deal does not.'],
       poorPass: ["Max's shortcut: overconfidence.", 'Max is sure without checking. Checking every deal finds the good one.']
     },
     mango: {
-      good: 'Good pick. Mango stocks a new shelf.',
-      goodPass: "No deal beat the index fund. Mango's savings stay safe.",
-      goodNumWrong: 'Right pick, but the bank needs your number. No loan this time.',
-      missedBest: d => `Deal ${d} earned more per year. The bodega missed that money.`,
+      good: "Good pick. Members earn more, and Mango's shelf fills.",
+      goodPass: "No deal beat the index fund. Members' savings stay safe.",
+      goodNumWrong: 'Right pick, but the credit union needs your number. No points this time.',
+      missedBest: d => `Deal ${d} earned more per year. Members missed that money.`,
       belowBench: 'The index fund would have earned more. The shelf stays empty.',
-      missedPass: d => `Deal ${d} beat the index fund. The bodega missed that money.`
+      missedPass: d => `Deal ${d} beat the index fund. Members missed that money.`
     }
   };
   const PRODUCTS = ['Batteries', 'Tires', 'Helmets', 'Brake pads', 'Chains', 'Bike lights'];
@@ -663,9 +665,9 @@ const LEVEL_2 = (() => {
   const ocf = d => d.ni + d.dep - d.ar;
   const L = {
     introMango: 'Catering firms bill offices and get paid 30 days later.',
-    introMango2: 'The bank will lend to one firm, or to none.',
+    introMango2: 'The credit union will lend to one firm, or to none.',
     move: 'Profit is not cash. Check cash flow before you lend.',
-    introMax: 'Lend to the biggest profit. Profit pays the bills.',
+    introMax: 'My feed says profit is everything. Lend to the biggest.',
     lead: 'Each firm owes $6,000 in cash next month. Lend to the strongest cash flow.',
     dealWhat: 'Operating cash flow: cash the business actually brought in from running it.',
     guide: ['1. Tap each firm to see its numbers.', '2. Write a formula in row 2. Tap Copy for the other firms.', '3. Choose a firm, or Pass.'],
@@ -690,13 +692,13 @@ const LEVEL_2 = (() => {
       ['Receivables:', 'money clients owe the firm but have not paid yet.']
     ],
     max: {
-      goodNoTrap: 'Same firm I picked. Biggest profit. No math needed.',
-      goodTrap: 'Lower profit? Odd pick. Lucky, I guess.',
-      goodPass: 'No loan at all? Those profits looked great.',
-      goodNumWrong: 'See? Nobody needs the cash flow number.',
-      poorMax: 'Biggest profit, like I said. Easy loan.',
-      poorOther: 'Just pick a big number. Next.',
-      poorPass: 'You passed on a safe loan. I never pass.'
+      goodNoTrap: 'Same firm my feed picked. Biggest profit.',
+      goodTrap: 'Lower profit, and you were right? Okay, teach me.',
+      goodPass: 'No loan at all? Those profits looked great online.',
+      goodNumWrong: 'Right firm. The cash flow number slipped, though.',
+      poorMax: 'Biggest profit, same as my feed. Easy loan.',
+      poorOther: 'My feed picked the biggest profit. You went another way.',
+      poorPass: 'You passed on a safe loan? My feed never passes.'
     },
     why: {
       goodNoTrap: ["Max's shortcut: judging by the headline number.", 'It worked this time. Profit and cash happened to match.'],
@@ -704,14 +706,14 @@ const LEVEL_2 = (() => {
       goodPass: ["Max's shortcut: action bias.", 'Max lends even when no firm has the cash to repay.'],
       goodNumWrong: ["Max's shortcut: skipping the math.", 'A good pick still needs a number to prove it.'],
       poorMax: ["Max's shortcut: judging by the headline number.", 'Profit counts sales not yet paid. A loan needs cash.'],
-      poorOther: ["Max's shortcut: trusting a gut feeling.", 'Only cash flow shows who can pay next month.'],
+      poorOther: ["Max's shortcut: trusting a tip.", 'Only cash flow shows who can pay next month.'],
       poorPass: ["Max's shortcut: overconfidence.", 'Max was sure without checking. Checking every firm finds the good one.']
     },
     mango: {
       good: 'Good pick. The loan was paid on time.',
-      goodPass: 'No firm had the cash. Mango kept the money safe.',
+      goodPass: "No firm had the cash. Members' money stayed safe.",
       goodNumWrong: 'Right firm, but the lender needs your number. No loan this time.',
-      missedBest: d => `Firm ${d} had more cash. Mango's fund took more risk than needed.`,
+      missedBest: d => `Firm ${d} had more cash. The loan took more risk than needed.`,
       belowBench: 'They had profits but no cash. The payment bounced.',
       missedPass: d => `Firm ${d} had the cash. A good loan was missed.`
     }
@@ -745,7 +747,7 @@ const LEVEL_2 = (() => {
 })();
 
 /* =====================================================================
-   LEVEL 3: Credit union, the Bronx (Module 3: DuPont, diagnose the lever)
+   LEVEL 3: Business loan desk, the Bronx (Module 3: DuPont, diagnose the lever)
    The three choices are the levers. Each lever's row holds its top, its
    bottom and the industry average. The weak lever has the smallest share.
    ===================================================================== */
@@ -756,7 +758,7 @@ const LEVEL_3 = (() => {
     introMango: 'A shop wants a loan. Its ROE trails similar shops.',
     introMango2: 'Find the one lever that drags ROE down. Compare each to the industry.',
     move: 'Find the one weak lever before you try to fix ROE.',
-    introMax: 'Margins are always the problem. Everyone knows that.',
+    introMax: 'Every finance video says margins are the problem. Always.',
     lead: 'Which lever explains the low ROE? Compare each one to the industry average.',
     dealWhat: 'ROE has three levers: profit margin, asset turnover and equity multiplier.',
     guide: ['1. Tap each lever to see its numbers.', '2. Write a formula in row 2. Tap Copy for the other rows.', '3. Choose the weak lever.'],
@@ -777,18 +779,18 @@ const LEVEL_3 = (() => {
       ['Weak lever:', 'the one furthest below its industry average.']
     ],
     max: {
-      goodNoTrap: 'Margin, like I said. I did not need numbers.',
-      goodTrap: 'Not the margin? It is always the margin. Usually.',
-      goodNumWrong: 'See? The number does not matter.',
-      poorMax: 'Margin is tiny. Obviously the problem. Next.',
-      poorOther: 'Levers, schmevers. Pick one and move on.'
+      goodNoTrap: 'Margin, like the videos said.',
+      goodTrap: 'Not the margin? The videos never mention that.',
+      goodNumWrong: 'Right lever. The number got away, though.',
+      poorMax: 'Margin, like every video says.',
+      poorOther: 'The videos said margin. You went another way.'
     },
     why: {
       goodNoTrap: ["Max's shortcut: comparing numbers without a benchmark.", 'It worked this time. Margin really was the weak lever.'],
       goodTrap: ["Max's shortcut: comparing numbers without a benchmark.", 'A margin looks small next to turnover. Only the industry shows what is low.'],
       goodNumWrong: ["Max's shortcut: skipping the math.", 'A good pick still needs a number to prove it.'],
       poorMax: ["Max's shortcut: comparing numbers without a benchmark.", 'Margins are always small numbers. Compare each lever to its own average.'],
-      poorOther: ["Max's shortcut: trusting a gut feeling.", 'Only the comparison with the industry shows the weak lever.']
+      poorOther: ["Max's shortcut: trusting a tip.", 'Only the comparison with the industry shows the weak lever.']
     },
     mango: {
       good: 'Right lever. The shop fixed it, and the loan went through.',
@@ -827,7 +829,7 @@ const LEVEL_3 = (() => {
     return null;
   }
   return standardLevel({
-    id: 3, title: 'Credit union, the Bronx', short: 'Credit union', unit: 'num', C: K, L,
+    id: 3, title: 'Business loan desk, the Bronx', short: 'Business loan desk', unit: 'num', C: K, L,
     unitFor: (rd, pick) => pick === 0 ? 'pct' : 'num',
     label: i => LEVERS[i],
     rowName: i => ['Margin', 'Turns', 'Mult'][i],
@@ -850,16 +852,16 @@ const LEVEL_3 = (() => {
 })();
 
 /* =====================================================================
-   LEVEL 4: Bank branch, Staten Island (Module 4: present value)
+   LEVEL 4: Credit union branch, Staten Island (Module 4: present value)
    ===================================================================== */
 const LEVEL_4 = (() => {
   const K = { RATE: 0.06, GAP_REL: 0.02, TRAP_SHARE: 2 / 3, TOL_REL: 0.002 }; // 0.2%: simple discounting misses
   const pv = d => d.amt / Math.pow(1 + K.RATE, d.yrs);
   const L = {
-    introMango: 'A customer won a settlement. There are three ways to be paid.',
-    introMango2: 'The bank uses a 6% yearly rate.',
+    introMango: 'A member won a settlement. There are three ways to be paid.',
+    introMango2: 'The credit union uses a 6% yearly rate.',
     move: 'Money later is worth less. Compare payouts in today’s dollars.',
-    introMax: 'Take the biggest check. A bigger number is a bigger number.',
+    introMax: 'My feed says take the biggest check. More is more.',
     lead: 'Pick the payout worth the most today, at 6% a year.',
     dealWhat: 'Present value: what a future payment is worth today.',
     guide: ['1. Tap each payout to see its numbers.', '2. Write a formula in row 2. Tap Copy for the other payouts.', '3. Choose a payout.'],
@@ -879,27 +881,27 @@ const LEVEL_4 = (() => {
       ['Discount rate:', 'the yearly rate used to bring future money back to today.']
     ],
     max: {
-      goodNoTrap: 'Biggest check, like I said. Math is optional.',
-      goodTrap: 'You took the smaller check? Brave. Or lucky.',
-      goodNumWrong: 'See? Nobody needs present value.',
-      poorMax: 'Biggest check wins. Money is money.',
-      poorOther: 'Just grab one. They are all money.'
+      goodNoTrap: 'Biggest check, like my feed said.',
+      goodTrap: 'The smaller check was worth more? Wild. Show me.',
+      goodNumWrong: 'Good pick. The present value slipped, though.',
+      poorMax: 'Biggest check, same as my feed. Money is money.',
+      poorOther: 'My feed said biggest check. You went another way.'
     },
     why: {
       goodNoTrap: ["Max's shortcut: money illusion.", 'It worked this time. The biggest check was also worth the most.'],
       goodTrap: ["Max's shortcut: money illusion.", 'Max compares dollars from different years as if they were the same.'],
       goodNumWrong: ["Max's shortcut: skipping the math.", 'A good pick still needs a number to prove it.'],
       poorMax: ["Max's shortcut: money illusion.", 'A dollar years from now is worth less than a dollar today.'],
-      poorOther: ["Max's shortcut: trusting a gut feeling.", 'Only present value compares payments made at different times.']
+      poorOther: ["Max's shortcut: trusting a tip.", 'Only present value compares payments made at different times.']
     },
     mango: {
-      good: 'Good pick. The customer got the most value.',
-      goodNumWrong: 'Right payout, but the bank needs your number. No deal this time.',
-      missedBest: d => `Payout ${d} was worth more today. The customer got less.`
+      good: 'Good pick. The member got the most value.',
+      goodNumWrong: 'Right payout, but the credit union needs your number. No deal this time.',
+      missedBest: d => `Payout ${d} was worth more today. The member got less.`
     }
   };
   return standardLevel({
-    id: 4, title: 'Bank branch, Staten Island', short: 'Bank branch', unit: 'money', absOk: true, C: K, L,
+    id: 4, title: 'Credit union branch, Staten Island', short: 'Staten Island branch', unit: 'money', absOk: true, C: K, L,
     label: i => `Payout ${NAMES[i]}`,
     value: pv,
     gen: makeGen({
@@ -923,16 +925,16 @@ const LEVEL_4 = (() => {
 })();
 
 /* =====================================================================
-   LEVEL 5: Bank headquarters, Manhattan (Module 5: time to reach a goal)
+   LEVEL 5: Credit union main office, Manhattan (Module 5: time to reach a goal)
    ===================================================================== */
 const LEVEL_5 = (() => {
   const K = { GOAL: 10000, GAP_YRS: 0.5, TRAP_SHARE: 2 / 3 };
   const yrs = d => Math.log(K.GOAL / d.dep) / Math.log(1 + d.rate);
   const L = {
-    introMango: 'A customer needs $10,000 for a down payment.',
+    introMango: 'A member needs $10,000 for a down payment.',
     introMango2: 'Three savings plans. The sooner the goal, the sooner the apartment.',
     move: 'Time to a goal depends on the deposit and the rate together.',
-    introMax: 'Highest rate gets there first. Obviously.',
+    introMax: 'My feed says the highest rate always gets there first.',
     lead: 'Pick the plan that reaches $10,000 soonest.',
     dealWhat: 'Each plan: one deposit today, growing at a yearly rate.',
     guide: ['1. Tap each plan to see its numbers.', '2. Write a formula in row 2. Tap Copy for the other plans.', '3. Choose a plan.'],
@@ -948,31 +950,31 @@ const LEVEL_5 = (() => {
     locked: "This cell holds the plan's numbers.",
     hint: ['Years = LN(goal ÷ deposit) ÷ LN(1 + rate)', 'In the sheet: =NPER(rate, 0, -deposit, goal)'],
     words: [
-      ['Goal:', 'the amount the customer needs, $10,000.'],
+      ['Goal:', 'the amount the member needs, $10,000.'],
       ['Years to goal:', 'how long one deposit takes to grow to the goal.']
     ],
     max: {
-      goodNoTrap: 'Highest rate, like I said. Done.',
-      goodTrap: 'Not the highest rate? Weird choice. Worked, I guess.',
-      goodNumWrong: 'See? Years are just a number.',
-      poorMax: 'Highest rate. Starting amounts are details.',
-      poorOther: 'They all get there eventually. Pick one.'
+      goodNoTrap: 'Highest rate, like my feed said.',
+      goodTrap: 'Not the highest rate? Huh. The deposit mattered.',
+      goodNumWrong: 'Good pick. The years slipped, though.',
+      poorMax: 'Highest rate, same as my feed. Deposits are details.',
+      poorOther: 'My feed said highest rate. You went another way.'
     },
     why: {
       goodNoTrap: ["Max's shortcut: answering an easier question.", 'It worked this time. The highest rate also started high enough.'],
       goodTrap: ["Max's shortcut: answering an easier question.", 'Max asked which rate is biggest, not which plan arrives first.'],
       goodNumWrong: ["Max's shortcut: skipping the math.", 'A good pick still needs a number to prove it.'],
       poorMax: ["Max's shortcut: answering an easier question.", 'A bigger deposit can beat a bigger rate. Both matter.'],
-      poorOther: ["Max's shortcut: trusting a gut feeling.", 'Only the years for each plan show which arrives first.']
+      poorOther: ["Max's shortcut: trusting a tip.", 'Only the years for each plan show which arrives first.']
     },
     mango: {
       good: 'Good pick. The down payment arrived first.',
-      goodNumWrong: 'Right plan, but the bank needs your number. No plan this time.',
+      goodNumWrong: 'Right plan, but the credit union needs your number. No plan this time.',
       missedBest: d => `Plan ${d} arrived sooner. The apartment went to someone else.`
     }
   };
   return standardLevel({
-    id: 5, title: 'Bank headquarters, Manhattan', short: 'Bank headquarters', unit: 'num', absOk: true, C: K, L,
+    id: 5, title: 'Credit union main office, Manhattan', short: 'Main office', unit: 'num', absOk: true, C: K, L,
     label: i => `Plan ${NAMES[i]}`,
     value: yrs,
     gen: makeGen({
@@ -1004,7 +1006,7 @@ const LEVEL_6 = (() => {
     introMango: 'A student must borrow $10,000. Three private lenders made offers.',
     introMango2: 'Each offer has its own rate and length.',
     move: 'A lower payment can cost more. Compare total interest.',
-    introMax: 'Smallest payment wins. Future you can worry later.',
+    introMax: 'My feed says smallest payment wins. Future you can worry later.',
     lead: 'Pick the loan with the least total interest.',
     dealWhat: 'Each offer: a yearly rate and a number of monthly payments.',
     guide: ['1. Tap each offer to see its numbers.', '2. Write a formula in row 2. Tap Copy for the other offers.', '3. Choose an offer.'],
@@ -1025,18 +1027,18 @@ const LEVEL_6 = (() => {
       ['Private loan:', 'a loan from a bank or lender, not the government.']
     ],
     max: {
-      goodNoTrap: 'Smallest payment, like I said. Easy.',
-      goodTrap: 'Bigger payments? You like pain. Worked, though.',
-      goodNumWrong: 'See? Totals are for accountants.',
-      poorMax: 'Smallest payment. Future me can handle the rest.',
-      poorOther: 'Loans are loans. Pick one.'
+      goodNoTrap: 'Smallest payment, like my feed said.',
+      goodTrap: 'Bigger payments, less interest? Okay, that makes sense.',
+      goodNumWrong: 'Good pick. The total slipped, though.',
+      poorMax: 'Smallest payment, same as my feed. Future me can handle it.',
+      poorOther: 'My feed said smallest payment. You went another way.'
     },
     why: {
       goodNoTrap: ["Max's shortcut: present bias.", 'It worked this time. The smallest payment also cost least.'],
       goodTrap: ["Max's shortcut: present bias.", 'Max looks at this month only. Long loans pay interest for years.'],
       goodNumWrong: ["Max's shortcut: skipping the math.", 'A good pick still needs a number to prove it.'],
       poorMax: ["Max's shortcut: present bias.", 'A small payment stretched over many years adds up.'],
-      poorOther: ["Max's shortcut: trusting a gut feeling.", 'Only total interest compares loans of different lengths.']
+      poorOther: ["Max's shortcut: trusting a tip.", 'Only total interest compares loans of different lengths.']
     },
     mango: {
       good: 'Good pick. The student paid the least interest.',
@@ -1075,10 +1077,10 @@ const LEVEL_7 = (() => {
   const real = d => (1 + d.rate) / (1 + d.infl) - 1;
   K.BENCH = (1 + K.NY_RATE) / (1 + K.NY_INFL) - 1;
   const L = {
-    introMango: 'A customer saves for a parent who will retire back home.',
+    introMango: 'A member saves for a parent who will retire back home.',
     introMango2: 'The money will be saved and spent there.',
     move: 'A rate means little without inflation. Compare real rates.',
-    introMax: 'Pick the biggest rate. Inflation is just a word.',
+    introMax: 'My feed says chase the biggest rate. Inflation is just noise.',
     lead: 'Pick the account that grows buying power most, or Pass and save in New York.',
     dealWhat: 'Real rate: how fast savings grow after rising prices.',
     guide: ['1. Tap each home town to see its numbers.', '2. Write a formula in row 2. Tap Copy for the others.', '3. Choose a town, or Pass.'],
@@ -1103,13 +1105,13 @@ const LEVEL_7 = (() => {
       ['Currency:', 'this game ignores exchange rates. Money is saved and spent in one place.']
     ],
     max: {
-      goodNoTrap: 'Biggest rate, like I said. Inflation, schminflation.',
-      goodTrap: 'A smaller rate? Strange choice. Worked, I guess.',
-      goodPass: 'New York pays so little. You chose that?',
-      goodNumWrong: 'See? Real rates are not real.',
-      poorMax: 'Biggest rate wins. Prices are not my problem.',
-      poorOther: 'Savings are savings. Pick one.',
-      poorPass: 'You stayed home? The money abroad was better.'
+      goodNoTrap: 'Biggest rate, like my feed said.',
+      goodTrap: 'A smaller rate bought more? Prices matter, I guess.',
+      goodPass: 'Saving in New York? My feed liked the rates abroad.',
+      goodNumWrong: 'Good pick. The real rate slipped, though.',
+      poorMax: 'Biggest rate, same as my feed. Prices are not my problem.',
+      poorOther: 'My feed said biggest rate. You went another way.',
+      poorPass: 'You stayed in New York? My feed liked the rate abroad.'
     },
     why: {
       goodNoTrap: ["Max's shortcut: money illusion.", 'It worked this time. The biggest rate also beat its inflation.'],
@@ -1117,7 +1119,7 @@ const LEVEL_7 = (() => {
       goodPass: ["Max's shortcut: money illusion.", 'Big rates abroad were eaten by prices. New York kept more buying power.'],
       goodNumWrong: ["Max's shortcut: skipping the math.", 'A good pick still needs a number to prove it.'],
       poorMax: ["Max's shortcut: money illusion.", 'A 12% rate with 10% inflation buys only about 2% more.'],
-      poorOther: ["Max's shortcut: trusting a gut feeling.", 'Only the real rate shows what the money will buy.'],
+      poorOther: ["Max's shortcut: trusting a tip.", 'Only the real rate shows what the money will buy.'],
       poorPass: ["Max's shortcut: overconfidence.", 'Max was sure without checking. One account beat New York.']
     },
     mango: {
@@ -1156,7 +1158,7 @@ const LEVEL_7 = (() => {
 })();
 
 /* =====================================================================
-   LEVEL 8: Community bank, Queens (Module 8: forward rate). Two choices.
+   LEVEL 8: Credit union branch, Queens (Module 8: forward rate). Two choices.
    Choice A locks in a 2-year CD; choice B rolls over a 1-year CD at Max's
    forecast. Each row holds its year 1 and year 2 rates.
    ===================================================================== */
@@ -1165,9 +1167,9 @@ const LEVEL_8 = (() => {
   const fwd = rd => Math.pow(1 + rd.s2, 2) / (1 + rd.s1) - 1;
   const L = {
     introMango: 'A saver has two years. Lock in a 2-year CD, or roll over 1-year CDs.',
-    introMango2: "Max forecasts next year's 1-year rate. Suppose Max is right.",
+    introMango2: "Max's feed forecasts next year's 1-year rate. Suppose it is right.",
     move: 'Lock in or roll over? Compare the forecast with the forward rate.',
-    introMax: 'Rates are going up. Rolling over is obviously better.',
+    introMax: 'My feed says rates are going up. Roll over, obviously.',
     lead: "Lock in, or roll over? Suppose Max's forecast comes true.",
     dealWhat: 'Forward rate: the year 2 rate that makes both choices equal.',
     guide: ['1. Tap each choice to see its rates.', '2. Find the forward rate in any empty cell.', '3. Lock in or roll over.'],
@@ -1188,22 +1190,22 @@ const LEVEL_8 = (() => {
       ['Forward rate:', 'the year 2 rate that makes both choices pay the same.']
     ],
     max: {
-      goodNoTrap: 'Told you rates would rise. Who needs a forward rate?',
-      goodTrap: "Lock in? Rates are rising! You'll see. Oh. You were right.",
-      goodNumWrong: 'See? Forward rates are for nerds.',
-      poorMax: 'Rates will rise past the 2-year rate. Roll it over!',
-      poorOther: 'Locking in is for scaredy-cats. Should have trusted me.'
+      goodNoTrap: 'Rates rose, like my feed said.',
+      goodTrap: 'Lock in? Rates are rising! Oh. You were right.',
+      goodNumWrong: 'Good pick. The forward rate slipped, though.',
+      poorMax: 'Rates will rise. Roll it over, like my feed said!',
+      poorOther: 'Locking in? My feed said roll over. You went another way.'
     },
     why: {
       goodNoTrap: ["Max's shortcut: comparing the wrong numbers.", 'Max was right by luck. Max never found the forward rate.'],
       goodTrap: ["Max's shortcut: comparing the wrong numbers.", 'Beating the 2-year rate is not enough. The forecast must beat the forward rate.'],
       goodNumWrong: ["Max's shortcut: skipping the math.", 'A good choice still needs a number to prove it.'],
       poorMax: ["Max's shortcut: comparing the wrong numbers.", 'Year 1 earns less when you roll over. Year 2 must make that up.'],
-      poorOther: ["Max's shortcut: trusting a gut feeling.", 'Only the forward rate shows if the forecast is high enough.']
+      poorOther: ["Max's shortcut: trusting a tip.", 'Only the forward rate shows if the forecast is high enough.']
     },
     mango: {
       good: "Good choice. The saver's money grew the most.",
-      goodNumWrong: 'Right choice, but the bank needs your number. No CD this time.',
+      goodNumWrong: 'Right choice, but the credit union needs your number. No CD this time.',
       missedBest: d => d === 'A' ? "Max's forecast came true, but locking in still paid more." : 'Rates rose enough. Rolling over would have paid more.'
     }
   };
@@ -1225,7 +1227,7 @@ const LEVEL_8 = (() => {
   }
   const grow = d => (1 + d.y1) * (1 + d.y2);
   return standardLevel({
-    id: 8, title: 'Community bank, Queens', short: 'Community bank', unit: 'pct', options: 2, C: K, L,
+    id: 8, title: 'Credit union branch, Queens', short: 'Queens branch', unit: 'pct', options: 2, C: K, L,
     sameNumber: true,
     label: i => ['Lock in', 'Roll over'][i],
     rowName: i => ['Lock', 'Roll'][i],
@@ -1260,7 +1262,7 @@ const LEVEL_9 = (() => {
     introMango: 'Mango needs a 2-year loan for new coolers. Interest only, paid yearly.',
     introMango2: 'Fixed stays put. Variable follows the Fed in year 2.',
     move: "Read inflation and jobs to predict the Fed's next move.",
-    introMax: 'Prices are up? Rates will soar. Always lock in fixed.',
+    introMax: 'Prices are up? My feed says rates will soar. Lock in fixed.',
     lead: 'Predict the Fed from the data. Then pick the cheaper loan for Mango.',
     dealWhat: 'Fed rule: inflation high and jobs plenty, raise. Inflation low and jobs scarce, cut.',
     guide: ['1. Tap each loan to see its rates.', '2. Find each total interest. Use the Fed move for year 2.', '3. Choose fixed or variable.'],
@@ -1281,22 +1283,22 @@ const LEVEL_9 = (() => {
       ['Interest only:', 'Mango pays interest each year and the full loan at the end.']
     ],
     max: {
-      goodNoTrap: 'Fixed, like I said. Prices up means lock in.',
-      goodTrap: 'Variable? With prices like these? Fine. You win this one.',
-      goodNumWrong: 'See? The Fed is unpredictable anyway.',
-      poorMax: 'Prices are up. Lock in fixed. Obviously.',
-      poorOther: 'Loans are boring. Pick one.'
+      goodNoTrap: 'Fixed, like my feed said.',
+      goodTrap: 'Variable, with prices like these? You read the Fed better.',
+      goodNumWrong: 'Good pick. The interest total slipped, though.',
+      poorMax: 'Fixed, same as my feed. Prices up means lock in.',
+      poorOther: 'My feed said fixed. You went another way.'
     },
     why: {
       goodNoTrap: ["Max's shortcut: looking at one number.", 'It worked this time. Max still ignored the jobs data and the cost.'],
       goodTrap: ["Max's shortcut: looking at one number.", 'Max watched prices only. The full data and the cost told a different story.'],
       goodNumWrong: ["Max's shortcut: skipping the math.", 'A good choice still needs a number to prove it.'],
       poorMax: ["Max's shortcut: looking at one number.", 'Even when rates rise, the cheaper start can win. Only the total shows it.'],
-      poorOther: ["Max's shortcut: trusting a gut feeling.", 'Predict the Fed, then add up the interest for each loan.']
+      poorOther: ["Max's shortcut: trusting a tip.", 'Predict the Fed, then add up the interest for each loan.']
     },
     mango: {
       good: 'Good pick. Mango paid the least interest. New coolers are humming.',
-      goodNumWrong: 'Right loan, but the bank needs your number. No loan this time.',
+      goodNumWrong: 'Right loan, but the credit union needs your number. No loan this time.',
       missedBest: d => `The ${d === 'A' ? 'fixed' : 'variable'} loan cost less. Mango paid extra.`
     }
   };
@@ -1352,10 +1354,10 @@ const LEVEL_10 = (() => {
   const K = { Y: 0.06, PAR: 1000, GAP: 10, INVEST_MIN: 10, PASS_MAX: -10, PASS_SHARE: 0.25, TOL_REL: 0.0005 }; // about $0.50: annual compounding misses
   const val = d => { const T = d.yrs * 2, c = K.PAR * d.cpn / 2, y = K.Y / 2; return c * (1 - Math.pow(1 + y, -T)) / y + K.PAR / Math.pow(1 + y, T); };
   const L = {
-    introMango: 'Three bonds for sale. Each pays coupons twice a year, $1,000 at the end.',
+    introMango: 'The credit union buys bonds. Each pays coupons twice a year, $1,000 at the end.',
     introMango2: 'The market yield is 6%. Value each bond, then compare to its price.',
     move: 'A bond is worth its coupons and par, discounted. Compare that with its price.',
-    introMax: 'Biggest coupon, biggest bond. Buy it.',
+    introMax: 'My feed says biggest coupon, best bond. Buy it.',
     lead: 'Buy the bond priced furthest below its value, or Pass if all cost too much.',
     dealWhat: 'Bond value: coupons and $1,000 par, brought back to today at 6%.',
     guide: ['1. Tap each bond to see its numbers.', '2. Write a formula in row 2. Tap Copy for the other bonds.', '3. Choose a bond, or Pass.'],
@@ -1380,13 +1382,13 @@ const LEVEL_10 = (() => {
       ['Market yield:', 'the return buyers expect today, 6% a year.']
     ],
     max: {
-      goodNoTrap: 'Biggest coupon, like I said. Easy money.',
-      goodTrap: 'A smaller coupon? Odd. It worked, I guess.',
-      goodPass: 'Buy nothing? The coupons were right there.',
-      goodNumWrong: 'See? Bond math is a waste of time.',
-      poorMax: 'Biggest coupon. Price is a detail.',
-      poorOther: 'Bonds are bonds. Pick one.',
-      poorPass: 'You passed on a bargain. I never pass.'
+      goodNoTrap: 'Biggest coupon, like my feed said.',
+      goodTrap: 'A smaller coupon was the bargain? Price matters, huh.',
+      goodPass: 'Buy nothing? The coupons looked great on my feed.',
+      goodNumWrong: 'Good pick. The bond value slipped, though.',
+      poorMax: 'Biggest coupon, same as my feed. Price is a detail.',
+      poorOther: 'My feed had a different pick. On to the next one.',
+      poorPass: 'You passed? My feed found a bargain in there.'
     },
     why: {
       goodNoTrap: ["Max's shortcut: answering an easier question.", 'It worked this time. The biggest coupon was also underpriced.'],
@@ -1394,16 +1396,16 @@ const LEVEL_10 = (() => {
       goodPass: ["Max's shortcut: action bias.", 'Max buys something every time, even when everything costs too much.'],
       goodNumWrong: ["Max's shortcut: skipping the math.", 'A good pick still needs a number to prove it.'],
       poorMax: ["Max's shortcut: answering an easier question.", 'High coupons are priced high. Compare value to price.'],
-      poorOther: ["Max's shortcut: trusting a gut feeling.", 'Only value minus price shows a bargain.'],
+      poorOther: ["Max's shortcut: trusting a tip.", 'Only value minus price shows a bargain.'],
       poorPass: ["Max's shortcut: overconfidence.", 'Max was sure without checking. One bond was a bargain.']
     },
     mango: {
-      good: 'Good buy. The fund paid less than the bond was worth.',
-      goodPass: 'Every bond cost more than it was worth. Mango kept the cash.',
+      good: 'Good buy. The credit union paid less than the bond was worth.',
+      goodPass: 'Every bond cost more than it was worth. The credit union kept its cash.',
       goodNumWrong: 'Right bond, but the desk needs your number. No trade this time.',
-      missedBest: d => `Bond ${d} was the better bargain. The fund left money behind.`,
-      belowBench: 'We paid more than it was worth. The shelf money shrank.',
-      missedPass: d => `Bond ${d} was a bargain. The fund missed it.`
+      missedBest: d => `Bond ${d} was the better bargain. The credit union left money behind.`,
+      belowBench: "We paid more than it was worth. Members' money shrank.",
+      missedPass: d => `Bond ${d} was a bargain. The credit union missed it.`
     }
   };
   return standardLevel({
@@ -1445,7 +1447,7 @@ const LEVEL_11 = (() => {
     introMango: 'A city worker in the 32% tax bracket wants to buy a bond.',
     introMango2: 'Muni bonds skip federal tax. Taxable bonds do not.',
     move: 'Compare a muni with taxable bonds using the tax-equivalent yield.',
-    introMax: 'Highest yield wins. Taxes are somebody else’s problem.',
+    introMax: 'My feed says highest yield wins. Taxes are somebody else’s problem.',
     lead: 'Compare every bond on a pre-tax basis. Buy the best, or Pass.',
     dealWhat: "Tax-equivalent yield: the taxable yield that matches a muni's tax-free yield.",
     guide: ['1. Tap each bond to see its numbers.', '2. Write a formula in row 2. Tap Copy for the other bonds.', '3. Choose a bond, or Pass.'],
@@ -1470,12 +1472,12 @@ const LEVEL_11 = (() => {
       ['Federal tax only:', 'this game leaves out state and city taxes.']
     ],
     max: {
-      goodNoTrap: 'Highest yield, like I said. Taxes, schmaxes.',
-      goodTrap: 'The lowest yield? Weird. Fine, it worked.',
-      goodPass: 'Savings? Those bonds paid more than 3%.',
-      goodNumWrong: 'See? Tax math is for accountants.',
-      poorMax: 'Biggest yield. Taxes are someone else’s problem.',
-      poorOther: 'Bonds are bonds. Pick one.',
+      goodNoTrap: 'Highest yield, like my feed said.',
+      goodTrap: 'The lowest yield won after taxes? Okay, I see it.',
+      goodPass: 'Savings? My feed says those bonds paid more.',
+      goodNumWrong: 'Good pick. The tax math slipped, though.',
+      poorMax: 'Biggest yield, same as my feed. Taxes are someone else’s problem.',
+      poorOther: 'My feed had a different pick. On to the next one.',
       poorPass: 'You chose savings? One bond beat it.'
     },
     why: {
@@ -1484,7 +1486,7 @@ const LEVEL_11 = (() => {
       goodPass: ["Max's shortcut: taking numbers at face value.", 'After tax, no bond beat 3% savings.'],
       goodNumWrong: ["Max's shortcut: skipping the math.", 'A good pick still needs a number to prove it.'],
       poorMax: ["Max's shortcut: taking numbers at face value.", 'Taxes take a third of a taxable bond’s yield.'],
-      poorOther: ["Max's shortcut: trusting a gut feeling.", 'Only the tax-equivalent yield compares munis to taxable bonds.'],
+      poorOther: ["Max's shortcut: trusting a tip.", 'Only the tax-equivalent yield compares munis to taxable bonds.'],
       poorPass: ["Max's shortcut: overconfidence.", 'Max was sure without checking. One bond beat savings after tax.']
     },
     mango: {
@@ -1543,10 +1545,10 @@ const LEVEL_12 = (() => {
   const K = { R: 0.09, GAP: 0.03, INVEST_MIN: 0.03, PASS_MAX: -0.03, PASS_SHARE: 0.25, TOL_ABS_MONEY: 0.05 }; // 5 cents: stock values are small
   const val = d => d.div * (1 + d.g) / (K.R - d.g);
   const L = {
-    introMango: 'Three stocks. Each pays a dividend that grows every year.',
+    introMango: "The credit union's fund buys stocks. Each pays a dividend that grows yearly.",
     introMango2: 'Investors want 9% a year. Value each stock, then compare to its price.',
     move: "A stock's value comes from future dividends. Compare value with price.",
-    introMax: 'Fast growth or a fat dividend. Price never matters for winners.',
+    introMax: 'My feed says buy fast growth or a fat dividend. Price never matters.',
     lead: 'Buy the stock priced furthest below its value, or Pass if all cost too much.',
     dealWhat: 'Constant growth: the dividend grows at the same rate every year.',
     guide: ['1. Tap each stock to see its numbers.', '2. Write a formula in row 2. Tap Copy for the other stocks.', '3. Choose a stock, or Pass.'],
@@ -1571,13 +1573,13 @@ const LEVEL_12 = (() => {
       ['Required return:', 'what investors want each year, 9%.']
     ],
     max: {
-      goodNoTrap: 'The winner, like I said. Price never matters.',
-      goodTrap: 'That boring one? Fine. It worked this time.',
-      goodPass: 'Buy nothing? Those were winners!',
-      goodNumWrong: 'See? Valuation is a waste of time.',
-      poorMax: 'A winner is a winner. Price is a detail.',
-      poorOther: 'Stocks are stocks. Pick one.',
-      poorPass: 'You passed on a bargain. I never pass.'
+      goodNoTrap: 'The hot stock, like my feed said.',
+      goodTrap: 'That boring one was the bargain? Price matters, I guess.',
+      goodPass: 'Buy nothing? My feed called those winners!',
+      goodNumWrong: 'Good pick. The stock value slipped, though.',
+      poorMax: 'A winner, same as my feed. Price is a detail.',
+      poorOther: 'My feed had a different pick. On to the next one.',
+      poorPass: 'You passed? My feed found a bargain in there.'
     },
     why: {
       goodNoTrap: ["Max's shortcut: the story stock.", 'It worked this time. The exciting stock was also cheap.'],
@@ -1585,7 +1587,7 @@ const LEVEL_12 = (() => {
       goodPass: ["Max's shortcut: action bias.", 'Max buys every time, even when every stock costs too much.'],
       goodNumWrong: ["Max's shortcut: skipping the math.", 'A good pick still needs a number to prove it.'],
       poorMax: ["Max's shortcut: the story stock.", 'Great company, too pricey. Compare value to price.'],
-      poorOther: ["Max's shortcut: trusting a gut feeling.", 'Only value compared to price shows a bargain.'],
+      poorOther: ["Max's shortcut: trusting a tip.", 'Only value compared to price shows a bargain.'],
       poorPass: ["Max's shortcut: overconfidence.", 'Max was sure without checking. One stock was a bargain.']
     },
     mango: {
@@ -1634,7 +1636,7 @@ const LEVEL_13 = (() => {
     introMango: 'A family is picking a savings mix at the kitchen table.',
     introMango2: "They say: 'We want the least risk for each point of return.'",
     move: 'Choose the least risk for each point of return.',
-    introMax: 'Highest return wins. Risk is for people who lose.',
+    introMax: 'My feed says highest return wins. Risk is for people who lose.',
     lead: 'Pick the mix with the least risk per point of return.',
     dealWhat: 'Coefficient of variation: a way to compare risk to return.',
     guide: ['1. Tap each mix to see its numbers.', '2. Write a formula in row 2. Tap Copy for the other mixes.', '3. Choose a mix.'],
@@ -1655,18 +1657,18 @@ const LEVEL_13 = (() => {
       ['Coefficient of variation:', 'a measure of risk for each point of return.']
     ],
     max: {
-      goodNoTrap: 'Highest return, like I said. Risk, schmisk.',
-      goodTrap: 'A lower return? Boring. Fine, the family wanted that.',
-      goodNumWrong: 'See? Risk math is pointless.',
-      poorMax: 'Highest return. Risk is for people who lose.',
-      poorOther: 'Mixes are mixes. Pick one.'
+      goodNoTrap: 'Highest return, like my feed said.',
+      goodTrap: 'Lower return, less risk per point. That fits the family.',
+      goodNumWrong: 'Good pick. The number slipped, though.',
+      poorMax: 'Highest return, same as my feed. Risk is for people who lose.',
+      poorOther: 'My feed said highest return. You went another way.'
     },
     why: {
       goodNoTrap: ["Max's shortcut: overconfidence.", 'It worked this time. The top return also had the least risk per point.'],
       goodTrap: ["Max's shortcut: overconfidence.", 'Max ignores risk. The family asked for the least risk per point.'],
       goodNumWrong: ["Max's shortcut: skipping the math.", 'A good pick still needs a number to prove it.'],
       poorMax: ["Max's shortcut: overconfidence.", 'More return often brings even more risk. Divide to compare.'],
-      poorOther: ["Max's shortcut: trusting a gut feeling.", 'Only the coefficient of variation answers the family’s question.']
+      poorOther: ["Max's shortcut: trusting a tip.", 'Only the coefficient of variation answers the family’s question.']
     },
     mango: {
       good: 'Good pick. The family slept well, and the savings grew.',
@@ -1697,17 +1699,17 @@ const LEVEL_13 = (() => {
 })();
 
 /* =====================================================================
-   LEVEL 14: Student investment club (Module 14: CAPM and the SML)
+   LEVEL 14: CUNY student investment club (Module 14: CAPM and the SML)
    ===================================================================== */
 const LEVEL_14 = (() => {
   const K = { RF: 0.04, MP: 0.06, GAP: 0.005, INVEST_MIN: 0.005, PASS_MAX: -0.005, PASS_SHARE: 0.25 };
   const req = d => K.RF + d.beta * K.MP;
   const alpha = d => d.exp - req(d);
   const L = {
-    introMango: 'The investment club has money for one stock.',
+    introMango: 'Your CUNY investment club has money for one stock.',
     introMango2: 'Risk-free pays 4%. The market pays 6% more for average risk.',
     move: 'Buy only what beats the return its beta requires.',
-    introMax: 'Highest expected return. Beta is just a Greek letter.',
+    introMax: 'My feed says highest return wins. Beta is just a Greek letter.',
     lead: 'Buy the stock furthest above the security market line, or Pass.',
     dealWhat: 'Security market line: the return each level of beta should earn.',
     guide: ['1. Tap each stock to see its numbers.', '2. Write a formula in row 2. Tap Copy for the other stocks.', '3. Choose a stock, or Pass.'],
@@ -1732,13 +1734,13 @@ const LEVEL_14 = (() => {
       ['Security market line:', 'the required return for every level of beta.']
     ],
     max: {
-      goodNoTrap: 'Highest return, like I said. Beta, schmeta.',
-      goodTrap: 'A lower return? Boring. Fine, it worked.',
-      goodPass: 'Buy nothing? Those returns were huge.',
-      goodNumWrong: 'See? Greek letters are not finance.',
-      poorMax: 'Highest expected return. Beta is just a Greek letter.',
-      poorOther: 'Stocks are stocks. Pick one.',
-      poorPass: 'You passed on a bargain. I never pass.'
+      goodNoTrap: 'Highest return, like my feed said.',
+      goodTrap: 'Lower return, but above the line? Beta matters, huh.',
+      goodPass: 'Buy nothing? My feed said those returns were huge.',
+      goodNumWrong: 'Good pick. The number slipped, though.',
+      poorMax: 'Highest return, same as my feed. Beta is just a Greek letter.',
+      poorOther: 'My feed had a different pick. On to the next one.',
+      poorPass: 'You passed? My feed found a bargain in there.'
     },
     why: {
       goodNoTrap: ["Max's shortcut: chasing return, ignoring risk.", 'It worked this time. The top return also beat its risk.'],
@@ -1746,7 +1748,7 @@ const LEVEL_14 = (() => {
       goodPass: ["Max's shortcut: action bias.", 'Max buys every time, even when no stock beats its risk.'],
       goodNumWrong: ["Max's shortcut: skipping the math.", 'A good pick still needs a number to prove it.'],
       poorMax: ["Max's shortcut: chasing return, ignoring risk.", 'A big expected return can still fall below the line.'],
-      poorOther: ["Max's shortcut: trusting a gut feeling.", 'Only expected minus required shows which stock is cheap.'],
+      poorOther: ["Max's shortcut: trusting a tip.", 'Only expected minus required shows which stock is cheap.'],
       poorPass: ["Max's shortcut: overconfidence.", 'Max was sure without checking. One stock sat above the line.']
     },
     mango: {
@@ -1759,7 +1761,7 @@ const LEVEL_14 = (() => {
     }
   };
   return standardLevel({
-    id: 14, title: 'Student investment club', short: 'Investment club', unit: 'pct', C: K, L,
+    id: 14, title: 'CUNY student investment club', short: 'Investment club', unit: 'pct', C: K, L,
     label: i => `Stock ${NAMES[i]}`,
     value: alpha,
     pass: true,
@@ -2615,7 +2617,7 @@ function boot() {
   addAvatars();
   if (TEST) testBar();
   $('titleLine').innerHTML = lineHTML(null);
-  $('story1').textContent = L.story1; $('story2').textContent = L.story2; $('mangoHelp').textContent = L.mangoHelp;
+  $('story1').textContent = L.story1; $('story2').textContent = L.story2(GAME_C.BAR); $('story3').textContent = L.story3; $('mangoHelp').textContent = L.mangoHelp;
   if (PREVIEW) {
     setEnding(PREVIEW); sceneFor(PREVIEW); $('e3').textContent = L.endWise[PREVIEW]; $('moves').innerHTML = movesHTML(); $('endTag').hidden = false; $('btnEndNext').hidden = true;
     show('ending'); return;
