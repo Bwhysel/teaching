@@ -333,8 +333,8 @@ async function screenChecks(page, label, opts) {
     const labels = await page.textContent('#rLabels'), pts = await page.textContent('#rPoints');
     ok(`result: full solver sees "Pick: good" and "Number: correct" (${labels})`, /Pick: good/.test(labels) && /Number: correct/.test(labels));
     ok(`result: full solver earns $40 (${pts})`, pts.trim() === '$40');
-    const shelf = await page.$$eval('#rShelf .blk.full', b => b.length);
-    ok(`result: shelf shows 4 of 4 blocks (${shelf})`, shelf === 4);
+    const loan = await page.textContent('#rLoan');
+    ok(`result: Mango's loan meter shows +$40 and the running total (${loan.trim()})`, /\+\$40 this level/.test(loan) && /of \$280 raised/.test(loan));
     await page.click('#btnWhy'); const why = await page.textContent('#rWhy');
     ok('result: "Why?" opens on tap and names Max\'s shortcut', /Max's shortcut/.test(why));
     await page.click('#btnSeeDeals');
@@ -420,8 +420,8 @@ async function screenChecks(page, label, opts) {
         const pts = (await page.textContent('#rPoints')).trim();
         hintOk = /Annualized return =/.test(txt) && !/\d+\.\d+%/.test(txt) && pts === '$30';
         ok(`hint: shows formulas, no answer; correct pick with hint earns $30 (${pts})`, hintOk);
-        const shelf = await page.$$eval('#rShelf .blk.full', b => b.length);
-        ok(`hint: shelf shows 3 of 4 blocks for $30 (${shelf})`, shelf === 3);
+        const loan = await page.$eval('#rLoan', e => e.dataset.add);
+        ok(`hint: loan meter adds $30 (${loan})`, loan === '30');
       } else if (rd.kind === 'pass' && !sawPass) {
         await solveSheet(page); await pickBtn(page, 'pass');
         const ask = await page.textContent('#decide');
@@ -453,8 +453,8 @@ async function screenChecks(page, label, opts) {
     await page.waitForSelector('#result.on');
     const m = await page.textContent('#rMango'), l = await page.textContent('#rLabels'), p = await page.textContent('#rPoints');
     ok(`good pick + wrong number: Pick good, Number not correct, $0, credit union line (${m.trim()})`, /Pick: good/.test(l) && /not correct/.test(l) && p.trim() === '$0' && /credit union needs your number/.test(m));
-    const shelf = await page.$$eval('#rShelf .blk.full', b => b.length);
-    ok('good pick + wrong number: store follows points (0 blocks)', shelf === 0);
+    const loan = await page.$eval('#rLoan', e => e.dataset.add);
+    ok('good pick + wrong number: loan meter adds $0', loan === '0');
     await page.close();
   }
   // 4d. Reload mid-level resumes; locked cells; typed-number copy message
@@ -653,7 +653,7 @@ async function screenChecks(page, label, opts) {
     const html = fs.readFileSync(path.resolve(__dirname, '..', 'fnb100-mod15-alphacat.html'), 'utf8');
     ok('single file: no external src/href/import/url()', !/(src|href)\s*=\s*["'](https?:)?\/\//i.test(html) && !/@import|url\(\s*["']?https?:/i.test(html));
     ok('privacy: no email address or mailto link in the game', !/[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[a-z]{2,}|mailto:/i.test(html));
-  ok('art: inline SVG only, no <img>, no outside image links, no audio', !/<img|AudioContext/i.test(html) && !/href="https?:/i.test(html) && /<svg class="sprite"/.test(html));
+  ok('art: inline SVG plus embedded images only (no outside image links), no audio', !/AudioContext/i.test(html) && !/(href|src)="https?:/i.test(html) && !/<img[^>]*src="(?!\$\{MANGO_FACE\}|data:)/i.test(html) && /<svg class="sprite"/.test(html));
     const us = await page.evaluate(() => getComputedStyle(document.body).userSelect);
     ok('no text highlighting: user-select none on body', us === 'none');
     // every line in the lines table is 15 words or fewer

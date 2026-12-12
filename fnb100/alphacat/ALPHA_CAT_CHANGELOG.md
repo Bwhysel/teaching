@@ -2,6 +2,15 @@
 
 Newest first. Each entry says what changed, why, and who decided it.
 
+## Dec 12, 2026: Mango's loan meter and Brett's Mango art
+
+| Change | Why |
+|---|---|
+| "Mango's shelf" (four gold rectangles) is now a **Mango's loan** meter: "+$40 this level", a bar filling toward $280, and "$120 of $280 raised for Mango's bodega." At $280: "Mango's loan is funded!" | Brett: the shelf was "just rectangles," and students would not get it. The meter shows the story's goal directly |
+| Mango's lines now say "Mango's loan gets closer" / "gets no closer" instead of the shelf | Matches the meter |
+| Mango's face in every speech box is now Brett's own Mango artwork (the face from the FNB 230 Mango's Millions icon), embedded in the file | Higher quality than the drawn version. Max and Ms. Chen are still drawn; no Max artwork was found in the repos or this conversation |
+| Removed stray screenshot files that had been committed by mistake | Housekeeping |
+
 ## Dec 12, 2026: pre-play-through checks (Claude)
 
 | Change or check | Result |

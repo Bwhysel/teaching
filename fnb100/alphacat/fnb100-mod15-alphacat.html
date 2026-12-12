@@ -113,9 +113,12 @@ table.sheet td button.err { color: var(--red); font-weight: 700; }
 .label { border: 2px solid var(--ink); border-radius: 999px; padding: 4px 12px; font-weight: 800; background: var(--card); }
 .label.good { background: #dcefdc; } .label.poor { background: #f6d9d6; }
 .pointsbig { font-size: 30px; font-weight: 900; font-variant-numeric: tabular-nums; }
-.shelf { display: flex; gap: 6px; align-items: flex-end; }
-.shelf .blk { width: 44px; height: 30px; border: 2px solid var(--ink); border-radius: 4px; background: #fff; }
-.shelf .blk.full { background: var(--gold); }
+.loan { border: 2px solid var(--ink); border-radius: 12px; background: var(--card); padding: 8px 10px; }
+.loan .top { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; font-weight: 800; }
+.loan .add { font-variant-numeric: tabular-nums; color: var(--green); } .loan .add.zero { color: var(--muted, #6b625b); }
+.loan .track { position: relative; height: 16px; margin: 6px 0 4px; border: 2px solid var(--ink); border-radius: 999px; background: #fff; overflow: hidden; }
+.loan .fill { position: absolute; inset: 0 auto 0 0; background: var(--gold); border-right: 2px solid var(--ink); transition: width .6s ease-out; }
+.loan .sub { font-size: 14px; }
 table.cmp { border-collapse: collapse; width: 100%; font-variant-numeric: tabular-nums; }
 table.cmp th, table.cmp td { border-bottom: 1px solid var(--line); padding: 6px 4px; text-align: right; font-size: 15px; }
 table.cmp th:first-child, table.cmp td:first-child { text-align: left; }
@@ -188,8 +191,7 @@ body:not(.kb) [tabindex="-1"]:focus { outline: none; }
 .moves li { margin: 4px 0; }
 .moves li.got::marker { color: var(--green); font-weight: 900; }
 .pointsbig { display: inline-block; transform-origin: left center; } .pointsbig.pop { animation: pop .45s ease-out both; }
-.shelf .blk.full { animation: pop .35s ease-out both; }
-.shelf .blk.full:nth-child(2) { animation-delay: .12s; } .shelf .blk.full:nth-child(3) { animation-delay: .24s; } .shelf .blk.full:nth-child(4) { animation-delay: .36s; }
+
 .confetti { position: fixed; top: -20px; width: 10px; height: 16px; z-index: 30; pointer-events: none; animation: fall 2.2s linear forwards; }
 @keyframes pulse { 50% { transform: scale(1.18); } }
 @keyframes pop { 0% { transform: scale(.4); opacity: 0; } 70% { transform: scale(1.12); opacity: 1; } 100% { transform: scale(1); } }
@@ -213,6 +215,7 @@ body:not(.kb) [tabindex="-1"]:focus { outline: none; }
 .ptswrap .speed { position: absolute; left: -10px; top: -8px; width: 92px; height: 56px; pointer-events: none; opacity: 0; }
 .ptswrap.burst .speed { animation: speed .7s ease-out both; }
 @keyframes speed { 0% { opacity: 0; transform: scale(.6); } 30% { opacity: .9; } 100% { opacity: 0; transform: scale(1.15); } }
+.say .av.photo { object-fit: cover; background: #1b2140; }
 .say.max .av, .say.text .av { background: #e7e0f4; } .say.chen .av { background: #d6ecea; }
 .say.chen .who { color: var(--teal); }
 .lvhead { display: flex; align-items: center; gap: 12px; }
@@ -308,7 +311,7 @@ body:not(.kb) [tabindex="-1"]:focus { outline: none; }
       <div class="why" id="rWhy" hidden></div>
     </div>
     <div class="say mango"><div class="who">Mango</div><p id="rMango"></p></div>
-    <div><div class="muted">Mango's shelf</div><div class="shelf" id="rShelf" aria-label=""></div></div>
+    <div class="loan" id="rLoan"><div class="top"><span>Mango's loan</span><span class="add" id="rLoanAdd"></span></div><div class="track" aria-hidden="true"><div class="fill" id="rLoanFill"></div></div><div class="sub" id="rLoanSub"></div></div>
     <button class="ghost" id="btnSeeDeals" aria-expanded="false" aria-controls="rDeals"></button>
     <div id="rDeals" hidden></div>
     <div class="row" id="rActions"></div>
@@ -406,7 +409,6 @@ const GAME_C = {
   TOL_ABS_PP: 0.1,        // ...or 0.1 percentage point (percent answers), whichever is wider
   TOL_ABS_MONEY: 0.5,     // ...or 50 cents (dollar answers), whichever is wider
   TOL_ABS_NUM: 0.01,      // ...or 0.01 (plain-number answers such as years or a ratio), whichever is wider
-  SHELF_BLOCKS: 4,
   RESULT_HOLD_MS: 900,    // result buttons wait this long, so fast taps cannot skip the result
   STORE_KEY: 'alphacat-save' // keep this name after release; change SAVE_V and add a migration instead
 
@@ -555,11 +557,11 @@ const LEVEL_1 = (() => {
       poorPass: ["Max's shortcut: overconfidence.", 'Max is sure without checking. Checking every deal finds the good one.']
     },
     mango: {
-      good: "Good pick. Members earn more, and Mango's shelf fills.",
+      good: "Good pick. Members earn more, and Mango's loan gets closer.",
       goodPass: "No deal beat the index fund. Members' savings stay safe.",
       goodNumWrong: 'Right pick, but the credit union needs your number. No points this time.',
       missedBest: d => `Deal ${d} earned more per year. Members missed that money.`,
-      belowBench: 'The index fund would have earned more. The shelf stays empty.',
+      belowBench: "The index fund would have earned more. Mango's loan gets no closer.",
       missedPass: d => `Deal ${d} beat the index fund. Members missed that money.`
     }
   };
@@ -2416,9 +2418,12 @@ function showLevel() {
 /* =====================================================================
    RESULT
    ===================================================================== */
-function shelfHTML(points) {
-  const full = Math.round(points / C.POINTS * C.SHELF_BLOCKS);
-  return { html: Array.from({ length: C.SHELF_BLOCKS }, (_, i) => `<span class="blk ${i < full ? 'full' : ''}"></span>`).join(''), full };
+// Mango's loan meter: total points so far toward the $280 the credit union needs to fund Mango's bodega loan.
+function renderLoan(points) {
+  const tot = ptsNow(), pct = Math.min(1, tot / C.BAR);
+  $('rLoanAdd').textContent = `+${money(points)} this level`; $('rLoanAdd').classList.toggle('zero', !points); $('rLoan').dataset.add = points;
+  $('rLoanFill').style.width = (pct * 100).toFixed(1) + '%'; $('rLoanFill').hidden = !tot;
+  $('rLoanSub').textContent = tot >= C.BAR ? `${money(tot)} raised. Mango's loan is funded!` : `${money(tot)} of ${money(C.BAR)} raised for Mango's bodega.`;
 }
 let holdT = null;
 function showResult() {
@@ -2434,7 +2439,7 @@ function showResult() {
   $('rWhy').innerHTML = `<b>${esc(L.why[r.cs][0])}</b><span>${esc(L.why[r.cs][1])}</span>`;
   $('rWhy').hidden = true; $('btnWhy').setAttribute('aria-expanded', 'false');
   $('rMango').textContent = (r.numOk ? '' : L.wrong2 + ' ') + mangoLine(RD, r.pick, r.numOk);
-  const sh = shelfHTML(r.points); $('rShelf').innerHTML = sh.html; $('rShelf').setAttribute('aria-label', `Shelf: ${sh.full} of ${C.SHELF_BLOCKS} blocks full`);
+  renderLoan(r.points);
   const tb = LVL.table(RD), td = cells => cells.map(c => `<td>${esc(c)}</td>`).join('');
   $('rDeals').innerHTML = '<table class="cmp"><thead><tr>' + tb.head.map(h => `<th>${esc(h)}</th>`).join('') + '</tr></thead><tbody>' +
     tb.rows.map((row, i) => `<tr class="${i === RD.best ? 'best' : ''}">${td(row)}</tr>`).join('') +
@@ -2658,6 +2663,8 @@ function testBar() {
   $('tLose').onclick = () => testEnding('lose');
 }
 // Portraits in every speech box: Mango (from the suite's shared art), Max, Ms. Chen.
+// Mango's face: Brett's own Mango artwork (from the FNB 230 Mango's Millions icon), embedded so the file works offline.
+const MANGO_FACE = 'data:image/webp;base64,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';
 const AV = { mango: ['14 8 92 90', 'i-mango', ' width="120" height="130"'], max: ['0 0 100 100', 'i-max', ''], text: ['0 0 100 100', 'i-max', ''], chen: ['0 0 100 100', 'i-chen', ''] };
 // Manga-style reaction on a speech box's face: 'sparkle', 'sweat' or none.
 const FX = {
@@ -2673,7 +2680,8 @@ function addAvatars() {
   document.querySelectorAll('.say').forEach(b => {
     const k = Object.keys(AV).find(c => b.classList.contains(c)); if (!k || b.querySelector('.av')) return;
     const [vb, id, wh] = AV[k];
-    b.insertAdjacentHTML('afterbegin', `<svg class="av" viewBox="${vb}" aria-hidden="true" focusable="false"><use href="#${id}"${wh}/></svg>`); b.classList.add('av-on');
+    b.insertAdjacentHTML('afterbegin', k === 'mango' ? `<img class="av photo" src="${MANGO_FACE}" alt="" width="48" height="48">`
+      : `<svg class="av" viewBox="${vb}" aria-hidden="true" focusable="false"><use href="#${id}"${wh}/></svg>`); b.classList.add('av-on');
   });
 }
 const miniIcon = id => `<svg class="mini" viewBox="0 0 64 64" aria-hidden="true" focusable="false"><use href="#i-l${id}"/></svg>`;
