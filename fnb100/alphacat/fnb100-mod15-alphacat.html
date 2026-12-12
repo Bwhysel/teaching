@@ -982,7 +982,8 @@ const LEVEL_6 = (() => {
    LEVEL 7: Money transfer shop, the Bronx (Module 7: real rate)
    ===================================================================== */
 const LEVEL_7 = (() => {
-  const K = { NY_RATE: 0.045, NY_INFL: 0.03, GAP: 0.005, INVEST_MARGIN: 0.005, PASS_MARGIN: 0.003, PASS_SHARE: 0.25 };
+  const K = { NY_RATE: 0.045, NY_INFL: 0.03, GAP: 0.005, INVEST_MARGIN: 0.005, PASS_MARGIN: 0.003, PASS_SHARE: 0.25,
+    TOL_REL: 0, TOL_ABS_PP: 0.02, SHORTCUT_MISS: 0.0004 }; // exact formula only: 'rate - inflation' always misses by 0.04+ point
   const real = d => (1 + d.rate) / (1 + d.infl) - 1;
   K.BENCH = (1 + K.NY_RATE) / (1 + K.NY_INFL) - 1;
   const L = {
@@ -1052,7 +1053,7 @@ const LEVEL_7 = (() => {
       score: real,
       gapOk: (a, b, sa, sb) => sa - sb >= K.GAP,
       maxPick: d => argBy(d, x => +x.rate.toFixed(4)),
-      extraOk: d => d.every(x => x.rate >= 0.02 && x.rate <= 0.16)
+      extraOk: d => d.every(x => x.rate >= 0.02 && x.rate <= 0.16 && Math.abs(x.rate - x.infl - real(x)) >= K.SHORTCUT_MISS)
     }),
     head: { A1: 'Town', B1: 'Rate', C1: 'Infl' },
     facts: d => [String(+d.rate.toFixed(3)), String(+d.infl.toFixed(3))],
