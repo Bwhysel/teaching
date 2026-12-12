@@ -6,7 +6,7 @@ Newest first. Each entry says what changed, why, and who decided it.
 
 | Change | Why |
 |---|---|
-| Help line on the title screen and the halfway break: "Stuck, or something broke? Message your professor in Brightspace. Your progress is saved." The ending and results say "Questions about your result? Message your professor in Brightspace." | Students had no way to know how to reach you. It names no person or email, since students may share the page |
+| Help line on the title screen: "Stuck, or something broke? Email your professor: [your BMCC email]. Your progress is saved." The ending and results say "Questions about your result? Email your professor: [email]." The address is a tap-to-email link with the subject "Alpha Cat help" | Students had no way to reach you. Brett chose email over Brightspace messages (Dec 12) |
 | Name box on the title screen (optional). Mango says "Hi, [first name]!" on Level 1, the halfway break and Ms. Chen's verdict use it, and Max uses it at stop 13. It fills the results name box too | Being seen. The name stays on the student's own phone |
 | Halfway break on Level 8's intro: Mango naps (z's) and says "Stretch and drink some water. Your progress is saved." | Many students play between jobs and classes during finals |
 | "Many students find this level hard. Take your time." on Levels 8, 10, 12 and 14 [DEFAULT choice of levels] | Normalizing struggle helps students who doubt they belong (Walton & Cohen, 2011) |

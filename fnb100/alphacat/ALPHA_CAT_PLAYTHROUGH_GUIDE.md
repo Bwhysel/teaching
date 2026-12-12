@@ -25,7 +25,7 @@ Generated from the game file on Dec 12, 2026, so the lines below match what stud
 - [ ] Three unverified facts: Level 6 loan terms, Level 9 Fed rule and move sizes, Level 11 muni tax
 - [ ] The ending, the money-move list, the reflection, and the results screen students submit
 - [ ] Type a name on the title screen: Mango greets you on Level 1, again at the Level 8 break, and Ms. Chen uses it at the end
-- [ ] The help line wording ("Message your professor in Brightspace"): is that where you want students to reach you?
+- [ ] The help line: tap your email on the title and results screens and check it opens a message with the subject "Alpha Cat help"
 - [ ] The halfway nap (Level 8) and the "hard level" notes (Levels 8, 10, 12, 14)
 - [ ] If you can, play once more and lose on purpose (the test copy's "Lose ending" button is faster) to see the kinder loss screen
 - [ ] Go or no-go for the student copy (now Level 1 only)
