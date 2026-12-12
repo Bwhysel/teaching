@@ -653,7 +653,7 @@ async function screenChecks(page, label, opts) {
     const html = fs.readFileSync(path.resolve(__dirname, '..', 'fnb100-mod15-alphacat.html'), 'utf8');
     ok('single file: no external src/href/import/url()', !/(src|href)\s*=\s*["'](https?:)?\/\//i.test(html) && !/@import|url\(\s*["']?https?:/i.test(html));
     ok('privacy: no email address or mailto link in the game', !/[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[a-z]{2,}|mailto:/i.test(html));
-  ok('art: inline SVG plus embedded images only (no outside image links), no audio', !/AudioContext/i.test(html) && !/(href|src)="https?:/i.test(html) && !/<img[^>]*src="(?!\$\{MANGO_FACE\}|data:)/i.test(html) && /<svg class="sprite"/.test(html));
+  ok('art: inline SVG plus embedded images only (no outside image links), no audio', !/AudioContext/i.test(html) && !/(href|src)="https?:/i.test(html) && !/<img[^>]*src="(?!\$\{FACES|data:)/i.test(html) && /<svg class="sprite"/.test(html));
     const us = await page.evaluate(() => getComputedStyle(document.body).userSelect);
     ok('no text highlighting: user-select none on body', us === 'none');
     // every line in the lines table is 15 words or fewer

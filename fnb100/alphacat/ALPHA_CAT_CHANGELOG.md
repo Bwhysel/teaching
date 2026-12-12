@@ -2,6 +2,15 @@
 
 Newest first. Each entry says what changed, why, and who decided it.
 
+## Dec 12, 2026: Brett's Copilot characters restored
+
+| Change | Why |
+|---|---|
+| Mango, Max and Ms. Chen now use Brett's own Copilot character art from the Dec 8 build (recovered from that version of the page), embedded in the file | Brett remembered making better images; they had been left out when the game was rebuilt |
+| Faces change with the moment. Mango: smug by default, proud after points, startled after a right pick with a wrong number, unimpressed after a poor pick. Max: smug, startled when the feed was wrong, defeated in the stop-13 text if you are ahead. Ms. Chen: neutral, gesturing on the win ending | The art came with these moods |
+| The title and ending scenes use the Copilot Mango | Matches the faces |
+| Replaced the FNB 230 Mango face added earlier today; removed the code-drawn Mango, Max and Ms. Chen | One consistent set |
+
 ## Dec 12, 2026: Mango's loan meter and Brett's Mango art
 
 | Change | Why |

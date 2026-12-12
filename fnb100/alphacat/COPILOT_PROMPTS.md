@@ -1,5 +1,7 @@
 # Alpha Cat: Copilot image prompts (updated Dec 12, 2026: slightly manga)
 
+> **Note (Dec 12):** the game now uses Brett's Dec 8 Copilot set (Mango in four moods, Max in three, Ms. Chen in two). These prompts are only needed for extra images, such as a napping Mango.
+
 Goal: one matching set of faces for Alpha Cat: Mango, Max and Ms. Chen, plus three Mango moods. The style is slightly manga, with its own Mango (a bodega cat, not the suited FNB 230 Mango). The game shows each face in a small circle, about thumbnail size.
 
 ## How to use
