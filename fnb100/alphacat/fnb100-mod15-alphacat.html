@@ -152,6 +152,41 @@ table.lvls td.nb { color: var(--ink2); }
 .calc { font-family: ui-monospace, 'SF Mono', Menlo, Consolas, monospace; font-size: 15px; background: var(--soft); border-radius: 6px; padding: 6px 8px; }
 .toast { position: fixed; left: 50%; bottom: 18px; transform: translateX(-50%); background: var(--ink); color: #fff; padding: 10px 14px; border-radius: 8px; font-weight: 700; font-size: 15px; z-index: 30; max-width: 90%; text-align: center; display: none; }
 .toast.on { display: block; }
+/* The Alpha Line: the subway route across the 14 stops */
+.aline { margin: 2px 0 4px; }
+.aline .track { position: relative; display: flex; justify-content: space-between; align-items: center; padding: 8px 4px; }
+.aline .track:before { content: ''; position: absolute; left: 10px; right: 10px; top: 50%; height: 5px; margin-top: -2.5px; background: var(--orange); border-radius: 3px; }
+.aline .st { position: relative; z-index: 1; width: 18px; height: 18px; border-radius: 50%; background: var(--card); border: 3px solid var(--orange);
+  color: #fff; font-size: 10px; font-weight: 900; line-height: 12px; text-align: center; }
+.aline .st.right { background: var(--green); border-color: var(--green); }
+.aline .st.wrong { background: var(--red); border-color: var(--red); }
+.aline .st.now { width: 24px; height: 24px; background: var(--gold); border-color: var(--ink); animation: pulse 1.6s ease-in-out infinite; }
+.aline .cap { display: flex; justify-content: space-between; gap: 6px; font-size: 13px; color: var(--ink2); font-weight: 700; }
+.aline .cap b { color: var(--ink); }
+.say.mango .who::after { content: " 😺"; }
+.say.text { background: #f1ecfa; border-color: var(--purple); border-radius: 16px 16px 16px 4px; }
+.say.text .who { color: var(--purple); }
+/* Ms. Chen's board on the ending screen */
+.board { border: 2px solid var(--ink); border-radius: 10px; background: var(--card); padding: 10px 12px; }
+.board h3 { margin: 0 0 6px; font-size: 16px; }
+.board table { border-collapse: collapse; width: 100%; font-size: 14px; }
+.board th, .board td { padding: 3px 4px; border-bottom: 1px solid var(--line); text-align: left; }
+.board td.m { text-align: center; font-weight: 900; width: 64px; }
+.board td.ok { color: var(--green); } .board td.no { color: var(--red); }
+.board tbody tr { animation: rowin .35s ease-out both; }
+.board .sum { margin: 8px 0 0; font-weight: 700; }
+.moves { margin: 6px 0 0; padding-left: 22px; }
+.moves li { margin: 4px 0; }
+.moves li.got::marker { color: var(--green); font-weight: 900; }
+.pointsbig.pop { animation: pop .45s ease-out both; }
+.shelf .blk.full { animation: pop .35s ease-out both; }
+.shelf .blk.full:nth-child(2) { animation-delay: .12s; } .shelf .blk.full:nth-child(3) { animation-delay: .24s; } .shelf .blk.full:nth-child(4) { animation-delay: .36s; }
+.confetti { position: fixed; top: -20px; width: 10px; height: 16px; z-index: 30; pointer-events: none; animation: fall 2.2s linear forwards; }
+@keyframes pulse { 50% { transform: scale(1.18); } }
+@keyframes pop { 0% { transform: scale(.4); opacity: 0; } 70% { transform: scale(1.12); opacity: 1; } 100% { transform: scale(1); } }
+@keyframes rowin { from { opacity: 0; transform: translateX(-10px); } to { opacity: 1; transform: none; } }
+@keyframes fall { to { transform: translateY(110vh) rotate(540deg); } }
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
 .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 </style>
 </head>
@@ -161,6 +196,7 @@ table.lvls td.nb { color: var(--ink2); }
 <section class="screen" id="title" aria-labelledby="tH">
   <div class="page">
     <h1 id="tH" tabindex="-1">Alpha Cat</h1>
+    <div class="aline" id="titleLine"></div>
     <p class="story" id="story1"></p>
     <p class="story" id="story2"></p>
     <p class="muted" id="mangoHelp"></p>
@@ -173,7 +209,9 @@ table.lvls td.nb { color: var(--ink2); }
 <!-- INTRO -->
 <section class="screen" id="intro" aria-labelledby="iH">
   <div class="page">
+    <div class="aline" id="introLine"></div>
     <h2 id="iH" tabindex="-1"></h2>
+    <div class="say text" id="maxTextBox" hidden><div class="who">Text from Max</div><p id="maxText"></p></div>
     <div class="say mango"><div class="who">Mango</div><p id="introMango"></p><p id="introMango2"></p></div>
     <div class="say max" id="introMaxBox" hidden><div class="who">Max</div><p id="introMax"></p></div>
     <div class="row"><button class="btn primary big" id="btnIntroNext">Next</button></div>
@@ -268,6 +306,9 @@ table.lvls td.nb { color: var(--ink2); }
     <div class="preview-tag" id="endTag" hidden>PREVIEW: ending screen</div>
     <h2 id="eH" tabindex="-1"></h2>
     <p id="e1"></p><p id="e2"></p><p class="muted" id="e3"></p>
+    <div class="board" id="board" hidden></div>
+    <button class="ghost" id="btnMoves" aria-expanded="false" aria-controls="moves">See your 14 money moves</button>
+    <ol class="moves" id="moves" hidden></ol>
     <div class="row"><button class="btn primary big" id="btnEndNext">See my results</button></div>
   </div>
 </section>
@@ -360,6 +401,23 @@ const GAME_L = {
   shotSteps: [['iPhone:', 'press the side button and volume up together.'], ['Android:', 'press power and volume down together.'],
               ['Windows:', 'press Windows + Shift + S.'], ['Mac:', 'press Shift + Command + 4.'], ['Chromebook:', 'press Ctrl + Show windows.']],
   comment: { 40: 'You found the best choice and proved it.', 30: 'Right choice, with help from Mango.', 0: 'This level did not earn points.' },
+  routeLine: '14 stops. Five boroughs. One job.',
+  routeHome: "Mango's", routeEnd: 'Ms. Chen',
+  stopCap: (n, left) => `Stop ${n} of 14 · ${left} to go`,
+  // Max texts at three milestones; the claims match Max's real record in the student's rounds.
+  MAX_TEXT_AT: [5, 9, 13],
+  maxText: (at, you, max) => at === 5
+    ? (max >= 2 ? `My gut picked right ${max} of 4. No spreadsheet needed.` : max === 1 ? 'My gut got 1 of 4. The other 3 were bad luck.' : 'My gut missed all 4. Bad luck. Pure bad luck.')
+    : at === 9
+      ? (you > max ? "You're ahead? Lucky. My gut is due for a streak." : 'Still ahead of you. Bold beats careful, every time.')
+      : (you > max ? 'Ms. Chen loves confidence. I am wearing my lucky tie.' : 'Two stops left. I already bought a suit for day one.'),
+  boardH: "Ms. Chen's board",
+  boardHead: ['Stop', 'You', 'Max'],
+  boardSum: (you, max) => `You: ${you} of 14 right. Max's shortcut: ${max} of 14.`,
+  boardLesson: max => max > 0 ? 'Max was right only by luck. Results can be luck. Decisions are not.' : 'Max never got lucky. Shortcuts skip the math every time.',
+  movesBtn: 'See your 14 money moves', movesHide: 'Hide the money moves',
+  endWise: { win: "Ms. Chen: 'Keep checking the math. That is the whole job.'", lose: "Ms. Chen: 'My bar is high because I know you can reach it.'" },
+  maxRow: (m, n) => `${m} of ${n} right`,
   endWin: ['You got the job', "Ms. Chen: 'You checked every deal. The job is yours.'", "Mango's bodega gets its loan. The shelves are full."],
   endLose: ['Not this time', "Ms. Chen: 'Not this time. Too many picks missed.'", "Max gets the job. Mango's bodega still needs a loan."]
 };
@@ -393,6 +451,7 @@ const LEVEL_1 = (() => {
   const L = {
     introMango: 'If you pass, your money goes into an index fund.',
     introMango2: 'It earns 8% a year. A deal must beat that to be worth it.',
+    move: 'Compare returns as yearly rates, and against what you could earn anyway.',
     introMax: 'My return is 90% a year. Trust me.',
     lead: 'Invest in the best deal, or pass and earn 8% in an index fund.',
     passBtn: 'Pass: index fund, 8%',
@@ -581,6 +640,7 @@ const LEVEL_2 = (() => {
   const L = {
     introMango: 'Catering firms bill offices and get paid 30 days later.',
     introMango2: 'The bank will lend to one firm, or to none.',
+    move: 'Profit is not cash. Check cash flow before you lend.',
     introMax: 'Lend to the biggest profit. Profit pays the bills.',
     lead: 'Each firm owes $6,000 in cash next month. Lend to the strongest cash flow.',
     dealWhat: 'Operating cash flow: cash the business actually brought in from running it.',
@@ -671,6 +731,7 @@ const LEVEL_3 = (() => {
   const L = {
     introMango: 'A shop wants a loan. Its ROE trails similar shops.',
     introMango2: 'Find the one lever that drags ROE down. Compare each to the industry.',
+    move: 'Find the one weak lever before you try to fix ROE.',
     introMax: 'Margins are always the problem. Everyone knows that.',
     lead: 'Which lever explains the low ROE? Compare each one to the industry average.',
     dealWhat: 'ROE has three levers: profit margin, asset turnover and equity multiplier.',
@@ -748,7 +809,7 @@ const LEVEL_3 = (() => {
     rowName: i => ['Margin', 'Turns', 'Mult'][i],
     value: d => d.val,
     gen,
-    head: { A1: 'Lever', B1: 'Top', C1: 'Bottom', D1: 'Avg' },
+    head: { A1: 'Lever', B1: 'Number 1', C1: 'Number 2', D1: 'Avg' },
     facts: d => [String(d.top), String(d.bottom), String(d.avg)],
     card: d => {
       const names = [['Net income', 'Sales'], ['Sales', 'Assets'], ['Assets', 'Equity']][d.lever];
@@ -773,6 +834,7 @@ const LEVEL_4 = (() => {
   const L = {
     introMango: 'A customer won a settlement. There are three ways to be paid.',
     introMango2: 'The bank uses a 6% yearly rate.',
+    move: 'Money later is worth less. Compare payouts in today’s dollars.',
     introMax: 'Take the biggest check. A bigger number is a bigger number.',
     lead: 'Pick the payout worth the most today, at 6% a year.',
     dealWhat: 'Present value: what a future payment is worth today.',
@@ -845,6 +907,7 @@ const LEVEL_5 = (() => {
   const L = {
     introMango: 'A customer needs $10,000 for a down payment.',
     introMango2: 'Three savings plans. The sooner the goal, the sooner the apartment.',
+    move: 'Time to a goal depends on the deposit and the rate together.',
     introMax: 'Highest rate gets there first. Obviously.',
     lead: 'Pick the plan that reaches $10,000 soonest.',
     dealWhat: 'Each plan: one deposit today, growing at a yearly rate.',
@@ -916,6 +979,7 @@ const LEVEL_6 = (() => {
   const L = {
     introMango: 'A student must borrow $10,000. Three private lenders made offers.',
     introMango2: 'Each offer has its own rate and length.',
+    move: 'A lower payment can cost more. Compare total interest.',
     introMax: 'Smallest payment wins. Future you can worry later.',
     lead: 'Pick the loan with the least total interest.',
     dealWhat: 'Each offer: a yearly rate and a number of monthly payments.',
@@ -989,6 +1053,7 @@ const LEVEL_7 = (() => {
   const L = {
     introMango: 'A customer saves for a parent who will retire back home.',
     introMango2: 'The money will be saved and spent there.',
+    move: 'A rate means little without inflation. Compare real rates.',
     introMax: 'Pick the biggest rate. Inflation is just a word.',
     lead: 'Pick the account that grows buying power most, or Pass and save in New York.',
     dealWhat: 'Real rate: how fast savings grow after rising prices.',
@@ -1077,6 +1142,7 @@ const LEVEL_8 = (() => {
   const L = {
     introMango: 'A saver has two years. Lock in a 2-year CD, or roll over 1-year CDs.',
     introMango2: "Max forecasts next year's 1-year rate. Suppose Max is right.",
+    move: 'Lock in or roll over? Compare the forecast with the forward rate.',
     introMax: 'Rates are going up. Rolling over is obviously better.',
     lead: "Lock in, or roll over? Suppose Max's forecast comes true.",
     dealWhat: 'Forward rate: the year 2 rate that makes both choices equal.',
@@ -1169,6 +1235,7 @@ const LEVEL_9 = (() => {
   const L = {
     introMango: 'Mango needs a 2-year loan for new coolers. Interest only, paid yearly.',
     introMango2: 'Fixed stays put. Variable follows the Fed in year 2.',
+    move: "Read inflation and jobs to predict the Fed's next move.",
     introMax: 'Prices are up? Rates will soar. Always lock in fixed.',
     lead: 'Predict the Fed from the data. Then pick the cheaper loan for Mango.',
     dealWhat: 'Fed rule: inflation high and jobs plenty, raise. Inflation low and jobs scarce, cut.',
@@ -1263,6 +1330,7 @@ const LEVEL_10 = (() => {
   const L = {
     introMango: 'Three bonds for sale. Each pays coupons twice a year, $1,000 at the end.',
     introMango2: 'The market yield is 6%. Value each bond, then compare to its price.',
+    move: 'A bond is worth its coupons and par, discounted. Compare that with its price.',
     introMax: 'Biggest coupon, biggest bond. Buy it.',
     lead: 'Buy the bond priced furthest below its value, or Pass if all cost too much.',
     dealWhat: 'Bond value: coupons and $1,000 par, brought back to today at 6%.',
@@ -1352,6 +1420,7 @@ const LEVEL_11 = (() => {
   const L = {
     introMango: 'A city worker in the 32% tax bracket wants to buy a bond.',
     introMango2: 'Muni bonds skip federal tax. Taxable bonds do not.',
+    move: 'Compare a muni with taxable bonds using the tax-equivalent yield.',
     introMax: 'Highest yield wins. Taxes are somebody else’s problem.',
     lead: 'Compare every bond on a pre-tax basis. Buy the best, or Pass.',
     dealWhat: "Tax-equivalent yield: the taxable yield that matches a muni's tax-free yield.",
@@ -1452,6 +1521,7 @@ const LEVEL_12 = (() => {
   const L = {
     introMango: 'Three stocks. Each pays a dividend that grows every year.',
     introMango2: 'Investors want 9% a year. Value each stock, then compare to its price.',
+    move: "A stock's value comes from future dividends. Compare value with price.",
     introMax: 'Fast growth or a fat dividend. Price never matters for winners.',
     lead: 'Buy the stock priced furthest below its value, or Pass if all cost too much.',
     dealWhat: 'Constant growth: the dividend grows at the same rate every year.',
@@ -1539,6 +1609,7 @@ const LEVEL_13 = (() => {
   const L = {
     introMango: 'A family is picking a savings mix at the kitchen table.',
     introMango2: "They say: 'We want the least risk for each point of return.'",
+    move: 'Choose the least risk for each point of return.',
     introMax: 'Highest return wins. Risk is for people who lose.',
     lead: 'Pick the mix with the least risk per point of return.',
     dealWhat: 'Coefficient of variation: a way to compare risk to return.',
@@ -1611,6 +1682,7 @@ const LEVEL_14 = (() => {
   const L = {
     introMango: 'The investment club has money for one stock.',
     introMango2: 'Risk-free pays 4%. The market pays 6% more for average risk.',
+    move: 'Buy only what beats the return its beta requires.',
     introMax: 'Highest expected return. Beta is just a Greek letter.',
     lead: 'Buy the stock furthest above the security market line, or Pass.',
     dealWhat: 'Security market line: the return each level of beta should earn.',
@@ -2245,7 +2317,7 @@ function check() {
 function finish(ok) {
   const lv = S.lv;
   S.recs[S.cur] = { level: LVL.id, pick: lv.pick, numOk: ok, points: scoreFor(RD, lv.pick, ok, S.hintUsed), hint: S.hintUsed, replay: lv.attempt > 1,
-            correct: isCorrectPick(RD, lv.pick), cs: caseFor(RD, lv.pick, ok), seed: lv.seed };
+            correct: isCorrectPick(RD, lv.pick), cs: caseFor(RD, lv.pick, ok), seed: lv.seed, maxRight: isCorrectPick(RD, RD.hi) };
   lv.phase = 'done'; save(); showResult();
 }
 function openHint() {
@@ -2281,7 +2353,7 @@ function showResult() {
   const r = REC(), good = r.correct;
   $('rH').textContent = `Level ${LVL.id} result`; $('btnSeeDeals').textContent = L.seeAll;
   $('rLabels').innerHTML = `<span class="label ${good ? 'good' : 'poor'}">Pick: ${good ? 'good' : 'poor'}</span><span class="label ${r.numOk ? 'good' : 'poor'}">Number: ${r.numOk ? 'correct' : 'not correct'}</span>`;
-  $('rPoints').textContent = money(r.points);
+  $('rPoints').textContent = money(r.points); $('rPoints').classList.remove('pop'); void $('rPoints').offsetWidth; if (r.points > 0) $('rPoints').classList.add('pop');
   $('rMax').textContent = L.max[r.cs];
   $('rWhy').innerHTML = `<b>${esc(L.why[r.cs][0])}</b><span>${esc(L.why[r.cs][1])}</span>`;
   $('rWhy').hidden = true; $('btnWhy').setAttribute('aria-expanded', 'false');
@@ -2335,7 +2407,13 @@ $('btnReflDone').onclick = () => { if (sentences($('reflText').value) < 2) retur
 // The ending depends only on total points against the hiring bar.
 const endingKind = () => ptsNow() >= C.BAR ? 'win' : 'lose';
 function setEnding(v) { const e = v === 'win' ? L.endWin : L.endLose; $('eH').textContent = e[0]; $('e1').textContent = e[1]; $('e2').textContent = e[2]; }
-function showEnding() { setEnding(endingKind()); show('ending'); }
+function showEnding() {
+  const v = endingKind(); setEnding(v);
+  $('e3').textContent = L.endWise[v];
+  const any = Object.values(S.recs).some(Boolean); $('board').hidden = !any; if (any) $('board').innerHTML = boardHTML();
+  $('moves').innerHTML = movesHTML(); $('moves').hidden = true; $('btnMoves').textContent = L.movesBtn; $('btnMoves').setAttribute('aria-expanded', 'false');
+  show('ending'); if (v === 'win') confetti();
+}
 $('btnEndNext').onclick = () => showResults();
 function renderStars() {
   $('stars').innerHTML = [1, 2, 3, 4, 5].map(n => `<button class="${n <= S.rating ? 'on' : ''}" aria-pressed="${S.rating === n}" aria-label="${n} star${n > 1 ? 's' : ''}" data-n="${n}">${n <= S.rating ? '★' : '☆'}</button>`).join('');
@@ -2359,6 +2437,7 @@ function renderReceipt() {
     <div class="tiles" role="list" aria-label="Levels">${tiles}</div>
     <div class="small">${esc(L.legend)}</div>
     <div class="kv"><span>Ending</span><b>${(PREVIEW || endingKind()) === 'win' ? 'Got the job' : 'Not this time'}</b></div>
+    <div class="kv"><span>Max's shortcut</span><b>${L.maxRow(tally().max, tally().n)}</b></div>
     <div class="kv"><span>Play time</span><b>${fmtTime(S.playMs)}</b></div>
     <div class="kv"><span>Replays used</span><b>${played.filter(r => r.replay).length}</b></div>
     <div class="kv"><span>Rating</span><b id="rcStars">${S.rating ? '★'.repeat(S.rating) + '☆'.repeat(5 - S.rating) : '—'}</b></div>
@@ -2386,7 +2465,43 @@ $('btnStart').onclick = () => {
   if (S.lv) return resume();
   S.introStep = 0; save(); showIntro();
 };
+// The Alpha Line: one dot per level; color and a mark show right or wrong, the gold dot is the next stop.
+function lineHTML(curId) {
+  const dots = LEVELS.map(l => {
+    const r = S.recs[l.id];
+    if (l.id === curId) return `<span class="st now" title="Level ${l.id}"></span>`;
+    if (r) { const ok = r.correct && r.numOk; return `<span class="st ${ok ? 'right' : 'wrong'}">${ok ? '✓' : '✗'}</span>`; }
+    return '<span class="st"></span>';
+  }).join('');
+  const at = LEVELS.findIndex(l => l.id === curId);
+  const mid = curId ? esc(L.stopCap(at + 1, LEVELS.length - at - 1)) : esc(L.routeLine);
+  const done = Object.values(S.recs).filter(Boolean), right = done.filter(r => r.correct && r.numOk).length;
+  const aria = curId ? `Route: stop ${at + 1} of ${LEVELS.length}. ${done.length} stops done, ${right} right.` : `Route: ${LEVELS.length} stops.`;
+  return `<div class="track" role="img" aria-label="${aria}">${dots}</div><div class="cap"><span>${esc(L.routeHome)}</span><b>${mid}</b><span>${esc(L.routeEnd)}</span></div>`;
+}
+const tally = () => { const r = Object.values(S.recs).filter(Boolean); return { you: r.filter(x => x.correct && x.numOk).length, max: r.filter(x => x.maxRight).length, n: r.length }; };
+const REDUCED = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+function confetti() {
+  if (REDUCED) return; const cols = ['#c4520f', '#2f6f3a', '#e2b42c', '#6b4fa0', '#1f7a7a', '#ffe2bd'];
+  for (let i = 0; i < 44; i++) { const d = document.createElement('div'); d.className = 'confetti'; d.style.left = Math.random() * 100 + 'vw';
+    d.style.background = cols[i % cols.length]; d.style.animationDelay = Math.random() * 0.6 + 's'; document.body.appendChild(d); setTimeout(() => d.remove(), 3000); }
+}
+function boardHTML() {
+  const rows = LEVELS.map((l, i) => { const r = S.recs[l.id]; if (!r) return '';
+    const you = r.correct && r.numOk;
+    return `<tr style="animation-delay:${(i * 0.08).toFixed(2)}s"><td>${l.id}. ${esc(l.short)}</td><td class="m ${you ? 'ok' : 'no'}">${you ? '✓' : '✗'}</td><td class="m ${r.maxRight ? 'ok' : 'no'}">${r.maxRight ? '✓' : '✗'}</td></tr>`; }).join('');
+  const t = tally();
+  return `<h3>${esc(L.boardH)}</h3><table><thead><tr>${L.boardHead.map(h => `<th>${esc(h)}</th>`).join('')}</tr></thead><tbody>${rows}</tbody></table>` +
+    `<p class="sum">${esc(L.boardSum(t.you, t.max))}</p><p>${esc(L.boardLesson(t.max))}</p>`;
+}
+function movesHTML() {
+  return LEVELS.map(l => { const r = S.recs[l.id], got = r && r.correct && r.numOk; return `<li class="${got ? 'got' : ''}">${esc(l.L.move)}</li>`; }).join('');
+}
+$('btnMoves').onclick = () => { const m = $('moves'); m.hidden = !m.hidden; $('btnMoves').setAttribute('aria-expanded', String(!m.hidden)); $('btnMoves').textContent = m.hidden ? L.movesBtn : L.movesHide; };
 function showIntro() {
+  $('introLine').innerHTML = lineHTML(LVL.id);
+  const mt = L.MAX_TEXT_AT.includes(LVL.id); $('maxTextBox').hidden = !mt;
+  if (mt) { const t = tally(); $('maxText').textContent = L.maxText(LVL.id, t.you, t.max); }
   $('iH').textContent = `Level ${LVL.id}: ${LVL.title}`;
   $('introMango').textContent = L.introMango; $('introMango2').textContent = L.introMango2; $('introMax').textContent = L.introMax;
   $('introMaxBox').hidden = S.introStep < 1;
@@ -2450,9 +2565,10 @@ function testBar() {
 }
 function boot() {
   if (TEST) testBar();
+  $('titleLine').innerHTML = lineHTML(null);
   $('story1').textContent = L.story1; $('story2').textContent = L.story2; $('mangoHelp').textContent = L.mangoHelp;
   if (PREVIEW) {
-    setEnding(PREVIEW); $('endTag').hidden = false; $('btnEndNext').hidden = true;
+    setEnding(PREVIEW); $('e3').textContent = L.endWise[PREVIEW]; $('moves').innerHTML = movesHTML(); $('endTag').hidden = false; $('btnEndNext').hidden = true;
     show('ending'); return;
   }
   load(); useLevel(S.cur);
