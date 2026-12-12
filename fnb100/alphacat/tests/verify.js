@@ -728,6 +728,33 @@ async function screenChecks(page, label, opts) {
     await page.close();
   }
   {
+    // Delight features: the route strip, Max's texts at three milestones, Ms. Chen's board, the money moves.
+    const page = await newPage(browser, null, '#test', null, true);
+    ok('route: the title shows 14 stops', (await page.$$('#titleLine .st')).length === 14);
+    const seenText = {}, routeOk = [];
+    for (let i = 0; i < 1500 && !(await page.$('#ending.on')); i++) {
+      const st = await page.evaluate(() => ({ id: AC.LVL.id, intro: !!document.querySelector('#intro.on'), txt: !document.getElementById('maxTextBox').hidden,
+        now: [...document.querySelectorAll('#introLine .st')].findIndex(e => e.classList.contains('now')), done: document.querySelectorAll('#introLine .st.right, #introLine .st.wrong').length }));
+      if (st.intro && !(st.id in seenText)) { seenText[st.id] = st.txt; routeOk.push(st.now === st.id - 1 && st.done === st.id - 1); }
+      await page.click('#tSolve'); await page.waitForTimeout(20);
+    }
+    const texted = Object.keys(seenText).filter(k => seenText[k]).map(Number);
+    ok(`Max texts: exactly at Levels 5, 9 and 13 (${texted.join(', ')})`, texted.join() === '5,9,13');
+    ok('route: each intro marks its own stop and every earlier stop as done', routeOk.length === 14 && routeOk.every(Boolean));
+    const bd = await page.textContent('#board');
+    ok("ending: Ms. Chen's board lists all 14 levels with You and Max", (await page.$$('#board tbody tr')).length === 14 && /You: 14 of 14 right/.test(bd));
+    const maxN = await page.evaluate(() => Object.values(AC.getState().recs).filter(r => r.maxRight).length);
+    ok(`ending: the board's Max count matches Max's real picks (${maxN})`, bd.includes(`Max's shortcut: ${maxN} of 14`));
+    await page.click('#btnMoves');
+    ok('ending: 14 money moves, all marked earned', (await page.$$('#moves li')).length === 14 && (await page.$$('#moves li.got')).length === 14);
+    ok('ending: the wise-feedback line shows', /Keep checking the math/.test(await page.textContent('#e3')));
+    await screenChecks(page, 'ending with board');
+    await page.click('#tSolve'); await page.waitForSelector('#results.on');
+    ok("results: the receipt shows Max's record", (await page.textContent('#receipt')).replace(/\s/g, '').includes(`Max'sshortcut${maxN}of14right`));
+    ok('delight: no script errors', page.errs.length === 0, page.errs.join(' | '));
+    await page.close();
+  }
+  {
     // A wrong pick on every level still reaches the results, with $0 points.
     const page = await newPage(browser, null, '#test', null, true);
     for (let i = 0; i < 40 * 14 && !(await page.$("#results.on")); i++) {

@@ -1,0 +1,62 @@
+# Alpha Cat: change record
+
+Newest first. Each entry says what changed, why, and who decided it.
+
+## Dec 12, 2026: delight pass (Claude, with carte blanche from Brett)
+
+Brett asked for something delightful for him and his students, built from his other games, game-design research and college-teaching research. Claude made these changes and kept the old behavior where it wasn't improved.
+
+### New for students
+
+1. **The Alpha Line (route map).** A subway-style strip of 14 stops sits at the top of the title screen and every level intro. Done stops show ✓ (green) or ✗ (red); the next stop is gold and pulses. The caption counts down: "Stop 9 of 14 · 5 to go." It costs no extra taps.
+   *Why:* clear goal and a visible finish line. The goal-gradient effect says effort rises as the finish nears (Nunes & Drèze 2006).
+2. **Max's texts.** Max sends a text at the intros of Levels 5, 9 and 13, the milestones the brief planned and never built. Each text matches Max's real record in the student's own rounds (for example, "My gut picked right 2 of 4"). When Max misses, Max blames luck.
+   *Why:* the rival arc from the brief, and outcome bias ("resulting," Annie Duke) acted out by a character.
+3. **Ms. Chen's board (the Reveal).** The ending screen lists all 14 stops: the student's ✓/✗ next to what Max's shortcut would have scored in the same rounds. Then it gives a tally and one line: "Max was right only by luck. Results can be luck. Decisions are not." Rows slide in one by one.
+   *Why:* the course's central idea (a good result is not a good decision), shown with the student's own data, at the moment the story pays off.
+4. **Your 14 money moves.** A tap on the ending screen opens a one-line, real-life rule for each level, with earned ones marked.
+   *Why:* transfer, so the game ends with something students carry into their own money decisions.
+5. **High standards plus assurance in the ending.** Lose: "Ms. Chen: 'My bar is high because I know you can reach it.'" Win: "Keep checking the math. That is the whole job."
+   *Why:* "wise feedback" (Yeager et al. 2014) raised effort and trust, most of all among students who have reason to distrust school.
+6. **Juice.**
+   - The level points pop in.
+   - Mango's shelf blocks pop in one after another.
+   - Confetti falls on the win ending.
+   - Mango's label shows 😺.
+
+   All motion stops when the device asks for reduced motion.
+7. **Receipt.** A new line shows "Max's shortcut: N of 14 right." The results box is now 624 px tall, still under one phone screen.
+
+### Fixes from simulated student play (Dec 11–12)
+
+| Change | Why |
+|---|---|
+| The ending screen now plays after the reflection (it was preview-only) | Students never saw the story's payoff |
+| Level 4: the answer payout is always 2+ years out; tolerance 0.2% | Half of rounds tested no PV skill; simple discounting got full credit 64% of the time |
+| Level 10: tolerance about $0.50; the answer bond is 5+ years out with a coupon far from 6% | Annual compounding got full credit 100% of the time |
+| Level 12: growth at least 2%; floor 5 cents | Last year's dividend (D0) got full credit 29% of the time |
+| Level 7: exact real-rate formula only (Brett decided) | "Rate − inflation" got full credit 42% of the time |
+| Level 3: sheet headings "Number 1 / Number 2" (Brett decided) | "Top / Bottom" told students the ratio |
+| Sheet: ABS, ROUND, LOG, POWER, MAX, MIN; empty arguments; × ÷ − symbols | Students reach for these; ABS handles Excel's minus sign |
+| Typed answers: decimal comma (12,25), (925.61), typographic minus | International students and Excel's accounting format |
+| Removed free giveaways: opening lines, Level 3 card formulas, four glossary lines, Level 8 lead | They gave away the trap or the paid hint (Brett asked) |
+| Level 9's free Fed rule line matches the real rule | It implied that scarce jobs always mean a cut |
+| Levels 8–14 built and tested | Brett's Sunday deploy |
+
+### Still open for Brett
+
+- **Replay after feedback.** A wrong result shows the answer table and the "Why"; the one replay then gives full credit with new numbers. Kept as is.
+- **Unverified facts:**
+  - Level 6: private versus federal loan terms.
+  - Level 9: the simple Fed rule and its move sizes.
+  - Level 11: NY state and city tax on munis, which the game leaves out and says so.
+- **Timing.** Nobody has timed a full run yet. A tap-only student needs 17–49 taps a level.
+
+### Research used
+
+- Nunes & Drèze (2006), the endowed progress effect and goal gradient: https://ideas.repec.org/a/oup/jconrs/v32y2006i4p504-512.html
+- Yeager et al. (2014), "Breaking the Cycle of Mistrust" (wise feedback): https://sparq.stanford.edu/sites/g/files/sbiybj19021/files/media/file/yeager_et_al._2014_-_breaking_the_cycle_of_mistrust.pdf
+- Annie Duke on "resulting" (outcome bias): https://www.annieduke.com/?p=3291
+- Juicy feedback and motivation: curiosity, competence, effectance: https://spiral.imperial.ac.uk/entities/publication/253c32f5-d124-4a23-88b5-9aaaf114608d
+- TILT transparent design, community college evidence: https://chep.teaching.vt.edu/content/dam/chep_teaching_vt_edu/2020chep/Winkelmes.pdf
+- Brett's games: confetti and reduced-motion pattern from Leverage Legends; invariants from GAME_DESIGN_SYSTEM.md (Mango's emoji tell, reflection moment, results box).
