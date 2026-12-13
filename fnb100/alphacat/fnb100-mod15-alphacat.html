@@ -128,6 +128,7 @@ table.cmp tr.best td { font-weight: 800; }
 textarea { width: 100%; min-height: 140px; border: 2px solid var(--ink); border-radius: 8px; padding: 10px; font-size: 16px; line-height: 1.4; background: #fff; resize: vertical; }
 .name { width: 100%; min-height: 46px; border: 2px solid var(--ink); border-radius: 8px; padding: 8px 10px; font-size: 17px; background: #fff; }
 .receipt { background: #fff; border: 2px solid var(--ink); border-radius: 10px; padding: 10px 12px; display: flex; flex-direction: column; gap: 4px; }
+.receipt .score .ptsLbl { font-size: 15px; font-weight: 700; color: var(--ink2); }
 .receipt .score { font-size: 28px; font-weight: 900; font-variant-numeric: tabular-nums; }
 .kv { display: flex; justify-content: space-between; gap: 10px; font-size: 15px; border-bottom: 1px dashed #b9ad97; padding-bottom: 2px; font-variant-numeric: tabular-nums; }
 .kv b { text-align: right; }
@@ -1309,7 +1310,7 @@ const LEVEL_9 = (() => {
     move: "Read inflation and jobs to predict the Fed's next move.",
     introMax: 'My feed says rates only go up. Always lock in fixed.',
     lead: 'Predict the Fed from the data. Then pick the cheaper loan for Mango.',
-    dealWhat: 'Fed rule: inflation high and jobs plenty, raise. Inflation low and jobs scarce, cut.',
+    dealWhat: 'Fed rule: inflation over 2% and jobs plenty: raise. The reverse: cut. Otherwise: hold.',
     guide: ['1. Tap each loan to see its rates.', '2. Find each total interest. Use the Fed move for year 2.', '3. Choose fixed or variable.'],
     pickBtn: d => d === 'A' ? 'Fixed' : 'Variable',
     confirmInvest: d => d === 'A' ? 'Choose the fixed loan?' : 'Choose the variable loan?',
@@ -2552,7 +2553,7 @@ function renderReceipt() {
   $('receipt').innerHTML = `
     ${TEST ? '<div class="testflag">TEST MODE: not a valid result</div>' : ''}
     <div class="kv"><span id="rcName">${esc(S.name || 'Name: —')}</span><b>${d.toLocaleDateString('en-US', { year: 'numeric', month: 'short', day: 'numeric' })}</b></div>
-    <div><div class="kv"><span class="muted">Total points</span><b id="rcGrade">${nRight} of ${C.LEVELS} levels right (${Math.round(100 * nRight / C.LEVELS)}%)</b></div><div class="score">${money(total)} of ${money(C.MAX_POINTS)}</div><div>${esc(comment)}</div></div>
+    <div><div class="kv"><span>Levels right</span><b id="rcGrade">${nRight} of ${C.LEVELS} (${Math.round(100 * nRight / C.LEVELS)}%)</b></div><div class="score">${money(total)} of ${money(C.MAX_POINTS)} <small class="ptsLbl">points</small></div><div>${esc(comment)}</div></div>
     <div class="tiles" role="list" aria-label="Levels">${tiles}</div>
     <div class="small">${esc(L.legend)}</div>
     <div class="kv"><span>Ending</span><b>${(PREVIEW || endingKind()) === 'win' ? 'Got the job' : 'Not this time'}</b></div>

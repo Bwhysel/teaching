@@ -22,7 +22,7 @@ Newest first. Each entry says what changed, why, and who decided it.
 
 | Change | Why |
 |---|---|
-| The receipt shows "**10 of 14 levels right (71%)**" beside Total points. A level counts as right when the pick and the number are both right; a hint does not lower it. Levels not played count as not right | Brett: grade by % of levels right, hints do not cost. Points stay the game score ($30 with a hint) |
+| The receipt shows "**Levels right: 10 of 14 (71%)**" above the points total ("$360 of $560 points"). A level counts as right when the pick and the number are both right; a hint does not lower it. Levels not played count as not right | Brett: grade by % of levels right, hints do not cost. Points stay the game score ($30 with a hint) |
 | **Start over with new numbers**, on the results and title screens, with a confirmation. Every level gets fresh numbers, never a repeat of a round already seen in that browser. The receipt shows "Replays · Restarts" | Brett asked how students can start over, with new numbers each time |
 | Play time pauses after 5 minutes with no taps or typing, and each receipt tile shows minutes on that level | Brett chose "idle pause + per level" |
 | Receipt rows tightened so it still fits one phone screen | Screenshot must fit |

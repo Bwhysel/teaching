@@ -390,7 +390,7 @@ async function screenChecks(page, label, opts) {
     ok('results: 14 level tiles, Level 1 filled, 13 "not built yet"', nb === 13 && (await page.$$eval('#receipt .tile', t => t.length)) === 14);
     ok('results: the receipt names the ending', /EndingNotthistime/.test(rc.replace(/\s/g, '')));
     ok('results: total points, play time and replays shown, and no grade language', /\$0 of \$560/.test(rc) && /Play time/.test(rc) && /Replays·Restarts1·0/.test(rc.replace(/\s/g, '')) && !/grade/i.test(rc));
-    ok('results: levels right shown as a percentage of 14 (0 of 14, 0%)', /0 of 14 levels right \(0%\)/.test(rc));
+    ok('results: levels right shown as a percentage of 14 (0 of 14, 0%)', /Levels right\s*0 of 14 \(0%\)/.test(rc));
     ok(`results: Level 1 shows wrong, no hint, replay used (${t1})`, t1.startsWith('Level 1: wrong, no hint, replay used, '));
     await page.fill('#commentIn', 'Fun but long.');
     const rc2 = await page.textContent('#receipt');
@@ -737,7 +737,7 @@ async function screenChecks(page, label, opts) {
     const rc = await page.textContent('#receipt');
     ok(`full game: test mode plays all ${n} levels to the results`, seen.size === n && await page.$('#results.on'), [...seen].join(' | '));
     ok(`full game: total $${40 * n} of $560 with ${n} tiles right`, rc.includes(`$${40 * n} of $560`) && (await page.$$('#receipt .tile.right')).length === n);
-    ok(`full game: receipt shows ${n} of 14 levels right (${Math.round(100 * n / 14)}%)`, rc.includes(`${n} of 14 levels right (${Math.round(100 * n / 14)}%)`));
+    ok(`full game: receipt shows ${n} of 14 levels right (${Math.round(100 * n / 14)}%)`, rc.includes(`Levels right${n} of 14 (${Math.round(100 * n / 14)}%)`));
     ok('full game: all right earns the job ending, named on the receipt', /EndingGotthejob/.test(rc.replace(/\s/g, '')));
     ok('full game: no script errors', page.errs.length === 0, page.errs.join(' | '));
     await page.screenshot({ path: path.join(SHOTS, '12-results-full.png'), fullPage: true });
