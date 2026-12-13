@@ -74,7 +74,7 @@ Generated from the game file on Dec 12, 2026, so the lines below match what stud
 
 - **Mango:** A member needs $10,000 for a down payment. Three savings plans. Reaching the goal sooner means moving in sooner.
 - **Decision:** Pick the plan that reaches $10,000 soonest.
-- **Formula (Mango's hint):** Years = LN(goal ÷ deposit) ÷ LN(1 + rate) / In the sheet: =NPER(rate, 0, -deposit, goal)
+- **Formula (Mango's hint):** Years: =NPER(rate, 0, -deposit, goal)
 - **Max's shortcut:** My feed says the highest rate always gets there first.
 - **Money move:** Time to a goal depends on the deposit and the rate together.
 - **Notes:**
@@ -126,7 +126,7 @@ Generated from the game file on Dec 12, 2026, so the lines below match what stud
 
 ### 11. City budget office, Manhattan
 
-- **Mango:** A city worker pays 32% federal tax, plus about 11% NY state and city. NY munis skip all three taxes. Corporate bonds pay all three: 43% combined.
+- **Mango:** A city worker pays 32% federal tax, plus about 11% NY state and city. Investors pay no tax on NY muni interest. Corporate bond interest is taxed 43%.
 - **Decision:** Compare every bond on a pre-tax basis. Buy the best, or Pass.
 - **Formula (Mango's hint):** Tax-equivalent yield = muni yield ÷ (1 − tax rate) / One formula for every row: =yield / (1 − 0.43 × muni)
 - **Max's shortcut:** My feed says highest yield wins. Taxes are somebody else’s problem.
@@ -135,7 +135,7 @@ Generated from the game file on Dec 12, 2026, so the lines below match what stud
 
 ### 12. New York Stock Exchange
 
-- **Mango:** The credit union's fund buys stocks. Each pays a dividend that grows yearly. Investors want 9% a year. Value each stock, then compare to its price.
+- **Mango:** The credit union's fund buys stocks. Each pays a dividend that grows yearly. Investors want a 9% total return each year: dividends plus growth.
 - **Decision:** Buy the stock priced furthest below its value, or Pass if all cost too much.
 - **Formula (Mango's hint):** Value = dividend × (1 + growth) ÷ (0.09 − growth) / Compare value to price. The biggest share below price wins.
 - **Max's shortcut:** My feed says buy fast growth or a fat dividend. Price never matters.
@@ -153,9 +153,9 @@ Generated from the game file on Dec 12, 2026, so the lines below match what stud
 
 ### 14. CUNY student investment club
 
-- **Mango:** Your CUNY investment club has money for one stock. Safe Treasury bills pay 4%. The average stock pays 6% more.
+- **Mango:** Your CUNY investment club has money for one stock. Safe Treasury bills pay 4%. The stock market overall returns 10% a year.
 - **Decision:** Buy the stock furthest above the security market line, or Pass.
-- **Formula (Mango's hint):** Required return = 0.04 + beta × 0.06 / Gap = expected return − required return
+- **Formula (Mango's hint):** Required return = 0.04 + beta × (0.10 − 0.04) / Gap = expected return − required return
 - **Max's shortcut:** My feed says highest return wins. Beta is just a Greek letter.
 - **Money move:** Buy only what beats the return its beta requires.
 - **Notes:**

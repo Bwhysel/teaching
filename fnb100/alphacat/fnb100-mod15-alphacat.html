@@ -96,7 +96,7 @@ table.sheet th.ca { width: 46px; }
 table.sheet td { border-right: 1px solid var(--line); border-bottom: 1px solid var(--line); padding: 0; }
 table.sheet td button { width: 100%; height: 44px; border: none; background: none; text-align: right; padding: 0 3px; font-size: 13px; font-variant-numeric: tabular-nums; white-space: nowrap; overflow: hidden; font-family: ui-monospace, 'SF Mono', Menlo, Consolas, monospace; }
 table.sheet td button.lock { background: #f3ede0; color: var(--ink2); }
-table.sheet td button.head { text-align: center; font-family: inherit; font-weight: 800; font-size: 12px; padding: 0 1px; }
+table.sheet td button.head { text-align: center; font-family: inherit; font-weight: 800; font-size: 11px; padding: 0 1px; white-space: normal; line-height: 1.1; overflow-wrap: normal; }
 table.sheet td button.active { outline: 3px solid var(--teal); outline-offset: -3px; background: #e6f4f2; }
 table.sheet td button.err { color: var(--red); font-weight: 700; }
 .sheettools { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
@@ -128,7 +128,6 @@ table.cmp tr.best td { font-weight: 800; }
 textarea { width: 100%; min-height: 140px; border: 2px solid var(--ink); border-radius: 8px; padding: 10px; font-size: 16px; line-height: 1.4; background: #fff; resize: vertical; }
 .name { width: 100%; min-height: 46px; border: 2px solid var(--ink); border-radius: 8px; padding: 8px 10px; font-size: 17px; background: #fff; }
 .receipt { background: #fff; border: 2px solid var(--ink); border-radius: 10px; padding: 10px 12px; display: flex; flex-direction: column; gap: 4px; }
-.receipt .score .ptsLbl { font-size: 15px; font-weight: 700; color: var(--ink2); }
 .receipt .score { font-size: 28px; font-weight: 900; font-variant-numeric: tabular-nums; }
 .kv { display: flex; justify-content: space-between; gap: 10px; font-size: 15px; border-bottom: 1px dashed #b9ad97; padding-bottom: 2px; font-variant-numeric: tabular-nums; }
 .kv b { text-align: right; }
@@ -341,6 +340,7 @@ body:not(.kb) [tabindex="-1"]:focus { outline: none; }
 <section class="screen" id="results" aria-labelledby="sH">
   <div class="page">
     <div class="preview-tag" id="previewTag" hidden>PREVIEW: not saved</div>
+    <div class="row"><span id="shotLine" style="font-weight:700"></span><button class="ghost" id="btnShotHelp">How to take a screenshot</button></div>
     <h2 id="sH" tabindex="-1">Your results</h2>
     <label for="nameIn" class="muted">Your name</label>
     <input class="name" id="nameIn" autocomplete="name">
@@ -350,7 +350,6 @@ body:not(.kb) [tabindex="-1"]:focus { outline: none; }
     </div>
     <label for="commentIn" class="muted">Comment (optional)</label>
     <textarea id="commentIn" style="min-height:70px"></textarea>
-    <div class="row"><span id="shotLine" style="font-weight:700"></span><button class="info" id="btnShotHelp" aria-label="How to take a screenshot">ⓘ</button></div>
     <p class="muted helpline" id="resHelp"></p>
     <div class="receipt" id="receipt"></div>
     <div class="row"><button class="ghost" id="btnRestart">Start over with new numbers</button></div>
@@ -468,7 +467,7 @@ const GAME_L = {
   refl: ['Pick one money move from your list.',
          'Describe a real choice where you could use it, and what you would check.', 'Write 2 or 3 sentences.'],
   reflNeed: n => n >= 2 ? 'Thank you.' : `Write at least 2 sentences. You have ${n}.`,
-  shotLine: 'Take a screenshot of the box below. Submit it in Brightspace.',
+  shotLine: 'Last step: screenshot the box at the bottom of this page. Submit it in Brightspace.',
   legend: '✓ right, ✗ wrong, H hint, R replay, m minutes on the level',
   shotSteps: [['iPhone:', 'press the side button and volume up together.'], ['Android:', 'press power and volume down together.'],
               ['Windows:', 'press Windows + Shift + S.'], ['Mac:', 'press Shift + Command + 4.'], ['Chromebook:', 'press Ctrl + Show windows.']],
@@ -648,6 +647,7 @@ function makeGen(o) {
   return function gen(seed) {
     const r = mulberry32(seed);
     const kind = o.pass && r() < o.PASS_SHARE ? 'pass' : (r() < (o.TRAP_SHARE == null ? 2 / 3 : o.TRAP_SHARE) ? 'trap' : 'notrap');
+    const u = o.useU ? r() : 0; // one extra draw per round, for levels that split trap rounds further
     for (let k = 0; k < 40000; k++) {
       const d = Array.from({ length: n }, () => o.draw(r, kind));
       const sigs = d.map(o.sigOf);
@@ -663,7 +663,7 @@ function makeGen(o) {
         if (o.pass && !o.pass.investOk(sc[best], d[best])) continue;
         if ((hi !== best) !== (kind === 'trap')) continue;
       }
-      if (o.extraOk && !o.extraOk(d, best, hi, kind)) continue;
+      if (o.extraOk && !o.extraOk(d, best, hi, kind, u)) continue;
       const deals = o.decorate ? o.decorate(d, r) : d;
       return { seed, kind, deals, best, hi, sig: sigs.join('|') };
     }
@@ -780,10 +780,10 @@ const LEVEL_2 = (() => {
       maxPick: d => argBy(d, x => x.ni),
       decorate: (d, r) => { const t = shuffle(TYPES.slice(), r); return d.map((x, i) => Object.assign({}, x, { type: t[i] })); }
     }),
-    head: { A1: 'Firm', B1: 'Profit', C1: 'Deprec', D1: 'AR up' },
+    head: { A1: 'Firm', B1: 'Profit', C1: 'Deprec', D1: 'AR increase' },
     facts: d => [String(d.ni), String(d.dep), String(d.ar)],
-    card: d => ({ sub: d.type, lines: [`Net income ${money(d.ni)}`, `Depreciation ${money(d.dep)}`, `Receivables ${d.ar >= 0 ? 'up' : 'down'} ${money(Math.abs(d.ar))}`],
-                  aria: `${d.type}: net income ${money(d.ni)}, depreciation ${money(d.dep)}, receivables ${d.ar >= 0 ? 'up' : 'down'} ${money(Math.abs(d.ar))}` }),
+    card: d => ({ sub: d.type, lines: [`Net income ${money(d.ni)}`, `Depreciation ${money(d.dep)}`, `Receivables ${d.ar >= 0 ? 'increase' : 'decrease'} ${money(Math.abs(d.ar))}`],
+                  aria: `${d.type}: net income ${money(d.ni)}, depreciation ${money(d.dep)}, receivables ${d.ar >= 0 ? 'increase' : 'decrease'} ${money(Math.abs(d.ar))}` }),
     chips: [{ t: 'Payment due $6,000', v: '6000' }],
     table: rd => ({ head: ['Firm', 'Net income', 'Cash flow'],
       rows: rd.deals.map((d, i) => [NAMES[i] + (i === rd.best ? ' (best)' : ''), money(d.ni), money(ocf(d))]),
@@ -994,7 +994,7 @@ const LEVEL_5 = (() => {
     copyBtn: 'Copy to other plans', copied: 'Copied to the other plans.', copyNeedRow: "Write the formula in a plan's row first.",
     copyTyped: 'This formula uses typed numbers. The copy will not change for each plan.',
     locked: "This cell holds the plan's numbers.",
-    hint: ['Years = LN(goal ÷ deposit) ÷ LN(1 + rate)', 'In the sheet: =NPER(rate, 0, -deposit, goal)'],
+    hint: ['Years: =NPER(rate, 0, -deposit, goal)'],
     words: [
       ['Goal:', 'the amount the member needs, $10,000.'],
       ['Years to goal:', 'how long one deposit takes to grow to the goal.']
@@ -1029,7 +1029,14 @@ const LEVEL_5 = (() => {
       sigOf: d => d.dep + '-' + d.rate.toFixed(2),
       score: d => -yrs(d),
       gapOk: (a, b, sa, sb) => sa - sb >= K.GAP_YRS,
-      maxPick: d => argBy(d, x => x.rate)
+      maxPick: d => argBy(d, x => x.rate),
+      // no plan has both the biggest deposit and the top rate, so no plan wins at a glance
+      // and "biggest deposit" wins only about half the trap rounds (about 1/3 overall), like "top rate"
+      useU: true,
+      extraOk: (d, best, hi, kind, u) => { const dep = d.map(x => x.dep), rt = d.map(x => x.rate), hd = argBy(d, x => x.dep);
+        if (new Set(dep).size !== 3 || new Set(rt).size !== 3 || hd === argBy(d, x => x.rate)) return false;
+        if (kind !== 'trap') return true;
+        return (u < 0.5) === (best === hd); }
     }),
     head: { A1: 'Plan', B1: 'Deposit', C1: 'Rate' },
     facts: d => [String(d.dep), String(+d.rate.toFixed(2))],
@@ -1497,7 +1504,7 @@ const LEVEL_11 = (() => {
   const tey = d => d.y / (1 - K.TAX * (1 - d.taxed));
   const L = {
     introMango: 'A city worker pays 32% federal tax, plus about 11% NY state and city.',
-    introMango2: 'NY munis skip all three taxes. Corporate bonds pay all three: 43% combined.',
+    introMango2: 'Investors pay no tax on NY muni interest. Corporate bond interest is taxed 43%.',
     move: 'Compare a muni with taxable bonds using the tax-equivalent yield.',
     introMax: 'My feed says highest yield wins. Taxes are somebody else’s problem.',
     lead: 'Compare every bond on a pre-tax basis. Buy the best, or Pass.',
@@ -1519,7 +1526,7 @@ const LEVEL_11 = (() => {
     locked: "This cell holds the bond's numbers.",
     hint: ['Tax-equivalent yield = muni yield ÷ (1 − tax rate)', 'One formula for every row: =yield / (1 − 0.43 × muni)'],
     words: [
-      ['Muni bond:', 'a city or state bond. NY munis skip federal, state and city tax.'],
+      ['Muni bond:', 'a city or state bond. New Yorkers owe no tax on its interest.'],
       ['Muni:', '1 if the bond is a muni, 0 if it is taxed.'],
       ['Combined tax rate:', '32% federal + about 11% NY state and city = 43%.']
     ],
@@ -1598,7 +1605,7 @@ const LEVEL_12 = (() => {
   const val = d => d.div * (1 + d.g) / (K.R - d.g);
   const L = {
     introMango: "The credit union's fund buys stocks. Each pays a dividend that grows yearly.",
-    introMango2: 'Investors want 9% a year. Value each stock, then compare to its price.',
+    introMango2: 'Investors want a 9% total return each year: dividends plus growth.',
     move: "A stock's value comes from future dividends. Compare value with price.",
     introMax: 'My feed says buy fast growth or a fat dividend. Price never matters.',
     lead: 'Buy the stock priced furthest below its value, or Pass if all cost too much.',
@@ -1622,7 +1629,7 @@ const LEVEL_12 = (() => {
     words: [
       ['Dividend:', 'cash the company paid each share last year.'],
       ['Growth:', 'how fast the dividend grows each year.'],
-      ['Required return:', 'what investors want each year, 9%.']
+      ['Required return:', 'the total yearly return investors want, 9%.']
     ],
     max: {
       goodNoTrap: 'The hot stock, like my feed said.',
@@ -1759,7 +1766,7 @@ const LEVEL_14 = (() => {
   const alpha = d => d.exp - req(d);
   const L = {
     introMango: 'Your CUNY investment club has money for one stock.',
-    introMango2: 'Safe Treasury bills pay 4%. The average stock pays 6% more.',
+    introMango2: 'Safe Treasury bills pay 4%. The stock market overall returns 10% a year.',
     move: 'Buy only what beats the return its beta requires.',
     introMax: 'My feed says highest return wins. Beta is just a Greek letter.',
     lead: 'Buy the stock furthest above the security market line, or Pass.',
@@ -1779,7 +1786,7 @@ const LEVEL_14 = (() => {
     copyBtn: 'Copy to other stocks', copied: 'Copied to the other stocks.', copyNeedRow: "Write the formula in a stock's row first.",
     copyTyped: 'This formula uses typed numbers. The copy will not change for each stock.',
     locked: "This cell holds the stock's numbers.",
-    hint: ['Required return = 0.04 + beta × 0.06', 'Gap = expected return − required return'],
+    hint: ['Required return = 0.04 + beta × (0.10 − 0.04)', 'Gap = expected return − required return'],
     words: [
       ['Beta:', "how much a stock swings with the market. 1 is average."],
       ['Required return:', 'what a stock must pay for its risk.'],
@@ -1830,10 +1837,10 @@ const LEVEL_14 = (() => {
     head: { A1: 'Stock', B1: 'Beta', C1: 'Expect' },
     facts: d => [String(d.beta), String(d.exp)],
     card: d => ({ sub: 'Club pick', lines: [`Beta ${d.beta.toFixed(1)}`, `Expected ${pct0(d.exp)}`], aria: `beta ${d.beta.toFixed(1)}, expected return ${pct0(d.exp)}` }),
-    chips: [{ t: 'Risk-free rate 4%', v: '0.04' }, { t: 'Market risk premium 6%', v: '0.06' }],
+    chips: [{ t: 'Risk-free rate 4%', v: '0.04' }, { t: 'Market return 10%', v: '0.1' }],
     table: rd => ({ head: ['Stock', 'Beta', 'Expected', 'Required', 'Gap'],
       rows: rd.deals.map((d, i) => [NAMES[i] + (i === rd.best ? ' (best)' : ''), d.beta.toFixed(1), pct0(d.exp), pct(req(d)), pct(alpha(d))]) }),
-    solve: r => `=C${r}-(0.04+B${r}*0.06)`
+    solve: r => `=C${r}-(0.04+B${r}*(0.1-0.04))`
   });
 })();
 
@@ -2553,7 +2560,7 @@ function renderReceipt() {
   $('receipt').innerHTML = `
     ${TEST ? '<div class="testflag">TEST MODE: not a valid result</div>' : ''}
     <div class="kv"><span id="rcName">${esc(S.name || 'Name: —')}</span><b>${d.toLocaleDateString('en-US', { year: 'numeric', month: 'short', day: 'numeric' })}</b></div>
-    <div><div class="kv"><span>Levels right</span><b id="rcGrade">${nRight} of ${C.LEVELS} (${Math.round(100 * nRight / C.LEVELS)}%)</b></div><div class="score">${money(total)} of ${money(C.MAX_POINTS)} <small class="ptsLbl">points</small></div><div>${esc(comment)}</div></div>
+    <div><div class="kv"><span>Levels right</span><b id="rcGrade">${nRight} of ${C.LEVELS} (${Math.round(100 * nRight / C.LEVELS)}%)</b></div><div class="score">${money(total)} of ${money(C.MAX_POINTS)}</div><div>${esc(comment)}</div></div>
     <div class="tiles" role="list" aria-label="Levels">${tiles}</div>
     <div class="small">${esc(L.legend)}</div>
     <div class="kv"><span>Ending</span><b>${(PREVIEW || endingKind()) === 'win' ? 'Got the job' : 'Not this time'}</b></div>

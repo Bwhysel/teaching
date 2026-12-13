@@ -2,6 +2,20 @@
 
 Newest first. Each entry says what changed, why, and who decided it.
 
+## Dec 13, 2026: Brett's play-through notes, round 1
+
+| Change | Why |
+|---|---|
+| Level 2: sheet header "AR up" → "AR increase"; cards say "Receivables increase/decrease" | Brett: "AR up" is strange |
+| Level 5: hint is NPER only (LN formula removed) | Brett: use the NPER function |
+| Level 5: no plan has both the biggest deposit and the top rate. Biggest deposit, top rate and neither each win about 1/3 of rounds | Brett: Plan C was obvious (highest deposit and rate) |
+| Level 11: "skip" → "Investors pay no tax on NY muni interest. Corporate bond interest is taxed 43%." | Brett: investors don't pay those taxes; "skip" is wrong |
+| Level 12: "Investors want a 9% total return each year: dividends plus growth." | Brett: clarify 9% a year is the total return |
+| Level 14: market return stated as 10% (was a 6% premium). Hint: 0.04 + beta × (0.10 − 0.04) | Brett: say the market's overall return, not the premium |
+| Receipt: "$560 of $560" with no "points" | Brett: just show dollars |
+| Results: screenshot instructions moved to the top, above "Your results" | Brett |
+| Levels 9, 12, 13 rechecked: 5,000 random rounds each, recomputed independently; all matched | Brett got them wrong and asked to confirm the math |
+
 ## Dec 13, 2026: plain-English pass on every line
 
 | Change | Why |
