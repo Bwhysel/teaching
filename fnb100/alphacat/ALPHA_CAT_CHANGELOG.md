@@ -2,6 +2,20 @@
 
 Newest first. Each entry says what changed, why, and who decided it.
 
+## Dec 13, 2026: Brett's play-through notes, round 2
+
+| Change | Why |
+|---|---|
+| **Labeled answer column.** Row 1 of the answer column names the answer (e.g. "Ann. return", "Total interest"). After a choice, the game reads the chosen row automatically: "Your answer is cell E3, under 'Ann. return'." Level 8 reads one cell (row 2). "Type it instead" stays | Brett: why tap the number if it is in the right row? |
+| **Editable formula bar.** Tap the bar to type and edit with the device keyboard; keypad and cell-tapping still work mid-formula | Brett |
+| "Level" → **"Stop"** everywhere students see it ("Stop 6 of 14", "Stop 9 result", "Stops right 10 of 14") | Brett chose Stops (matches the map) |
+| Fact boxes now have a heading: "Facts: tap one to add it to your formula." | Brett: the purpose of tapping them was unclear |
+| Loan meter: at $280, "Mango's loan is funded! Bonus for members: $X of $280." A green bonus bar keeps filling | Brett: more is always better |
+| Level 11 Pass: "Pass: 3% savings (1.71% after tax)" | Brett |
+| Level 13: no definition, Words entry or hint for the coefficient of variation; the hint button is hidden there | Brett: students use their notes |
+| Results: "(Screenshot this and submit it for credit)" under "Your results", linked to The Verge's screenshot guide; old steps and button removed | Brett |
+| Kept as is (Brett's choice): raw number formats in cells; Level 7 New York stays as Pass; Level 8 stays one forward-rate calculation | |
+
 ## Dec 13, 2026: Brett's play-through notes, round 1
 
 | Change | Why |

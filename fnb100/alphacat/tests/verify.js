@@ -319,13 +319,12 @@ async function screenChecks(page, label, opts) {
     await pickBtn(page, best);
     await screenChecks(page, 'level 360x640 (number step)');
     ok('pick: locked once confirmed (no Change pick button)', !(await page.$('#btnChange')) && !/Change pick/.test(await page.textContent('#decide')));
-    // Tap the best deal's cell, then Check (no retyping)
-    ok('cell answer: the answer box starts empty after the pick (neutral start)', /Tap a sheet cell/.test(await page.textContent('#cellAns')));
+    // The answer column is labeled in row 1; after the pick the game reads the chosen row by itself
+    ok('answer column: row 1 is labeled "Ann. return" and locked', (await page.textContent('button[data-ref="E1"]')).trim() === 'Ann. return' && await page.$eval('button[data-ref="E1"]', b => b.classList.contains('lock')));
+    ok('answer: the prompt names the chosen row\'s answer cell', new RegExp(`cell E${rd.best + 2}, under "Ann\\. return"`).test(await page.textContent('#decide')));
     await page.click('button[data-ref="F6"]');
-    ok('cell answer: Check is off until a cell with a number is tapped', await page.$eval('#btnCheck', b => b.disabled));
-    await page.click(`button[data-ref="E${rd.best + 2}"]`);
     const cellAns = await page.textContent('#cellAns');
-    ok(`cell answer: tapping a cell shows it as the answer (${cellAns.trim()})`, new RegExp(`cell E${rd.best + 2}, ${(rd.deals[rd.best].ann * 100).toFixed(2)}%`).test(cellAns));
+    ok(`answer: read from the chosen row automatically, even after tapping elsewhere (${cellAns.trim()})`, new RegExp(`cell E${rd.best + 2}, ${(rd.deals[rd.best].ann * 100).toFixed(2)}%`).test(cellAns) && !(await page.$eval('#btnCheck', b => b.disabled)));
     await page.click('#btnCheck');
     await page.waitForSelector('#result.on');
     const disabledNow = await page.$$eval('#rActions button', bs => bs.every(b => b.disabled));
@@ -334,7 +333,7 @@ async function screenChecks(page, label, opts) {
     ok(`result: full solver sees "Pick: good" and "Number: correct" (${labels})`, /Pick: good/.test(labels) && /Number: correct/.test(labels));
     ok(`result: full solver earns $40 (${pts})`, pts.trim() === '$40');
     const loan = await page.textContent('#rLoan');
-    ok(`result: Mango's loan meter shows +$40 and the running total (${loan.trim()})`, /\+\$40 this level/.test(loan) && /of \$280 raised/.test(loan));
+    ok(`result: Mango's loan meter shows +$40 and the running total (${loan.trim()})`, /\+\$40 this stop/.test(loan) && /of \$280 raised/.test(loan));
     await page.click('#btnWhy'); const why = await page.textContent('#rWhy');
     ok('result: "Why?" opens on tap and names Max\'s shortcut', /Max's shortcut/.test(why));
     await page.click('#btnSeeDeals');
@@ -390,8 +389,8 @@ async function screenChecks(page, label, opts) {
     ok('results: 14 level tiles, Level 1 filled, 13 "not built yet"', nb === 13 && (await page.$$eval('#receipt .tile', t => t.length)) === 14);
     ok('results: the receipt names the ending', /EndingNotthistime/.test(rc.replace(/\s/g, '')));
     ok('results: total points, play time and replays shown, and no grade language', /\$0 of \$560/.test(rc) && /Play time/.test(rc) && /Replays·Restarts1·0/.test(rc.replace(/\s/g, '')) && !/grade/i.test(rc));
-    ok('results: levels right shown as a percentage of 14 (0 of 14, 0%)', /Levels right\s*0 of 14 \(0%\)/.test(rc));
-    ok(`results: Level 1 shows wrong, no hint, replay used (${t1})`, t1.startsWith('Level 1: wrong, no hint, replay used, '));
+    ok('results: levels right shown as a percentage of 14 (0 of 14, 0%)', /Stops right\s*0 of 14 \(0%\)/.test(rc));
+    ok(`results: Level 1 shows wrong, no hint, replay used (${t1})`, t1.startsWith('Stop 1: wrong, no hint, replay used, '));
     await page.fill('#commentIn', 'Fun but long.');
     const rc2 = await page.textContent('#receipt');
     ok('results: the rating and comment appear inside the box students screenshot', /★★★★☆/.test(rc2) && /Fun but long/.test(rc2));
@@ -400,7 +399,7 @@ async function screenChecks(page, label, opts) {
     ok(`results: the box to screenshot fits on one phone screen (${Math.round(rh)} px <= 640)`, rh <= 640);
     await screenChecks(page, 'results 360x640');
     await page.screenshot({ path: path.join(SHOTS, '06-results.png'), fullPage: true });
-    await page.click('#btnShotHelp'); await screenChecks(page, 'screenshot help'); await page.keyboard.press('Escape');
+    ok('results: "(Screenshot this and submit it for credit)" links to screenshot help', /theverge\.com/.test(await page.getAttribute('#shotLine a', 'href')) && /Screenshot this and submit it for credit/.test(await page.textContent('#shotLine')));
     ok('UI run 4a: no script errors', page.errs.length === 0, page.errs.join(' | '));
     await page.close();
   }
@@ -426,7 +425,7 @@ async function screenChecks(page, label, opts) {
       } else if (rd.kind === 'pass' && !sawPass) {
         await solveSheet(page); await pickBtn(page, 'pass');
         const ask = await page.textContent('#decide');
-        ok('pass: asks for the best deal\'s annualized return', /best deal/.test(ask));
+        ok('pass: reads the best deal\'s row from the answer column', new RegExp(`cell E${rd.best + 2}`).test(ask));
         await enterNumber(page, (rd.deals[rd.best].ann * 100).toFixed(2));
         await page.waitForSelector('#result.on');
         const m = await page.textContent('#rMango'), x = await page.textContent('#rMax');
@@ -544,20 +543,20 @@ async function screenChecks(page, label, opts) {
     ok('template: dollar answers check within 1% or 50 cents', m.t1 && m.t2 && m.t3 && m.t4);
     // play Level 1 right with the test bar, stop at the Level 1 result
     for (let i = 0; i < 8 && !(await page.$('#result.on')); i++) { await page.click('#tSolve'); await page.waitForTimeout(100); }
-    ok('template: Level 1 result first', /Level 1 result/.test(await page.textContent('#rH')));
+    ok('template: Level 1 result first', /Stop 1 result/.test(await page.textContent('#rH')));
     await page.waitForTimeout(1000); await page.click('#btnCont');
     await page.waitForSelector('#intro.on');
-    ok('template: Continue after Level 1 opens the Level 2 intro', /Level 2: Practice level/.test(await page.textContent('#iH')));
+    ok('template: Continue after Level 1 opens the Level 2 intro', /Stop 2: Practice level/.test(await page.textContent('#iH')));
     await page.click('#btnIntroNext'); await page.click('#btnIntroNext'); await page.waitForSelector('#level.on');
     const bar = await page.textContent('#lvTitle'), pts = await page.textContent('#ptsBar');
-    ok(`template: Level 2 bar and points carry over (${bar.trim()}; ${pts.trim()})`, /Level 2/.test(bar) && /\$40 of \$560/.test(pts));
+    ok(`template: Level 2 bar and points carry over (${bar.trim()}; ${pts.trim()})`, /Stop 2/.test(bar) && /\$40 of \$560/.test(pts));
     ok('template: Level 2 has no Pass button', !(await page.$('[data-p="pass"]')));
     ok('template: Level 2 sheet uses its own headings', (await page.textContent('button[data-ref="B1"]')).trim() === 'Deposit');
     ok('template: hint and replay reset for Level 2', await page.evaluate(() => !AC.getState().hintUsed && AC.getState().replaysUsed === 0));
     // reload mid-level: the game resumes in Level 2
     await page.reload(); await page.waitForTimeout(200);
     if (await page.$('#title.on')) await page.click('#btnStart');
-    ok('template: reload resumes in Level 2', /Level 2/.test(await page.textContent('#lvTitle')) && await page.$('#level.on'));
+    ok('template: reload resumes in Level 2', /Stop 2/.test(await page.textContent('#lvTitle')) && await page.$('#level.on'));
     // solve Level 2 by hand: reveal, formula, copy, pick, type a dollar answer
     await revealAll(page); await typeFormula(page, 'E2', '=B2*(1+C2)^D2'); await page.click('button[data-ref="E2"]'); await page.click('#btnCopy');
     const rd = await round(page);
@@ -567,7 +566,7 @@ async function screenChecks(page, label, opts) {
     await page.fill('#numIn', rd.deals[rd.best].fv.toFixed(2)); await page.click('#btnCheck');
     await page.waitForSelector('#result.on');
     ok(`template: Level 2 right answer earns $40 (${(await page.textContent('#rPoints')).trim()})`, (await page.textContent('#rPoints')).trim() === '$40');
-    ok('template: Level 2 result heading and table', /Level 2 result/.test(await page.textContent('#rH')) && /Future value/.test(await page.$eval('#rDeals', e => e.innerHTML)));
+    ok('template: Level 2 result heading and table', /Stop 2 result/.test(await page.textContent('#rH')) && /Future value/.test(await page.$eval('#rDeals', e => e.innerHTML)));
     await page.waitForTimeout(1000); await page.click('#btnCont');
     await page.waitForSelector('#ending.on');
     ok('template: after the last built level comes the ending', true);
@@ -661,9 +660,11 @@ async function screenChecks(page, label, opts) {
     await page.click('button[data-ref="E2"]'); await page.keyboard.type('=1+1'); await page.keyboard.press('Enter');
     ok('keyboard: typing into the sheet works', (await page.textContent('button[data-ref="E2"]')).trim() === '2');
     const html = fs.readFileSync(path.resolve(__dirname, '..', 'fnb100-mod15-alphacat.html'), 'utf8');
-    ok('single file: no external src/href/import/url()', !/(src|href)\s*=\s*["'](https?:)?\/\//i.test(html) && !/@import|url\(\s*["']?https?:/i.test(html));
+    const VERGE = 'href="https://www.theverge.com/2019/11/8/20953522/how-to-take-screenshot-mac-windows-pc-iphone-android"';
+    const htmlNoHelp = html.replace(VERGE, ''); // the one allowed outside link: screenshot help, opened in a new tab
+    ok('single file: no external src/href/import/url() (except the screenshot help link)', html.includes(VERGE) && !/(src|href)\s*=\s*["'](https?:)?\/\//i.test(htmlNoHelp) && !/@import|url\(\s*["']?https?:/i.test(htmlNoHelp));
     ok('privacy: no email address or mailto link in the game', !/[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[a-z]{2,}|mailto:/i.test(html));
-  ok('art: inline SVG plus embedded images only (no outside image links), no audio', !/AudioContext/i.test(html) && !/(href|src)="https?:/i.test(html) && !/<img[^>]*src="(?!\$\{FACES|data:)/i.test(html) && /<svg class="sprite"/.test(html));
+  ok('art: inline SVG plus embedded images only (no outside image links), no audio', !/AudioContext/i.test(html) && !/(href|src)="https?:/i.test(html.replace(/href="https:\/\/www\.theverge\.com[^"]*"/, '')) && !/<img[^>]*src="(?!\$\{FACES|data:)/i.test(html) && /<svg class="sprite"/.test(html));
     const us = await page.evaluate(() => getComputedStyle(document.body).userSelect);
     ok('no text highlighting: user-select none on body', us === 'none');
     // every line in the lines table is 15 words or fewer
@@ -737,7 +738,7 @@ async function screenChecks(page, label, opts) {
     const rc = await page.textContent('#receipt');
     ok(`full game: test mode plays all ${n} levels to the results`, seen.size === n && await page.$('#results.on'), [...seen].join(' | '));
     ok(`full game: total $${40 * n} of $560 with ${n} tiles right`, rc.includes(`$${40 * n} of $560`) && (await page.$$('#receipt .tile.right')).length === n);
-    ok(`full game: receipt shows ${n} of 14 levels right (${Math.round(100 * n / 14)}%)`, rc.includes(`Levels right${n} of 14 (${Math.round(100 * n / 14)}%)`));
+    ok(`full game: receipt shows ${n} of 14 levels right (${Math.round(100 * n / 14)}%)`, rc.includes(`Stops right${n} of 14 (${Math.round(100 * n / 14)}%)`));
     ok('full game: all right earns the job ending, named on the receipt', /EndingGotthejob/.test(rc.replace(/\s/g, '')));
     ok('full game: no script errors', page.errs.length === 0, page.errs.join(' | '));
     await page.screenshot({ path: path.join(SHOTS, '12-results-full.png'), fullPage: true });
@@ -772,19 +773,17 @@ async function screenChecks(page, label, opts) {
     await tabTo(() => document.activeElement.id === 'btnIntroNext'); await page.keyboard.press('Enter'); await page.keyboard.press('Enter');
     for (let i = 0; i < 3; i++) if (await tabTo(() => document.activeElement.classList.contains('deal') && !document.activeElement.classList.contains('shown'))) await page.keyboard.press('Enter');
     ok('keyboard only: all three cards open', (await page.$$('.deal.shown')).length === 3);
-    await tabTo(() => (document.activeElement.dataset || {}).ref === 'F2');
+    await tabTo(() => (document.activeElement.dataset || {}).ref === 'E2');
     const f = await page.evaluate(() => AC.LVL.solve(2, AC.getRound()));
-    await page.keyboard.press('Enter'); await page.keyboard.type(f); await page.keyboard.press('Enter');
-    ok('keyboard only: Enter on a focused cell selects it, the formula lands there, and focus stays in the sheet',
-      await page.evaluate(f => AC.getState().lv.cells.F2 === f && (document.activeElement.dataset || {}).ref === 'F3', f));
+    await page.keyboard.type(f); await page.keyboard.press('Enter');
+    ok('keyboard only: typing on the focused answer cell puts the formula there, and focus stays in the sheet',
+      await page.evaluate(f => AC.getState().lv.cells.E2 === f && (document.activeElement.dataset || {}).ref === 'E3', f));
     await page.keyboard.press('ArrowUp'); await tabTo(() => document.activeElement.id === 'btnCopy'); await page.keyboard.press('Enter');
-    ok('keyboard only: Copy works after tabbing past other cells', await page.evaluate(() => !!AC.getState().lv.cells.F3));
+    ok('keyboard only: Copy works after tabbing past other cells', await page.evaluate(() => !!AC.getState().lv.cells.E3));
     const right = await page.evaluate(() => AC.correctPick(AC.getRound()));
     await tabTo(new Function(`return (document.activeElement.dataset || {}).p === '${right}'`)); await page.keyboard.press('Enter');
     await tabTo(() => document.activeElement.id === 'oYes', 4); await page.keyboard.press('Enter');
     ok('keyboard only: after confirming a pick, focus goes to the next prompt', await page.evaluate(() => document.activeElement.tagName === 'H2' && document.getElementById('decide').contains(document.activeElement)));
-    const row = await page.evaluate(r => (r === 'pass' ? AC.getRound().best : r) + 2, right);
-    await tabTo(new Function(`return (document.activeElement.dataset || {}).ref === 'F${row}'`)); await page.keyboard.press('Enter');
     await tabTo(() => document.activeElement.id === 'btnCheck'); await page.keyboard.press('Enter');
     await page.waitForSelector('#result.on', { timeout: 3000 }).catch(() => {});
     ok('keyboard only: Level 1 finishes with a good pick and a correct number', /Pick: good/.test(await page.textContent('#rLabels')) && /Number: correct/.test(await page.textContent('#rLabels')));

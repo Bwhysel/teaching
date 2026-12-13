@@ -67,6 +67,7 @@ h1:focus, h2:focus { outline: none; }
 .deal.shown { background: var(--peach); cursor: default; }
 .tray { display: flex; gap: 8px; flex-wrap: wrap; }
 .chip { min-height: 44px; padding: 4px 10px; border: 2px solid var(--ink); border-radius: 8px; background: var(--soft); font-weight: 700; font-size: 15px; }
+.trayH { flex-basis: 100%; margin: 0; font-size: 13px; font-weight: 700; color: var(--ink2); }
 .chip.armed { background: var(--gold); outline: 3px dashed var(--ink); outline-offset: 2px; }
 .decide { border: 2px solid var(--ink); border-radius: 10px; background: var(--card); padding: 10px; display: flex; flex-direction: column; gap: 10px; }
 .decide h2 { font-size: 18px; }
@@ -88,6 +89,9 @@ body.testing { padding-bottom: 120px; }
 .fbar .nm { font-weight: 900; min-width: 26px; }
 .fbar .tx { flex: 1; min-width: 0; font-size: 16px; white-space: nowrap; overflow-x: auto; font-family: ui-monospace, 'SF Mono', Menlo, Consolas, monospace; }
 .fbar .tx.editing:after { content: '|'; }
+.fbar .tx { cursor: text; min-height: 30px; display: flex; align-items: center; }
+.fbar [hidden] { display: none !important; }
+.fbar .fedit { border: none; background: #fff; outline: 2px solid var(--teal, #1f7a7a); border-radius: 4px; padding: 4px; min-height: 30px; }
 .gridwrap { border: 2px solid var(--ink); border-radius: 6px; background: var(--card); overflow: hidden; }
 table.sheet { border-collapse: collapse; width: 100%; table-layout: fixed; }
 table.sheet th { background: var(--soft); font-size: 12px; height: 22px; border-right: 1px solid #b9ad97; border-bottom: 1.5px solid var(--ink); }
@@ -119,6 +123,7 @@ table.sheet td button.err { color: var(--red); font-weight: 700; }
 .loan .track { position: relative; height: 16px; margin: 6px 0 4px; border: 2px solid var(--ink); border-radius: 999px; background: #fff; overflow: hidden; }
 .loan .fill { position: absolute; inset: 0 auto 0 0; background: var(--gold); border-right: 2px solid var(--ink); transition: width .6s ease-out; }
 .loan .sub { font-size: 14px; }
+.loan .fill.bonus { background: var(--green); }
 table.cmp { border-collapse: collapse; width: 100%; font-variant-numeric: tabular-nums; }
 table.cmp th, table.cmp td { border-bottom: 1px solid var(--line); padding: 6px 4px; text-align: right; font-size: 15px; }
 table.cmp th:first-child, table.cmp td:first-child { text-align: left; }
@@ -289,7 +294,7 @@ body:not(.kb) [tabindex="-1"]:focus { outline: none; }
       </div>
     </div>
     <div class="a-sheet" aria-label="Spreadsheet">
-      <div class="fbar"><span class="nm" id="fName">E2</span><span class="tx" id="fText" aria-live="polite"></span></div>
+      <div class="fbar"><span class="nm" id="fName">E2</span><span class="tx" id="fText" aria-live="polite" role="button" tabindex="0" aria-label="Formula bar: tap to type"></span><input class="tx fedit" id="fEdit" hidden autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Formula bar"></div>
       <div class="gridwrap" id="gridwrap"></div>
       <div class="sheettools">
         <button class="btn" id="btnCopy"></button>
@@ -307,7 +312,7 @@ body:not(.kb) [tabindex="-1"]:focus { outline: none; }
   <div class="page">
     <h2 id="rH" tabindex="-1"></h2>
     <div class="labels" id="rLabels"></div>
-    <div><div class="muted">Points this level</div><div class="ptswrap" id="rPtsWrap"><svg class="speed" viewBox="0 0 92 56" aria-hidden="true" focusable="false"><g stroke="#1f1a17" stroke-width="2" stroke-linecap="round"><path d="M4 28H16M88 28H76M10 8L20 16M82 8L72 16M10 48L20 40M82 48L72 40M46 2V9M46 54V47M28 4L31 11M64 4L61 11M28 52L31 45M64 52L61 45"/></g></svg><div class="pointsbig" id="rPoints"></div></div></div>
+    <div><div class="muted">Points this stop</div><div class="ptswrap" id="rPtsWrap"><svg class="speed" viewBox="0 0 92 56" aria-hidden="true" focusable="false"><g stroke="#1f1a17" stroke-width="2" stroke-linecap="round"><path d="M4 28H16M88 28H76M10 8L20 16M82 8L72 16M10 48L20 40M82 48L72 40M46 2V9M46 54V47M28 4L31 11M64 4L61 11M28 52L31 45M64 52L61 45"/></g></svg><div class="pointsbig" id="rPoints"></div></div></div>
     <div class="say max"><div class="who">Max</div><p id="rMax"></p>
       <button class="ghost" id="btnWhy" aria-expanded="false" aria-controls="rWhy">Why?</button>
       <div class="why" id="rWhy" hidden></div>
@@ -340,8 +345,8 @@ body:not(.kb) [tabindex="-1"]:focus { outline: none; }
 <section class="screen" id="results" aria-labelledby="sH">
   <div class="page">
     <div class="preview-tag" id="previewTag" hidden>PREVIEW: not saved</div>
-    <div class="row"><span id="shotLine" style="font-weight:700"></span><button class="ghost" id="btnShotHelp">How to take a screenshot</button></div>
     <h2 id="sH" tabindex="-1">Your results</h2>
+    <p id="shotLine"><a href="https://www.theverge.com/2019/11/8/20953522/how-to-take-screenshot-mac-windows-pc-iphone-android" target="_blank" rel="noopener">(Screenshot this and submit it for credit)</a></p>
     <label for="nameIn" class="muted">Your name</label>
     <input class="name" id="nameIn" autocomplete="name">
     <div>
@@ -428,15 +433,15 @@ const GAME_L = {
   mangoHelp: 'Mango, the bodega cat, can help. Always right, never free.',
   helpLine: 'Stuck, or something broke? Email your professor. Your progress is saved.',
   helpEnd: 'Questions about your result? Email your professor.',
-  restartAsk: 'Start over from Level 1?',
+  restartAsk: 'Start over from Stop 1?',
   restartAsk2: 'Your points, answers and reflection will be erased.',
-  restartAsk3: 'Every level gets new numbers. Your receipt will show that you started over.',
+  restartAsk3: 'Every stop gets new numbers. Your receipt will show that you started over.',
   hi: n => `Hi, ${n}!`,
   NAP_AT: 8,
   nap: n => `Halfway${n ? ', ' + n : ''}! Mango is taking a nap. Stretch and drink some water.`,
   napSaved: 'Your progress is saved. Come back anytime.',
   HARD_AT: [8, 10, 12, 14],
-  hardNote: 'Many students find this level hard. Take your time.',
+  hardNote: 'Many students find this stop hard. Take your time.',
   shortBy: (pts, bar) => `You earned $${pts}. The bar was $${bar}. You were $${bar - pts} short.`,
   reviewStart: 'Start with these money moves:',
   tapToSee: 'Tap to see',
@@ -445,6 +450,9 @@ const GAME_L = {
   confirmFinal: 'You cannot change your choice after this.',
   round2: 'Round to 2 decimals.',
   cellNone: 'Tap a sheet cell that shows a number.',
+  trayHead: 'Facts: tap one to add it to your formula.',
+  autoAsk: (ref, head) => `Your answer is cell ${ref}, under "${head}". Fix it if needed, then tap Check.`,
+  cellEmpty: (ref, head) => `Cell ${ref} is empty. Put your formula there, under "${head}".`,
   typeInstead: 'Type it instead',
   useCell: 'Use a sheet cell instead',
   triesLeft: n => n === 1 ? '1 try left' : `${n} tries left`,
@@ -460,18 +468,15 @@ const GAME_L = {
   sendNeedNumber: 'Pick a cell that shows a number, then tap Send.',
   badFormula: "There's a problem with this formula.",
   circ: 'Circular reference: a formula uses its own cell.',
-  hintAsk: "Mango's hint costs $10 of this level's points.",
+  hintAsk: "Mango's hint costs $10 of this stop's points.",
   hintAsk2: 'It shows the formulas, not the answer.',
   replayAsk: 'Play again with new numbers?',
   replayAsk2: 'Your new result will replace this one.',
   refl: ['Pick one money move from your list.',
          'Describe a real choice where you could use it, and what you would check.', 'Write 2 or 3 sentences.'],
   reflNeed: n => n >= 2 ? 'Thank you.' : `Write at least 2 sentences. You have ${n}.`,
-  shotLine: 'Last step: screenshot the box at the bottom of this page. Submit it in Brightspace.',
-  legend: '✓ right, ✗ wrong, H hint, R replay, m minutes on the level',
-  shotSteps: [['iPhone:', 'press the side button and volume up together.'], ['Android:', 'press power and volume down together.'],
-              ['Windows:', 'press Windows + Shift + S.'], ['Mac:', 'press Shift + Command + 4.'], ['Chromebook:', 'press Ctrl + Show windows.']],
-  comment: { 40: 'You found the best choice and proved it.', 30: 'Right choice, with help from Mango.', 0: 'This level did not earn points.' },
+  legend: '✓ right, ✗ wrong, H hint, R replay, m minutes at the stop',
+  comment: { 40: 'You found the best choice and proved it.', 30: 'Right choice, with help from Mango.', 0: 'This stop did not earn points.' },
   routeLine: '14 stops. Five boroughs. One job.',
   routeHome: "Mango's", routeEnd: 'Ms. Chen',
   stopCap: (n, left) => `Stop ${n} of 14 · ${left} to go`,
@@ -1225,7 +1230,7 @@ const LEVEL_8 = (() => {
     introMax: 'My feed says rates are going up. Roll over, obviously.',
     lead: "Lock in, or roll over? Suppose Max's forecast comes true.",
     dealWhat: 'Forward rate: the year 2 rate that makes both choices equal.',
-    guide: ['1. Tap each choice to see its rates.', '2. Find the forward rate in any empty cell.', '3. Lock in or roll over.'],
+    guide: ['1. Tap each choice to see its rates.', '2. Find the forward rate in row 2, under "Forward rate".', '3. Lock in or roll over.'],
     pickBtn: d => d === 'A' ? 'Lock in 2 years' : 'Roll over',
     confirmInvest: d => d === 'A' ? 'Lock in the 2-year CD?' : 'Roll over the 1-year CD?',
     askChosen: () => 'Type the forward rate for year 2.',
@@ -1511,7 +1516,7 @@ const LEVEL_11 = (() => {
     dealWhat: "Tax-equivalent yield: the taxable yield that matches a muni's tax-free yield.",
     guide: ['1. Tap each bond to see its numbers.', '2. Write a formula in row 2. Tap Copy for the other bonds.', '3. Choose a bond, or Pass.'],
     pickBtn: d => `Buy ${d}`,
-    passBtn: 'Pass: 3% savings',
+    passBtn: 'Pass: 3% savings (1.71% after tax)',
     confirmInvest: d => `Buy Bond ${d}?`,
     confirmPass: 'Pass and keep 3% savings?',
     askChosen: () => "Type the muni's tax-equivalent yield.",
@@ -1589,7 +1594,7 @@ const LEVEL_11 = (() => {
     head: { A1: 'Bond', B1: 'Yield', C1: 'Muni' },
     facts: d => [String(d.y), String(1 - d.taxed)],
     card: d => ({ sub: d.taxed ? 'Corporate (taxed)' : 'Muni (tax-free)', lines: [`Yield ${pct0(d.y)}`, d.taxed ? 'Muni: no' : 'Muni: yes'], aria: `${d.taxed ? 'corporate, taxed' : 'muni, tax-free'}, yield ${pct0(d.y)}` }),
-    chips: [{ t: 'Combined tax rate 43%', v: '0.43' }, { t: 'Savings 3%', v: '0.03' }],
+    chips: [{ t: 'Combined tax rate 43%', v: '0.43' }, { t: 'Savings 3% (1.71% after tax)', v: '0.03' }],
     table: rd => ({ head: ['Bond', 'Yield', 'Muni', 'Pre-tax equal'],
       rows: rd.deals.map((d, i) => [NAMES[i] + (i === rd.best ? ' (best)' : ''), pct0(d.y), d.taxed ? 'no' : 'yes', pct(tey(d))]),
       extra: ['Savings', '3%', 'no', '3.00%'] }),
@@ -1697,7 +1702,7 @@ const LEVEL_13 = (() => {
     move: 'Choose the least risk for each point of return.',
     introMax: 'My feed says highest return wins. Risk is for people who lose.',
     lead: 'Pick the mix with the least risk per point of return.',
-    dealWhat: 'Coefficient of variation: a way to compare risk to return.',
+    dealWhat: '', // Brett: no definition; students use their notes
     guide: ['1. Tap each mix to see its numbers.', '2. Write a formula in row 2. Tap Copy for the other mixes.', '3. Choose a mix.'],
     pickBtn: d => `Choose ${d}`,
     confirmInvest: d => `Choose Mix ${d}?`,
@@ -1709,11 +1714,10 @@ const LEVEL_13 = (() => {
     copyBtn: 'Copy to other mixes', copied: 'Copied to the other mixes.', copyNeedRow: "Write the formula in a mix's row first.",
     copyTyped: 'This formula uses typed numbers. The copy will not change for each mix.',
     locked: "This cell holds the mix's numbers.",
-    hint: ['Coefficient of variation = standard deviation ÷ expected return'],
+    hint: [], // no hint on this stop (Brett)
     words: [
       ['Expected return:', 'the average yearly return the mix should earn.'],
       ['Standard deviation:', 'how far a year can swing from the average.'],
-      ['Coefficient of variation:', 'a measure of risk for each point of return.']
     ],
     max: {
       goodNoTrap: 'Highest return, like my feed said.',
@@ -1849,6 +1853,11 @@ const LEVEL_14 = (() => {
    window.AC_EXTRA_LEVELS lets the automated tests add a practice level.
    ===================================================================== */
 const BUILT = [LEVEL_1, LEVEL_2, LEVEL_3, LEVEL_4, LEVEL_5, LEVEL_6, LEVEL_7, LEVEL_8, LEVEL_9, LEVEL_10, LEVEL_11, LEVEL_12, LEVEL_13, LEVEL_14];
+// The answer column's label (row 1). After a choice, the game reads the answer from this column, in the chosen row.
+const ANS_HEAD = { 1: 'Ann. return', 2: 'Cash flow', 3: 'Shop value', 4: 'Present value', 5: 'Years', 6: 'Total interest', 7: 'Real rate',
+  8: 'Forward rate', 9: 'Total interest', 10: 'Bond value', 11: 'Tax-eq. yield', 12: 'Stock value', 13: 'Coef. of var.', 14: 'Gap' };
+BUILT.forEach(l => { if (!l.ansHead) l.ansHead = ANS_HEAD[l.id]; });
+LEVEL_8.answerRow = () => 0; // one forward rate: read from row 2
 // window.AC_LEVEL_LIMIT (tests only) keeps just the first few levels.
 const LEVELS = BUILT.slice(0, window.AC_LEVEL_LIMIT || BUILT.length).concat(Array.isArray(window.AC_EXTRA_LEVELS) ? window.AC_EXTRA_LEVELS : []);
 
@@ -2184,9 +2193,11 @@ const LV = { active: 'E2', editing: false, buf: '', armed: null, fx: false }; //
 // Column A names the options; the level's fact columns follow (B, C, ...). Rows 1 to 4 of those columns are locked.
 const factCols = () => COLS.slice(1, 1 + Object.keys(LVL.head).length - 1);
 const answerCol = () => COLS[1 + factCols().length];
-function isLocked(ref) { return ('A' + factCols()).includes(ref[0]) && +ref.slice(1) <= NOPT() + 1; }
+function isLocked(ref) { return (('A' + factCols()).includes(ref[0]) && +ref.slice(1) <= NOPT() + 1) || (!!LVL.ansHead && ref === answerCol() + '1'); }
+const ansRef = () => answerCol() + (ansRow(RD, S.lv.pick) + 2);
 function factCells() {
   const o = Object.assign({}, LVL.head), fc = factCols();
+  if (LVL.ansHead) o[answerCol() + '1'] = LVL.ansHead;
   for (let i = 0; i < NOPT(); i++) {
     const r = i + 2; o['A' + r] = LVL.rowName ? LVL.rowName(i) : NAMES[i];
     if (S.lv.revealed[i]) LVL.facts(RD.deals[i]).forEach((v, j) => { o[fc[j] + r] = v; });
@@ -2217,8 +2228,36 @@ function renderSheet() {
   const raw = isLocked(LV.active) ? (factCells()[LV.active] || '') : (S.lv.cells[LV.active] || '');
   $('fName').textContent = LV.active;
   const tx = $('fText'); tx.textContent = LV.editing ? LV.buf : raw; tx.classList.toggle('editing', LV.editing);
+  const fe = $('fEdit'); if (!fe.hidden) { if (!LV.editing) closeBar(); else if (fe.value !== LV.buf) fe.value = LV.buf; }
   if (ctx.circ) $('sheetMsg').textContent = L.circ;
   renderCellAns(); syncCheck();
+}
+// Formula bar: tap it to type with the device keyboard (and edit mid-formula). Keypad and cell taps still work.
+let lastDown = null;
+document.addEventListener('pointerdown', e => { lastDown = e.target; }, true);
+function closeBar() { $('fEdit').hidden = true; $('fText').hidden = false; }
+function openBar() {
+  if (!S.lv || isLocked(LV.active)) { sheetMsg(L.locked); return; }
+  if (!LV.editing) { LV.editing = true; LV.buf = S.lv.cells[LV.active] || ''; }
+  const fe = $('fEdit'); fe.value = LV.buf; $('fText').hidden = true; fe.hidden = false; fe.focus();
+  try { fe.setSelectionRange(fe.value.length, fe.value.length); } catch (e) {}
+}
+function wireBar() {
+  const fe = $('fEdit'), tx = $('fText');
+  tx.onclick = openBar;
+  tx.onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openBar(); } };
+  fe.oninput = () => { LV.buf = fe.value; renderSheet(); };
+  fe.onkeydown = e => {
+    if (e.key === 'Enter') { e.preventDefault(); LV.buf = fe.value; closeBar(); keyInput('ENTER'); }
+    else if (e.key === 'Escape') { e.preventDefault(); closeBar(); keyInput('ESC'); }
+  };
+  fe.onblur = () => setTimeout(() => {
+    if (document.activeElement === fe || fe.hidden) return;
+    const keep = lastDown && lastDown.closest && lastDown.closest('#keypad, #tray, #gridwrap');
+    closeBar();
+    if (LV.editing && !keep) { if (!commit()) { LV.editing = true; } }
+    renderSheet();
+  }, 0);
 }
 function sheetMsg(t) { $('sheetMsg').textContent = t || ''; }
 function pointMode() { return LV.editing && LV.buf[0] === '=' && /[=+\-*/^(,:]$/.test(LV.buf); }
@@ -2342,7 +2381,7 @@ function renderDeals() {
 }
 function renderTray() {
   const chips = (typeof LVL.chips === 'function' ? LVL.chips(RD) : LVL.chips) || [];
-  $('tray').innerHTML = chips.map(c => `<button class="chip" data-v="${c.v}" aria-label="${esc(c.t)}. Tap, then tap a cell to use it.">${esc(c.t)}</button>`).join('');
+  $('tray').innerHTML = (chips.length ? `<p class="trayH">${esc(L.trayHead)}</p>` : '') + chips.map(c => `<button class="chip" data-v="${c.v}" aria-label="${esc(c.t)}. Tap to add it to your formula.">${esc(c.t)}</button>`).join('');
   $('tray').querySelectorAll('.chip').forEach(ch => ch.onclick = () => tapChip(ch));
 }
 function renderHintBtn() { $('btnHint').textContent = S.hintUsed ? "Mango's hint (bought)" : `Mango's hint · ${money(C.HINT_COST)}`; }
@@ -2356,7 +2395,7 @@ function renderDecide() {
   }
   const chosen = lv.pick === 'pass' ? 'You chose Pass.' : `You chose ${optName(lv.pick)}.`;
   const pass = lv.pick === 'pass', typing = !!lv.typing;
-  const ask = typing ? (pass ? L.askPass : L.askChosen(NAMES[lv.pick])) : (pass ? L.tapPass : L.tapChosen(NAMES[lv.pick]));
+  const ask = typing ? (pass ? L.askPass : L.askChosen(NAMES[lv.pick])) : L.autoAsk(ansRef(), LVL.ansHead);
   d.innerHTML = `<h2>${chosen}</h2><p>${esc(ask)}</p>` +
     (typing
       ? `<p class="muted">${L.round2}</p><div class="numrow"><label class="numbox"><span class="sr">${esc(L.numLabel)}</span>${curUnit() === 'money' ? '<span aria-hidden="true">$</span>' : ''}<input id="numIn" inputmode="decimal" autocomplete="off" value="${esc(lv.entry)}">${curUnit() === 'pct' ? '<span aria-hidden="true">%</span>' : ''}</label></div>`
@@ -2377,15 +2416,14 @@ function renderDecide() {
 function currentAnswer() {
   const lv = S.lv;
   if (lv.typing) { const raw = ($('numIn') ? $('numIn').value : lv.entry || '').trim(); return { raw, v: parseEntry(raw), key: 'T:' + raw }; }
-  if (!lv.cellPicked) return { raw: '', v: null, key: null, ref: null };
-  const cv = sheetCtx().value(LV.active);
-  if (typeof cv !== 'number' || !isFinite(cv)) return { raw: '', v: null, key: null, ref: LV.active };
-  const raw = String(cv); return { raw, v: parseEntry(raw), key: 'C:' + LV.active + ':' + raw, ref: LV.active };
+  const ref = ansRef(), cv = sheetCtx().value(ref);
+  if (typeof cv !== 'number' || !isFinite(cv)) return { raw: '', v: null, key: null, ref };
+  const raw = String(cv); return { raw, v: parseEntry(raw), key: 'C:' + ref + ':' + raw, ref };
 }
 function renderCellAns() {
   const el = $('cellAns'); if (!el || !S.lv || S.lv.phase !== 'number' || S.lv.typing) return;
   const a = currentAnswer();
-  el.textContent = a.v == null ? L.cellNone : L.cellAnswer(a.ref, showEntry(a.v));
+  el.textContent = a.v == null ? L.cellEmpty(a.ref, LVL.ansHead) : L.cellAnswer(a.ref, showEntry(a.v));
 }
 function syncCheck() {
   const b = $('btnCheck'); if (!b || !S.lv || S.lv.phase !== 'number') return;
@@ -2401,7 +2439,7 @@ function confirmPick(p, opener) {
 }
 function choose(p) {
   if (S.lv.phase !== 'deal') return;
-  S.lv.pick = p; S.lv.phase = 'number'; S.lv.cellPicked = false; S.guideDone = true; save(); renderGuide(); renderDecide();
+  S.lv.pick = p; S.lv.phase = 'number'; S.lv.cellPicked = true; S.guideDone = true; save(); if (!LV.editing) LV.active = ansRef(); renderSheet(); renderGuide(); renderDecide();
   const inp = $('numIn'); if (inp) inp.focus({ preventScroll: true }); else { const h = $('decide').querySelector('h2'); if (h) { h.tabIndex = -1; h.focus({ preventScroll: true }); } }
 }
 let checking = false;
@@ -2409,7 +2447,7 @@ function check() {
   const lv = S.lv; if (checking || lv.phase !== 'number') return;
   if (!lv.typing && LV.editing && !commit()) return;
   const a = currentAnswer();
-  if (a.v == null) { $('numMsg').textContent = lv.typing ? L.noNumber : L.cellNone; return; }
+  if (a.v == null) { $('numMsg').textContent = lv.typing ? L.noNumber : L.cellEmpty(a.ref, LVL.ansHead); return; }
   if (lv.lastWrong != null && a.key === lv.lastWrong) return;
   checking = true;
   const ok = entryOk(a.raw, targetFor(RD, lv.pick));
@@ -2438,7 +2476,8 @@ function openWords() {
 }
 function showLevel() {
   RD = genRound(S.lv.seed);
-  $('lvTitle').innerHTML = `${miniIcon(LVL.id)}<b>Level ${LVL.id}</b> · ${esc(LVL.short)}`; $('btnCopy').textContent = L.copyBtn;
+  $('lvTitle').innerHTML = `${miniIcon(LVL.id)}<b>Stop ${LVL.id}</b> · ${esc(LVL.short)}`; $('btnCopy').textContent = L.copyBtn;
+  $('btnHint').hidden = !(L.hint && L.hint.length); $('dealWhat').hidden = !L.dealWhat;
   $('lH').textContent = L.lead; $('dealWhat').textContent = L.dealWhat; $('sheetTip').textContent = L.sheetTip; sheetMsg('');
   renderBar(); renderGuide(); renderDeals(); renderTray(); renderHintBtn(); renderSheet(); renderKeypad(); renderDecide();
   show('level');
@@ -2449,16 +2488,16 @@ function showLevel() {
    ===================================================================== */
 // Mango's loan meter: total points so far toward the $280 the credit union needs to fund Mango's bodega loan.
 function renderLoan(points) {
-  const tot = ptsNow(), pct = Math.min(1, tot / C.BAR);
-  $('rLoanAdd').textContent = `+${money(points)} this level`; $('rLoanAdd').classList.toggle('zero', !points); $('rLoan').dataset.add = points;
-  $('rLoanFill').style.width = (pct * 100).toFixed(1) + '%'; $('rLoanFill').hidden = !tot;
-  $('rLoanSub').textContent = tot >= C.BAR ? `${money(tot)} raised. Mango's loan is funded!` : `${money(tot)} of ${money(C.BAR)} raised for Mango's bodega.`;
+  const tot = ptsNow(), funded = tot >= C.BAR, pct = funded ? Math.min(1, (tot - C.BAR) / (C.MAX_POINTS - C.BAR)) : tot / C.BAR;
+  $('rLoanAdd').textContent = `+${money(points)} this stop`; $('rLoanAdd').classList.toggle('zero', !points); $('rLoan').dataset.add = points;
+  $('rLoanFill').style.width = (pct * 100).toFixed(1) + '%'; $('rLoanFill').hidden = !tot || (funded && tot === C.BAR); $('rLoanFill').classList.toggle('bonus', funded);
+  $('rLoanSub').textContent = tot >= C.BAR ? `Mango's loan is funded! Bonus for members: ${money(tot - C.BAR)} of ${money(C.MAX_POINTS - C.BAR)}.` : `${money(tot)} of ${money(C.BAR)} raised for Mango's bodega.`;
 }
 let holdT = null;
 function showResult() {
   RD = genRound(S.lv.seed);
   const r = REC(), good = r.correct;
-  $('rH').textContent = `Level ${LVL.id} result`; $('btnSeeDeals').textContent = L.seeAll;
+  $('rH').textContent = `Stop ${LVL.id} result`; $('btnSeeDeals').textContent = L.seeAll;
   $('rLabels').innerHTML = `<span class="label ${good ? 'good' : 'poor'}">Pick: ${good ? 'good' : 'poor'}</span><span class="label ${r.numOk ? 'good' : 'poor'}">Number: ${r.numOk ? 'correct' : 'not correct'}</span>`;
   $('rPoints').textContent = money(r.points); $('rPoints').classList.remove('pop'); void $('rPoints').offsetWidth; if (r.points > 0) $('rPoints').classList.add('pop');
   $('rMax').textContent = L.max[r.cs];
@@ -2477,7 +2516,7 @@ function showResult() {
     (tb.extra ? `<tr>${td(tb.extra)}</tr>` : '') + '</tbody></table>';
   $('rDeals').hidden = true; $('btnSeeDeals').setAttribute('aria-expanded', 'false');
   const canReplay = S.replaysUsed < C.REPLAYS;
-  $('rActions').innerHTML = (canReplay ? `<button class="btn" id="btnReplay">Play Level ${LVL.id} again (${C.REPLAYS - S.replaysUsed} left)</button>` : '') + '<button class="btn primary big" id="btnCont">Continue</button>';
+  $('rActions').innerHTML = (canReplay ? `<button class="btn" id="btnReplay">Play Stop ${LVL.id} again (${C.REPLAYS - S.replaysUsed} left)</button>` : '') + '<button class="btn primary big" id="btnCont">Continue</button>';
   $('rActions').querySelectorAll('button').forEach(b => b.disabled = true);
   clearTimeout(holdT); holdT = setTimeout(() => $('rActions').querySelectorAll('button').forEach(b => b.disabled = false), C.RESULT_HOLD_MS);
   if (canReplay) $('btnReplay').onclick = askReplay;
@@ -2551,8 +2590,8 @@ function renderReceipt() {
   const tiles = Array.from({ length: C.LEVELS }, (_, i) => {
     const r = byId[i + 1];
     if (r) { const right = r.correct && r.numOk; const marks = (r.hint ? 'H' : '') + (r.replay ? 'R' : '');
-      return `<div class="tile ${right ? 'right' : 'wrong'}" aria-label="Level ${i + 1}: ${right ? 'right' : 'wrong'}, ${r.hint ? 'hint used' : 'no hint'}, ${r.replay ? 'replay used' : 'no replay'}, ${minWords((S.lvMs || {})[i + 1])}">${i + 1}<b>${right ? '✓' : '✗'}</b><i>${marks ? marks + ' ' : ''}${esc(fmtMin((S.lvMs || {})[i + 1]))}</i></div>`; }
-    return `<div class="tile nb" aria-label="Level ${i + 1}: not built yet">${i + 1}<b>–</b>&nbsp;</div>`;
+      return `<div class="tile ${right ? 'right' : 'wrong'}" aria-label="Stop ${i + 1}: ${right ? 'right' : 'wrong'}, ${r.hint ? 'hint used' : 'no hint'}, ${r.replay ? 'replay used' : 'no replay'}, ${minWords((S.lvMs || {})[i + 1])}">${i + 1}<b>${right ? '✓' : '✗'}</b><i>${marks ? marks + ' ' : ''}${esc(fmtMin((S.lvMs || {})[i + 1]))}</i></div>`; }
+    return `<div class="tile nb" aria-label="Stop ${i + 1}: not built yet">${i + 1}<b>–</b>&nbsp;</div>`;
   }).join('');
   const nRight = played.filter(r => r.correct && r.numOk).length;
   const comment = played.length === 1 ? (L.comment[total] || L.comment[0]) : '';
@@ -2560,8 +2599,8 @@ function renderReceipt() {
   $('receipt').innerHTML = `
     ${TEST ? '<div class="testflag">TEST MODE: not a valid result</div>' : ''}
     <div class="kv"><span id="rcName">${esc(S.name || 'Name: —')}</span><b>${d.toLocaleDateString('en-US', { year: 'numeric', month: 'short', day: 'numeric' })}</b></div>
-    <div><div class="kv"><span>Levels right</span><b id="rcGrade">${nRight} of ${C.LEVELS} (${Math.round(100 * nRight / C.LEVELS)}%)</b></div><div class="score">${money(total)} of ${money(C.MAX_POINTS)}</div><div>${esc(comment)}</div></div>
-    <div class="tiles" role="list" aria-label="Levels">${tiles}</div>
+    <div><div class="kv"><span>Stops right</span><b id="rcGrade">${nRight} of ${C.LEVELS} (${Math.round(100 * nRight / C.LEVELS)}%)</b></div><div class="score">${money(total)} of ${money(C.MAX_POINTS)}</div><div>${esc(comment)}</div></div>
+    <div class="tiles" role="list" aria-label="Stops">${tiles}</div>
     <div class="small">${esc(L.legend)}</div>
     <div class="kv"><span>Ending</span><b>${(PREVIEW || endingKind()) === 'win' ? 'Got the job' : 'Not this time'}</b></div>
     <div class="kv"><span>Max's shortcut</span><b>${L.maxRow(tally().max, tally().n)}</b></div>
@@ -2573,17 +2612,14 @@ function renderReceipt() {
 }
 function showResults() {
   S.timing = false; S.resultsSeen = true; save();
-  $('nameIn').value = S.name; $('commentIn').value = S.comment; $('shotLine').textContent = L.shotLine;
+  $('nameIn').value = S.name; $('commentIn').value = S.comment;
   $('previewTag').hidden = !PREVIEW;
   renderReceipt(); renderStars(); show('results');
 }
+wireBar();
 $('nameTitle').addEventListener('input', () => { S.name = $('nameTitle').value; save(); });
 $('nameIn').addEventListener('input', () => { S.name = $('nameIn').value; save(); const n = $('rcName'); if (n) n.textContent = S.name || 'Name: —'; });
 $('commentIn').addEventListener('input', () => { S.comment = $('commentIn').value; save(); const c = $('rcComment'); if (c) c.textContent = S.comment ? 'Comment: ' + S.comment : ''; });
-$('btnShotHelp').onclick = () => {
-  openOverlay(`<h2 id="ovlH">How to take a screenshot</h2>` + L.shotSteps.map(([a, b]) => `<p><b>${esc(a)}</b> ${esc(b)}</p>`).join('') + `<div class="row"><button class="btn primary" id="oClose">Close</button></div>`, $('btnShotHelp'));
-  $('oClose').onclick = closeOverlay;
-};
 
 /* =====================================================================
    START, INTRO, BOOT
@@ -2608,7 +2644,7 @@ $('btnStart').onclick = () => {
 function lineHTML(curId) {
   const dots = LEVELS.map(l => {
     const r = S.recs[l.id];
-    if (l.id === curId) return `<span class="st now" title="Level ${l.id}"></span>`;
+    if (l.id === curId) return `<span class="st now" title="Stop ${l.id}"></span>`;
     if (r) { const ok = r.correct && r.numOk; return `<span class="st ${ok ? 'right' : 'wrong'}">${ok ? '✓' : '✗'}</span>`; }
     return '<span class="st"></span>';
   }).join('');
@@ -2645,10 +2681,10 @@ function showIntro() {
   if (nap) { $('napText').textContent = L.nap(firstName()); $('napSaved').textContent = L.napSaved; react($('napBox'), 'zzz'); }
   $('hardNote').hidden = !L.HARD_AT.includes(LVL.id); $('hardNote').textContent = L.hardNote;
   if (mt) { const t = tally(); $('maxText').textContent = L.maxText(LVL.id, t.you, t.max, firstName()); react($('maxTextBox'), t.you > t.max ? 'sweat' : 'sparkle'); mood($('maxTextBox'), t.you > t.max ? (LVL.id >= 13 ? 'defeated' : 'startled') : 'smug'); }
-  $('iH').textContent = `Level ${LVL.id}: ${LVL.title}`;
+  $('iH').textContent = `Stop ${LVL.id}: ${LVL.title}`;
   $('introMango').textContent = (LVL.id === LEVELS[0].id && firstName() ? L.hi(firstName()) + ' ' : '') + L.introMango; $('introMango2').textContent = L.introMango2; $('introMax').textContent = L.introMax;
   $('introMaxBox').hidden = S.introStep < 1;
-  $('btnIntroNext').textContent = S.introStep < 1 ? 'Next' : `Start Level ${LVL.id}`;
+  $('btnIntroNext').textContent = S.introStep < 1 ? 'Next' : "Let's go";
   show('intro');
 }
 $('btnIntroNext').onclick = () => {
