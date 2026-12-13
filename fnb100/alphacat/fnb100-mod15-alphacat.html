@@ -127,7 +127,7 @@ table.cmp tr.best td { font-weight: 800; }
 /* Results page */
 textarea { width: 100%; min-height: 140px; border: 2px solid var(--ink); border-radius: 8px; padding: 10px; font-size: 16px; line-height: 1.4; background: #fff; resize: vertical; }
 .name { width: 100%; min-height: 46px; border: 2px solid var(--ink); border-radius: 8px; padding: 8px 10px; font-size: 17px; background: #fff; }
-.receipt { background: #fff; border: 2px solid var(--ink); border-radius: 10px; padding: 10px 12px; display: flex; flex-direction: column; gap: 5px; }
+.receipt { background: #fff; border: 2px solid var(--ink); border-radius: 10px; padding: 10px 12px; display: flex; flex-direction: column; gap: 4px; }
 .receipt .score { font-size: 28px; font-weight: 900; font-variant-numeric: tabular-nums; }
 .kv { display: flex; justify-content: space-between; gap: 10px; font-size: 15px; border-bottom: 1px dashed #b9ad97; padding-bottom: 2px; font-variant-numeric: tabular-nums; }
 .kv b { text-align: right; }
@@ -140,6 +140,7 @@ table.lvls td.nb { color: var(--ink2); }
 .tiles { display: grid; grid-template-columns: repeat(7, 1fr); gap: 3px; }
 .tile { border: 1.5px solid var(--ink); border-radius: 4px; text-align: center; font-size: 12px; line-height: 1.15; padding: 2px 0; background: #fff; font-variant-numeric: tabular-nums; }
 .tile b { display: block; font-size: 15px; }
+.tile i { display: block; font-style: normal; font-size: 11px; white-space: nowrap; }
 .tile.nb { background: #efe8da; color: var(--ink2); border-color: #b9ad97; }
 .tile.right { background: #dcefdc; } .tile.wrong { background: #f6d9d6; }
 .receipt .small { font-size: 13px; color: var(--ink2); }
@@ -250,6 +251,7 @@ body:not(.kb) [tabindex="-1"]:focus { outline: none; }
     <div class="row" style="justify-content:center">
       <button class="btn primary big" id="btnStart">Start</button>
     </div>
+    <div class="row" style="justify-content:center"><button class="ghost" id="btnRestartTitle" hidden>Start over with new numbers</button></div>
     <p class="muted helpline" id="helpTitle"></p>
   </div>
 </section>
@@ -350,6 +352,7 @@ body:not(.kb) [tabindex="-1"]:focus { outline: none; }
     <div class="row"><span id="shotLine" style="font-weight:700"></span><button class="info" id="btnShotHelp" aria-label="How to take a screenshot">ⓘ</button></div>
     <p class="muted helpline" id="resHelp"></p>
     <div class="receipt" id="receipt"></div>
+    <div class="row"><button class="ghost" id="btnRestart">Start over with new numbers</button></div>
   </div>
 </section>
 
@@ -425,6 +428,9 @@ const GAME_L = {
   mangoHelp: 'Mango, the bodega cat, can help. Always right, never free.',
   helpLine: 'Stuck, or something broke? Email your professor. Your progress is saved.',
   helpEnd: 'Questions about your result? Email your professor.',
+  restartAsk: 'Start over from Level 1?',
+  restartAsk2: 'Your points, answers and reflection will be erased.',
+  restartAsk3: 'Every level gets new numbers. Your receipt will show that you started over.',
   hi: n => `Hi, ${n}!`,
   NAP_AT: 8,
   nap: n => `Halfway${n ? ', ' + n : ''}! Mango is taking a nap. Stretch and drink some water.`,
@@ -462,7 +468,7 @@ const GAME_L = {
          'Describe a real choice where you could use it, and what you would check.', 'Write 2 or 3 sentences.'],
   reflNeed: n => n >= 2 ? 'Thank you.' : `Write at least 2 sentences. You have ${n}.`,
   shotLine: 'Take a screenshot of the box below. Submit it in Brightspace.',
-  legend: '✓ right, ✗ wrong, H hint, R replay',
+  legend: '✓ right, ✗ wrong, H hint, R replay, m minutes on the level',
   shotSteps: [['iPhone:', 'press the side button and volume up together.'], ['Android:', 'press power and volume down together.'],
               ['Windows:', 'press Windows + Shift + S.'], ['Mac:', 'press Shift + Command + 4.'], ['Chromebook:', 'press Ctrl + Show windows.']],
   comment: { 40: 'You found the best choice and proved it.', 30: 'Right choice, with help from Mango.', 0: 'This level did not earn points.' },
@@ -2079,7 +2085,7 @@ function freshState() {
   // cur: the id of the level being played (not its position, so adding or fixing a level later keeps saves valid).
   // lv, hintUsed, replaysUsed, introStep and guideDone belong to that level. recs[id]: that level's latest result.
   return { v: SAVE_V, cur: LEVELS[0].id, seeds: [], sigs: [], screen: 'title', introStep: 0, guideDone: false, hintUsed: false, replaysUsed: 0,
-    lv: null, recs: {}, playMs: 0, timing: false, reflection: '', reflDone: false, name: '', rating: 0, comment: '', resultsSeen: false };
+    lv: null, recs: {}, playMs: 0, lvMs: {}, timing: false, reflection: '', reflDone: false, name: '', rating: 0, comment: '', resultsSeen: false, restarts: 0 };
 }
 let S = freshState(), storageOk = true;
 // Saves are kept across updates. A save from a newer or unknown format starts fresh.
@@ -2137,15 +2143,24 @@ $('ovl').addEventListener('click', e => { if (e.target.id === 'ovl') closeOverla
 document.addEventListener('keydown', e => { if (e.key === 'Escape' && $('ovl').classList.contains('on')) closeOverlay(); });
 
 /* =====================================================================
-   PLAY TIME (counts only while the page is visible)
+   PLAY TIME (counts only while the page is visible and the student has
+   tapped, clicked, typed or scrolled in the last 5 minutes; also kept per level)
    ===================================================================== */
-let lastTick = performance.now();
+const IDLE_MS = 5 * 60 * 1000;
+let lastTick = performance.now(), lastInput = performance.now();
+['pointerdown', 'keydown', 'input', 'scroll', 'wheel', 'touchstart'].forEach(t => window.addEventListener(t, () => { lastInput = performance.now(); }, { passive: true, capture: true }));
 setInterval(() => {
   const now = performance.now();
-  if (!document.hidden && S.timing) { S.playMs += Math.min(now - lastTick, 2000); save(); }
+  if (!document.hidden && S.timing && now - lastInput < IDLE_MS) {
+    const d = Math.min(now - lastTick, 2000); S.playMs += d;
+    if (!S.lvMs || typeof S.lvMs !== 'object') S.lvMs = {};
+    S.lvMs[S.cur] = (S.lvMs[S.cur] || 0) + d; save();
+  }
   lastTick = now;
 }, 1000);
-document.addEventListener('visibilitychange', () => { lastTick = performance.now(); });
+document.addEventListener('visibilitychange', () => { lastTick = performance.now(); lastInput = performance.now(); });
+const minWords = ms => { const m = Math.round((ms || 0) / 60000); return m < 1 ? 'under 1 minute' : m === 1 ? 'about 1 minute' : `about ${m} minutes`; };
+const fmtMin = ms => { const m = Math.round((ms || 0) / 60000); return m < 1 ? '<1m' : m + 'm'; };
 function fmtTime(ms) { const s = Math.round(ms / 1000); return Math.floor(s / 60) + ' min ' + String(s % 60).padStart(2, '0') + ' s'; }
 
 /* =====================================================================
@@ -2522,21 +2537,22 @@ function renderReceipt() {
   const tiles = Array.from({ length: C.LEVELS }, (_, i) => {
     const r = byId[i + 1];
     if (r) { const right = r.correct && r.numOk; const marks = (r.hint ? 'H' : '') + (r.replay ? 'R' : '');
-      return `<div class="tile ${right ? 'right' : 'wrong'}" aria-label="Level ${i + 1}: ${right ? 'right' : 'wrong'}, ${r.hint ? 'hint used' : 'no hint'}, ${r.replay ? 'replay used' : 'no replay'}">${i + 1}<b>${right ? '✓' : '✗'}</b>${marks || '&nbsp;'}</div>`; }
+      return `<div class="tile ${right ? 'right' : 'wrong'}" aria-label="Level ${i + 1}: ${right ? 'right' : 'wrong'}, ${r.hint ? 'hint used' : 'no hint'}, ${r.replay ? 'replay used' : 'no replay'}, ${minWords((S.lvMs || {})[i + 1])}">${i + 1}<b>${right ? '✓' : '✗'}</b><i>${marks ? marks + ' ' : ''}${esc(fmtMin((S.lvMs || {})[i + 1]))}</i></div>`; }
     return `<div class="tile nb" aria-label="Level ${i + 1}: not built yet">${i + 1}<b>–</b>&nbsp;</div>`;
   }).join('');
+  const nRight = played.filter(r => r.correct && r.numOk).length;
   const comment = played.length === 1 ? (L.comment[total] || L.comment[0]) : '';
   const d = new Date();
   $('receipt').innerHTML = `
     ${TEST ? '<div class="testflag">TEST MODE: not a valid result</div>' : ''}
     <div class="kv"><span id="rcName">${esc(S.name || 'Name: —')}</span><b>${d.toLocaleDateString('en-US', { year: 'numeric', month: 'short', day: 'numeric' })}</b></div>
-    <div><div class="muted">Total points</div><div class="score">${money(total)} of ${money(C.MAX_POINTS)}</div><div>${esc(comment)}</div></div>
+    <div><div class="kv"><span class="muted">Total points</span><b id="rcGrade">${nRight} of ${C.LEVELS} levels right (${Math.round(100 * nRight / C.LEVELS)}%)</b></div><div class="score">${money(total)} of ${money(C.MAX_POINTS)}</div><div>${esc(comment)}</div></div>
     <div class="tiles" role="list" aria-label="Levels">${tiles}</div>
     <div class="small">${esc(L.legend)}</div>
     <div class="kv"><span>Ending</span><b>${(PREVIEW || endingKind()) === 'win' ? 'Got the job' : 'Not this time'}</b></div>
     <div class="kv"><span>Max's shortcut</span><b>${L.maxRow(tally().max, tally().n)}</b></div>
     <div class="kv"><span>Play time</span><b>${fmtTime(S.playMs)}</b></div>
-    <div class="kv"><span>Replays used</span><b>${played.filter(r => r.replay).length}</b></div>
+    <div class="kv"><span>Replays · Restarts</span><b>${played.filter(r => r.replay).length} · ${S.restarts || 0}</b></div>
     <div class="kv"><span>Rating</span><b id="rcStars">${S.rating ? '★'.repeat(S.rating) + '☆'.repeat(5 - S.rating) : '—'}</b></div>
     <div class="small" id="rcComment">${S.comment ? 'Comment: ' + esc(S.comment) : ''}</div>
     <div><div class="muted">Your reflection</div><div class="refl">${esc(S.reflection || '—')}</div></div>`;
@@ -2558,6 +2574,17 @@ $('btnShotHelp').onclick = () => {
 /* =====================================================================
    START, INTRO, BOOT
    ===================================================================== */
+// Start over: erase this run but keep every round already seen (so no numbers repeat), the name, and a count of restarts.
+function askRestart(opener) {
+  openOverlay(`<h2 id="ovlH">${esc(L.restartAsk)}</h2><p>${esc(L.restartAsk2)}</p><p>${esc(L.restartAsk3)}</p><div class="row"><button class="btn primary" id="oRestart">Start over</button><button class="ghost" id="oKeep">Cancel</button></div>`, opener);
+  $('oKeep').onclick = closeOverlay;
+  $('oRestart').onclick = () => {
+    const keep = { seeds: S.seeds, sigs: S.sigs, name: S.name, restarts: (S.restarts || 0) + 1 };
+    S = Object.assign(freshState(), keep); save(); location.reload();
+  };
+}
+$('btnRestart').onclick = () => askRestart($('btnRestart'));
+$('btnRestartTitle').onclick = () => askRestart($('btnRestartTitle'));
 $('btnStart').onclick = () => {
   if (!S.timing && !S.resultsSeen) { S.timing = true; lastTick = performance.now(); }
   if (S.lv) return resume();
@@ -2705,12 +2732,13 @@ function boot() {
   load(); useLevel(S.cur);
   if (S.lv) RD = genRound(S.lv.seed);
   $('btnStart').textContent = S.lv ? 'Continue' : 'Start';
+  $('btnRestartTitle').hidden = !(S.lv || Object.keys(S.recs).length);
   if (S.lv && S.screen !== 'title') { if (!S.resultsSeen) S.timing = true; return resume(); }
   show('title');
 }
 // Test hooks (read-only use in automated checks)
 // AC.C and AC.L are the current level's merged values. AC.LEVELS lists every level config.
-window.AC = { TEST, LEVELS, entryOk, GAME_C, GAME_L, get C() { return C; }, get L() { return L; }, get LVL() { return LVL; },
+window.AC = { TEST, LEVELS, entryOk, setIdleForTest: () => { lastInput = performance.now() - IDLE_MS - 1000; }, GAME_C, GAME_L, get C() { return C; }, get L() { return L; }, get LVL() { return LVL; },
   POOL: LEVEL_1.POOL, POOL_HI: LEVEL_1.POOL_HI, POOL_LO: LEVEL_1.POOL_LO,
   genRound, correctPick, isCorrectPick, targetFor, parseEntry, numberOk, scoreFor, caseFor, mangoLine,
   evalExpr, shiftRefs, hasRefs, sentences, getState: () => S, getRound: () => RD };

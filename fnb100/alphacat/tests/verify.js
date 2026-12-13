@@ -389,8 +389,9 @@ async function screenChecks(page, label, opts) {
     const nb = await page.$$eval('#receipt .tile.nb', t => t.length), t1 = await page.getAttribute('#receipt .tile:first-child', 'aria-label');
     ok('results: 14 level tiles, Level 1 filled, 13 "not built yet"', nb === 13 && (await page.$$eval('#receipt .tile', t => t.length)) === 14);
     ok('results: the receipt names the ending', /EndingNotthistime/.test(rc.replace(/\s/g, '')));
-    ok('results: total points, play time and replays shown, and no grade language', /\$0 of \$560/.test(rc) && /Play time/.test(rc) && /Replaysused1/.test(rc.replace(/\s/g, '')) && !/grade/i.test(rc));
-    ok(`results: Level 1 shows wrong, no hint, replay used (${t1})`, t1 === 'Level 1: wrong, no hint, replay used');
+    ok('results: total points, play time and replays shown, and no grade language', /\$0 of \$560/.test(rc) && /Play time/.test(rc) && /Replays·Restarts1·0/.test(rc.replace(/\s/g, '')) && !/grade/i.test(rc));
+    ok('results: levels right shown as a percentage of 14 (0 of 14, 0%)', /0 of 14 levels right \(0%\)/.test(rc));
+    ok(`results: Level 1 shows wrong, no hint, replay used (${t1})`, t1.startsWith('Level 1: wrong, no hint, replay used, '));
     await page.fill('#commentIn', 'Fun but long.');
     const rc2 = await page.textContent('#receipt');
     ok('results: the rating and comment appear inside the box students screenshot', /★★★★☆/.test(rc2) && /Fun but long/.test(rc2));
@@ -494,6 +495,15 @@ async function screenChecks(page, label, opts) {
     const t2 = await page.evaluate(() => AC.getState().playMs);
     ok(`play time counts while visible (${Math.round(t1)} ms after 2.2 s)`, t1 >= 1000);
     ok(`play time pauses while hidden (${Math.round(h1)} -> ${Math.round(h2)} over 3.2 s)`, h2 - h1 < 1100);
+    // idle pause: no input for 5 minutes stops the clock (simulated by making the last input look old)
+    const before = await page.evaluate(() => { AC.setIdleForTest(); return AC.getState().playMs; });
+    await page.waitForTimeout(2200);
+    const after = await page.evaluate(() => AC.getState().playMs);
+    ok(`play time pauses after 5 minutes without input (${Math.round(before)} -> ${Math.round(after)})`, after - before < 50);
+    await page.mouse.click(5, 5); await page.waitForTimeout(2200);
+    const resumed = await page.evaluate(() => AC.getState().playMs);
+    ok(`play time resumes at the next tap (${Math.round(after)} -> ${Math.round(resumed)})`, resumed - after >= 1000);
+    ok('play time is also kept per level', await page.evaluate(() => (AC.getState().lvMs || {})[AC.getState().cur] > 1000));
     ok(`play time resumes when visible again (${Math.round(h2)} -> ${Math.round(t2)})`, t2 - h2 >= 1000);
     await page.close();
   }
@@ -726,9 +736,31 @@ async function screenChecks(page, label, opts) {
     const rc = await page.textContent('#receipt');
     ok(`full game: test mode plays all ${n} levels to the results`, seen.size === n && await page.$('#results.on'), [...seen].join(' | '));
     ok(`full game: total $${40 * n} of $560 with ${n} tiles right`, rc.includes(`$${40 * n} of $560`) && (await page.$$('#receipt .tile.right')).length === n);
+    ok(`full game: receipt shows ${n} of 14 levels right (${Math.round(100 * n / 14)}%)`, rc.includes(`${n} of 14 levels right (${Math.round(100 * n / 14)}%)`));
     ok('full game: all right earns the job ending, named on the receipt', /EndingGotthejob/.test(rc.replace(/\s/g, '')));
     ok('full game: no script errors', page.errs.length === 0, page.errs.join(' | '));
     await page.screenshot({ path: path.join(SHOTS, '12-results-full.png'), fullPage: true });
+    await page.close();
+  }
+  {
+    // Start over: a student restarts five times; every restart erases the run, keeps the name, counts restarts, and never repeats numbers.
+    const page = await newPage(browser, null, '#test');
+    await page.fill('#nameTitle', 'Ana Test');
+    const sigs = [];
+    for (let k = 0; k < 6; k++) {
+      await page.click('#btnStart'); await page.waitForSelector('#intro.on, #level.on');
+      for (let i = 0; i < 10 && !(await page.$('#level.on')); i++) await page.click('#tSolve');
+      sigs.push(await page.evaluate(() => JSON.stringify(AC.getRound().deals)));
+      for (let i = 0; i < 40 && !(await page.$('#result.on')); i++) { await page.click('#tSolve'); await page.waitForTimeout(20); }
+      if (k === 5) break;
+      await page.evaluate(() => document.getElementById('btnRestart').click());
+      ok(k === 0 ? 'start over: a confirmation appears first' : `start over ${k + 1}: confirmation`, !!(await page.$('#oRestart')));
+      await Promise.all([page.waitForEvent('load'), page.click('#oRestart')]); await page.waitForSelector('#title.on');
+    }
+    const st = await page.evaluate(() => AC.getState());
+    ok(`start over: Level 1 numbers differ on all 6 runs (${new Set(sigs).size} distinct)`, new Set(sigs).size === 6);
+    ok(`start over: restarts counted (${st.restarts}), name kept, earlier rounds remembered`, st.restarts === 5 && st.name === 'Ana Test' && st.seeds.length >= 6);
+    ok('start over: no script errors', page.errs.length === 0, page.errs.join(' | '));
     await page.close();
   }
   {

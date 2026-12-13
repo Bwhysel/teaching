@@ -26,6 +26,8 @@ Generated from the game file on Dec 12, 2026, so the lines below match what stud
 - [ ] The ending, the money-move list, the reflection, and the results screen students submit
 - [ ] Type a name on the title screen: Mango greets you on Level 1, again at the Level 8 break, and Ms. Chen uses it at the end
 - [ ] The help line ("Email your professor") on the title, ending and results screens
+- [ ] The receipt: "N of 14 levels right (N%)", minutes under each tile, Replays · Restarts
+- [ ] Start over (results screen, then title screen): asks first, then Level 1 has new numbers
 - [ ] The halfway nap (Level 8) and the "hard level" notes (Levels 8, 10, 12, 14)
 - [ ] If you can, play once more and lose on purpose (the test copy's "Lose ending" button is faster) to see the kinder loss screen
 - [ ] Go or no-go for the student copy (now Level 1 only)
