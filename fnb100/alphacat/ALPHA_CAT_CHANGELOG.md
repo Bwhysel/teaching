@@ -2,6 +2,12 @@
 
 Newest first. Each entry says what changed, why, and who decided it.
 
+## Dec 13, 2026: Max keeps the suit
+
+| Change | Why |
+|---|---|
+| Story line: "Max, the other intern, trusts money influencers and even wears a suit to class." | Copilot image generation failed on both of Brett's accounts; Brett chose to keep the suited Max and explain the suit |
+
 ## Dec 13, 2026: facts checked in Levels 6, 9 and 11
 
 | Change | Why |

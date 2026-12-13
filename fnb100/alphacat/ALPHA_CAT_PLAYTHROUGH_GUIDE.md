@@ -6,7 +6,7 @@ Generated from the game file on Dec 12, 2026, so the lines below match what stud
 
 - You are a CUNY intern at a neighborhood credit union in New York.
 - Earn members $280, and Ms. Chen hires you and funds Mango's bodega loan.
-- Max, the other intern, trusts money influencers.
+- Max, the other intern, trusts money influencers and even wears a suit to class.
 
 ## How to play it as a student
 
