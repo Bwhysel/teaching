@@ -1323,7 +1323,7 @@ const LEVEL_9 = (() => {
     introMax: 'My feed says rates only go up. Always lock in fixed.',
     lead: 'Predict the Fed from the data. Then pick the cheaper loan for Mango.',
     dealWhat: 'Fed rule: inflation over 2% and plenty of jobs: raise. The reverse: cut. Otherwise: hold.',
-    guide: ['1. Tap each loan to see its rates.', '2. Find each total interest. Use the Fed move for year 2.', '3. Choose fixed or variable.'],
+    guide: ['1. Tap each loan to see its rates.', '2. Write a formula in row 2. Tap Copy for the other loan.', '3. Choose fixed or variable.'],
     pickBtn: d => d === 'A' ? 'Fixed' : 'Variable',
     confirmInvest: d => d === 'A' ? 'Choose the fixed loan?' : 'Choose the variable loan?',
     askChosen: d => `Type the total interest of the ${d === 'A' ? 'fixed' : 'variable'} loan, both years.`,
@@ -1334,11 +1334,12 @@ const LEVEL_9 = (() => {
     copyBtn: 'Copy to other row', copied: 'Copied to the other row.', copyNeedRow: "Write the formula in a loan's row first.",
     copyTyped: 'This formula uses typed numbers. The copy will not change for the other row.',
     locked: "This cell holds the loan's rate.",
-    hint: ['Raise: inflation above 2%, unemployment at or below normal.', 'Cut: unemployment above normal, inflation at or below 2%. Otherwise: hold.', 'Total interest = amount × year 1 rate + amount × year 2 rate'],
+    hint: ['Raise: inflation above 2%, unemployment at or below normal.', 'Cut: unemployment above normal, inflation at or below 2%. Otherwise: hold.', 'Total interest = amount × year 1 rate + amount × year 2 rate', 'In the sheet: =amount*B2 + amount*(B2 + C2*move)'],
     words: [
       ['Fed move:', 'a raise adds 0.5 point in year 2. A cut takes 0.5 off.'],
       ['Normal unemployment:', 'the rate when jobs are neither scarce nor plentiful.'],
-      ['Interest only:', 'Mango pays interest each year and the full loan at the end.']
+      ['Interest only:', 'Mango pays interest each year and the full loan at the end.'],
+      ['Follows Fed:', '1 if the rate follows the Fed in year 2. 0 if fixed.']
     ],
     max: {
       goodNoTrap: 'Fixed, like my feed said.',
@@ -1391,8 +1392,8 @@ const LEVEL_9 = (() => {
     rowName: i => ['Fixed', 'Var'][i],
     value: d => cost(d, d.kind === 'fixed' ? 0 : 1),
     gen,
-    head: { A1: 'Loan', B1: 'Year 1' },
-    facts: d => [String(d.y1)],
+    head: { A1: 'Loan', B1: 'Year 1', C1: 'Follows Fed' },
+    facts: d => [String(d.y1), d.kind === 'var' ? '1' : '0'],
     card: d => d.kind === 'fixed'
       ? { sub: 'Fixed rate', lines: [`${pct0(d.y1)} both years`], aria: `fixed rate ${pct0(d.y1)} both years` }
       : { sub: 'Variable rate', lines: [`${pct0(d.y1)} in year 1`, 'Year 2: follows the Fed'], aria: `variable rate ${pct0(d.y1)} in year 1, then follows the Fed` },
@@ -1400,12 +1401,12 @@ const LEVEL_9 = (() => {
       { t: `Loan ${money(rd.amt)}`, v: String(rd.amt) },
       { t: `Inflation ${pct0(rd.infl)} (target 2%)`, v: String(rd.infl) },
       { t: `Unemployment ${pct0(rd.unemp)} (normal ${pct0(rd.normal)})`, v: String(rd.unemp) },
-      { t: 'Year 2: raise +0.5%, hold 0, cut −0.5%', v: '0.005' }
+      { t: 'Fed raises: +0.5%', v: '0.005' }, { t: 'Fed holds: 0', v: '0' }, { t: 'Fed cuts: −0.5%', v: '-0.005' }
     ],
     table: rd => ({ head: ['Loan', 'Year 1', 'Year 2', 'Interest'],
       rows: rd.deals.map((d, i) => [['Fixed', 'Variable'][i] + (i === rd.best ? ' (best)' : ''), pct0(d.y1), pct0(i === 0 ? rd.fixed : rd.v1 + moveOf(rd)), money2(cost(rd, i))]),
       extra: ['The Fed', '', rd.fed === 'raise' ? 'raises' : rd.fed === 'cut' ? 'cuts' : 'holds', ''] }),
-    solve: (r, rd) => r === 2 ? `=2*${rd.amt}*B2` : `=${rd.amt}*B3+${rd.amt}*(B3+${moveOf(rd)})`,
+    solve: (r, rd) => `=${rd.amt}*B${r}+${rd.amt}*(B${r}+C${r}*${moveOf(rd)})`, // one formula; copy works
     wrongPick: rd => 1 - rd.best
   });
 })();

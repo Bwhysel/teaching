@@ -2,6 +2,14 @@
 
 Newest first. Each entry says what changed, why, and who decided it.
 
+## Dec 13, 2026: Stop 9 one formula; released to students
+
+| Change | Why |
+|---|---|
+| Stop 9 has a "Follows Fed" column (1 variable, 0 fixed). One formula works for both loans and Copy fills the other row: =amount*B2+amount*(B2+C2*move). The Fed-move fact box is now three boxes: raises +0.5%, holds 0, cuts −0.5% | Brett: make the copy work with one formula |
+| Play-through guide regenerated from the game (Stops, answer column, checklist) | Keep the guide matching the game |
+| Student copy ("Alpha Cat") updated from Level 1 only to the full game | Brett: go |
+
 ## Dec 13, 2026: Brett's play-through notes, round 2
 
 | Change | Why |
