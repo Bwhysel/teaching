@@ -453,7 +453,7 @@ async function screenChecks(page, label, opts) {
     await enterNumber(page, '1.11'); await enterNumber(page, '2.22');
     await page.waitForSelector('#result.on');
     const m = await page.textContent('#rMango'), l = await page.textContent('#rLabels'), p = await page.textContent('#rPoints');
-    ok(`good pick + wrong number: Pick good, Number not correct, $0, credit union line (${m.trim()})`, /Pick: good/.test(l) && /not correct/.test(l) && p.trim() === '$0' && /credit union needs your number/.test(m));
+    ok(`good pick + wrong number: Pick good, Number not correct, $0, number-was-off line (${m.trim()})`, /Pick: good/.test(l) && /not correct/.test(l) && p.trim() === '$0' && /your number was off/.test(m));
     const loan = await page.$eval('#rLoan', e => e.dataset.add);
     ok('good pick + wrong number: loan meter adds $0', loan === '0');
     await page.close();

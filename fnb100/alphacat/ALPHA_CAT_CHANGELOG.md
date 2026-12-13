@@ -2,6 +2,14 @@
 
 Newest first. Each entry says what changed, why, and who decided it.
 
+## Dec 13, 2026: plain-English pass on every line
+
+| Change | Why |
+|---|---|
+| Read all 681 student-facing lines. Rewrote about 20 that were unclear or awkward, e.g. "Earn members $280, and…" → "Earn $280 for members. Then…"; "jobs plenty" → "plenty of jobs"; "the story stock" → "buying the exciting story"; "Risk-free pays 4%" → "Safe Treasury bills pay 4%"; Level 12 hint now gives the gap formula | Brett: copy must be clear English, not strange jargon |
+| The 14 "the [lender/desk/shop] needs your number. No [loan/trade] this time." lines are now one plain line: "Right pick, but your number was off. No points this time." | The old wording was confusing, e.g. "the shop needs your number" |
+| Level 9 rule on screen now includes "Otherwise: hold." Receipt shows "Levels right" on its own row | Found in the student-eye review |
+
 ## Dec 13, 2026: Max keeps the suit
 
 | Change | Why |

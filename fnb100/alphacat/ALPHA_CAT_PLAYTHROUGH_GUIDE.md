@@ -36,7 +36,7 @@ Generated from the game file on Dec 12, 2026, so the lines below match what stud
 
 ### 1. E-bike repair shop, Brooklyn
 
-- **Mango:** If you pass, members' money goes into an index fund. It earns 8% a year. A deal must beat that to be worth it.
+- **Mango:** Three small deals want members' money. Or pass, and it goes to an index fund. It earns 8% a year. A deal must beat that to be worth it.
 - **Decision:** Invest in the best deal, or pass and earn 8% in an index fund.
 - **Formula (Mango's hint):** Holding period return = (sell − buy) ÷ buy / Annualized return = (1 + holding period return) ^ (12 ÷ months) − 1
 - **Max's shortcut:** My feed says this deal pays 90% a year. Easy money.
@@ -72,7 +72,7 @@ Generated from the game file on Dec 12, 2026, so the lines below match what stud
 
 ### 5. Credit union main office, Manhattan
 
-- **Mango:** A member needs $10,000 for a down payment. Three savings plans. The sooner the goal, the sooner the apartment.
+- **Mango:** A member needs $10,000 for a down payment. Three savings plans. Reaching the goal sooner means moving in sooner.
 - **Decision:** Pick the plan that reaches $10,000 soonest.
 - **Formula (Mango's hint):** Years = LN(goal ÷ deposit) ÷ LN(1 + rate) / In the sheet: =NPER(rate, 0, -deposit, goal)
 - **Max's shortcut:** My feed says the highest rate always gets there first.
@@ -153,7 +153,7 @@ Generated from the game file on Dec 12, 2026, so the lines below match what stud
 
 ### 14. CUNY student investment club
 
-- **Mango:** Your CUNY investment club has money for one stock. Risk-free pays 4%. The market pays 6% more for average risk.
+- **Mango:** Your CUNY investment club has money for one stock. Safe Treasury bills pay 4%. The average stock pays 6% more.
 - **Decision:** Buy the stock furthest above the security market line, or Pass.
 - **Formula (Mango's hint):** Required return = 0.04 + beta × 0.06 / Gap = expected return − required return
 - **Max's shortcut:** My feed says highest return wins. Beta is just a Greek letter.
