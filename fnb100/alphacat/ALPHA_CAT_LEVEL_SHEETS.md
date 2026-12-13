@@ -200,7 +200,7 @@ Batches A and B can be built with no engine changes. C needs a small one. D need
 **Left out:** the Fed's tools other than the policy rate; redlining.
 
 **Decision:** Mango needs a 2-year, interest-only loan for new coolers. Choice A: a fixed rate. Choice B: a variable rate, lower in year 1, that moves with the Fed in year 2.
-**The rule on screen:** a Fed raise adds 1.5 points to the variable rate, a hold changes nothing, a cut takes off 1 point. ⚠️ Real Fed moves are 0.25 to 0.5 point per meeting, so the wording must say this stands for a year of moves.
+**The rule on screen:** a Fed raise adds 0.5 point to the variable rate, a hold changes nothing, a cut takes off 0.5 point (real single-move sizes; changed Dec 13).
 **The Fed rule (from the brief):** inflation above target and unemployment at or below normal: raise. Unemployment high and inflation at or below target: cut. Otherwise: hold.
 
 **Facts on screen:** inflation and its 2% target, unemployment and its normal rate, loan amount, fixed rate, variable rate in year 1.

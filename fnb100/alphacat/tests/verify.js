@@ -698,7 +698,8 @@ async function screenChecks(page, label, opts) {
           const v = AC.evalExpr(lv.solve(row + 2, rd), cells), shown = unit === 'pct' ? v * 100 : v;
           if (!AC.numberOk(Math.round(shown * 100) / 100, tgt, unit)) o.solveBad++;
           if (!lv.sameNumber) rd.deals.forEach((d, j) => { if (j === row) return; const u2 = lv.unitFor ? lv.unitFor(rd, j) : lv.unit, t2 = lv.targetFor(rd, j);
-            if (u2 === unit && AC.numberOk(unit === 'pct' ? t2 * 100 : t2, tgt, unit)) o.overlap++; });
+            const LC = Object.assign({}, AC.GAME_C, lv.C), tt = unit === 'pct' ? tgt * 100 : tgt, e2 = unit === 'pct' ? t2 * 100 : t2; // the level's own tolerance, as in play
+            if (u2 === unit && Math.abs((lv.absOk && tt > 0 && e2 < 0 ? -e2 : e2) - tt) <= Math.max({ pct: LC.TOL_ABS_PP, money: LC.TOL_ABS_MONEY, num: LC.TOL_ABS_NUM }[unit], LC.TOL_REL * Math.abs(tt))) o.overlap++; });
           for (const p of picks) for (const nOk of [true, false]) { const c = lv.caseFor(rd, p, nOk); o.cases.add(c); if (!lv.L.max[c] || !lv.L.why[c] || !lv.mangoLine(rd, p, nOk)) o.linesOk = false; }
           // personas: points this level
           o.pts.solver += 40;

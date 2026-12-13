@@ -2,6 +2,16 @@
 
 Newest first. Each entry says what changed, why, and who decided it.
 
+## Dec 13, 2026: facts checked in Levels 6, 9 and 11
+
+| Change | Why |
+|---|---|
+| Level 6: "A student hit the federal loan limit and still needs $10,000." / "Borrow federal loans first. They usually cost less and offer more protections." Glossary: private loans only after federal loans run out | Brett: add a clear federal-first line |
+| Level 9: Fed moves are real sizes, +0.5 or −0.5 point (were +1.5 / −1). Loans are $20,000–$60,000 so the gaps stay meaningful | Brett: use real sizes |
+| Level 9: rounds rebalanced. Fixed now wins about 33% of rounds (was 2%), so Max's "always fixed" is right a third of the time, as on other levels. "Pick the lower starting rate" is right only about 39%. Before a cut, the variable loan can start higher (inverted curve). Answer tolerance here is 0.2%, since the two totals can be close | Brett: balance it. "Always variable" used to win 98% of the time |
+| Level 9: Max always says "lock in fixed," and the lines match. Before, the text said fixed while the scoring sometimes counted Max as picking variable | Bug found while rebalancing |
+| Level 11: a 43% combined rate (32% federal + about 11% NY state and city) replaces 32% federal only. NY munis skip all three taxes; corporate bonds pay all three | Brett: provide a total tax rate. Called "combined," not "effective": the formula needs the marginal rate |
+
 ## Dec 13, 2026: grade percentage, start over, time per level
 
 | Change | Why |

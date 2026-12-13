@@ -1048,8 +1048,8 @@ const LEVEL_6 = (() => {
   const pmtOf = d => { const r = d.apr / 12; return K.AMOUNT * r / (1 - Math.pow(1 + r, -d.n)); };
   const interest = d => pmtOf(d) * d.n - K.AMOUNT;
   const L = {
-    introMango: 'A student must borrow $10,000. Three private lenders made offers.',
-    introMango2: 'Each offer has its own rate and length.',
+    introMango: 'A student hit the federal loan limit and still needs $10,000.',
+    introMango2: 'Borrow federal loans first. They usually cost less and offer more protections.',
     move: 'A lower payment can cost more. Compare total interest.',
     introMax: 'My feed says smallest payment wins. Future you can worry later.',
     lead: 'Pick the loan with the least total interest.',
@@ -1069,7 +1069,7 @@ const LEVEL_6 = (() => {
     words: [
       ['Monthly payment:', 'the same amount paid each month until the loan is gone.'],
       ['Total interest:', 'everything paid beyond the $10,000 borrowed.'],
-      ['Private loan:', 'a loan from a bank or lender, not the government.']
+      ['Private loan:', 'from a bank or lender. Use only after federal loans run out.']
     ],
     max: {
       goodNoTrap: 'Smallest payment, like my feed said.',
@@ -1299,7 +1299,7 @@ const LEVEL_8 = (() => {
    finds the total interest of Mango's fixed or variable loan.
    ===================================================================== */
 const LEVEL_9 = (() => {
-  const K = { RAISE: 0.015, CUT: -0.01, GAP: 100, TARGET: 0.02 };
+  const K = { RAISE: 0.005, CUT: -0.005, GAP: 50, TARGET: 0.02, TOL_REL: 0.002 }; // 0.2%: interest is exact, and the two totals can sit within 1% // one real-size Fed move: +0.5 or -0.5 point
   const moveOf = rd => rd.fed === 'raise' ? K.RAISE : rd.fed === 'cut' ? K.CUT : 0;
   // rd: a round, or a deal (each deal carries the round's numbers, so no deal points back to its round)
   const cost = (rd, i) => i === 0 ? 2 * rd.amt * rd.fixed : rd.amt * rd.v1 + rd.amt * (rd.v1 + moveOf(rd));
@@ -1307,7 +1307,7 @@ const LEVEL_9 = (() => {
     introMango: 'Mango needs a 2-year loan for new coolers. Interest only, paid yearly.',
     introMango2: 'Fixed stays put. Variable follows the Fed in year 2.',
     move: "Read inflation and jobs to predict the Fed's next move.",
-    introMax: 'Prices are up? My feed says rates will soar. Lock in fixed.',
+    introMax: 'My feed says rates only go up. Always lock in fixed.',
     lead: 'Predict the Fed from the data. Then pick the cheaper loan for Mango.',
     dealWhat: 'Fed rule: inflation high and jobs plenty, raise. Inflation low and jobs scarce, cut.',
     guide: ['1. Tap each loan to see its rates.', '2. Find each total interest. Use the Fed move for year 2.', '3. Choose fixed or variable.'],
@@ -1323,22 +1323,22 @@ const LEVEL_9 = (() => {
     locked: "This cell holds the loan's rate.",
     hint: ['Raise: inflation above 2%, unemployment at or below normal.', 'Cut: unemployment above normal, inflation at or below 2%. Otherwise: hold.', 'Total interest = amount × year 1 rate + amount × year 2 rate'],
     words: [
-      ['Fed move:', 'a raise adds 1.5 points in year 2. A cut takes 1 off.'],
+      ['Fed move:', 'a raise adds 0.5 point in year 2. A cut takes 0.5 off.'],
       ['Normal unemployment:', 'the rate when jobs are neither scarce nor plenty.'],
       ['Interest only:', 'Mango pays interest each year and the full loan at the end.']
     ],
     max: {
       goodNoTrap: 'Fixed, like my feed said.',
-      goodTrap: 'Variable, with prices like these? You read the Fed better.',
+      goodTrap: 'Variable? You read the Fed better than my feed.',
       goodNumWrong: 'Good pick. The interest total slipped, though.',
-      poorMax: 'Fixed, same as my feed. Prices up means lock in.',
+      poorMax: 'Fixed, same as my feed. Rates only go up.',
       poorOther: 'My feed said fixed. You went another way.'
     },
     why: {
-      goodNoTrap: ["Max's shortcut: looking at one number.", 'It worked this time. Max still ignored the jobs data and the cost.'],
-      goodTrap: ["Max's shortcut: looking at one number.", 'Max watched prices only. The full data and the cost told a different story.'],
+      goodNoTrap: ["Max's shortcut: trusting a tip.", 'It worked this time. Max still ignored the Fed data and the cost.'],
+      goodTrap: ["Max's shortcut: trusting a tip.", 'Rates do not only go up. The data and the cost said variable.'],
       goodNumWrong: ["Max's shortcut: skipping the math.", 'A good choice still needs a number to prove it.'],
-      poorMax: ["Max's shortcut: looking at one number.", 'Even when rates rise, the cheaper start can win. Only the total shows it.'],
+      poorMax: ["Max's shortcut: trusting a tip.", 'Fixed is not always safer. Only the total interest shows which costs less.'],
       poorOther: ["Max's shortcut: trusting a tip.", 'Predict the Fed, then add up the interest for each loan.']
     },
     mango: {
@@ -1349,18 +1349,24 @@ const LEVEL_9 = (() => {
   };
   function gen(seed) {
     const r = mulberry32(seed);
-    const trap = r() < 2 / 3;
+    // Pick the Fed move first, then what should win, so neither "always fixed" nor
+    // "lower starting rate" works as a shortcut: the lower start loses about half the time.
+    // Result: fixed wins about 1/3 (Max right, as on other levels); the lower start wins about 40%.
+    const u = r(), fed = u < 0.45 ? 'raise' : u < 0.85 ? 'cut' : 'hold';
+    const want = r(); // raise: fixed wins 60%. cut: variable starts higher; it still wins 85%.
     for (let k = 0; k < 40000; k++) {
-      const fed = ['raise', 'hold', 'cut'][Math.floor(r() * 3)];
       const normal = step(r, 0.04, 0.045, 0.001);
       const infl = fed === 'raise' ? step(r, 0.026, 0.055, 0.001) : step(r, 0.01, 0.018, 0.001);
       const unemp = fed === 'cut' ? +(normal + step(r, 0.006, 0.03, 0.001)).toFixed(3) : +(normal - step(r, 0.002, 0.008, 0.001)).toFixed(3);
-      const amt = step(r, 10000, 30000, 5000), fixed = step(r, 0.05, 0.09, 0.0025), v1 = +(fixed - step(r, 0.0025, 0.025, 0.0025)).toFixed(4);
+      const spread = fed === 'raise' ? step(r, 0.0005, 0.01, 0.0005) : fed === 'cut' ? -step(r, 0.0005, 0.0075, 0.0005) : step(r, 0.0005, 0.01, 0.0005);
+      const amt = step(r, 20000, 60000, 5000), fixed = step(r, 0.05, 0.09, 0.0025), v1 = +(fixed - spread).toFixed(4); // before cuts, variable can start higher (inverted curve)
+      if (v1 === fixed) continue;
       const rd = { fed, normal, infl, unemp, amt, fixed, v1 };
       const c = [cost(rd, 0), cost(rd, 1)], best = c[0] < c[1] ? 0 : 1;
       if (Math.abs(c[0] - c[1]) < K.GAP) continue;
-      const hi = infl > K.TARGET ? 0 : 1; // Max: prices up, so fixed
-      if ((hi !== best) !== trap) continue;
+      if (fed === 'raise' && (best === 0) !== (want < 0.6)) continue;
+      if (fed === 'cut' && (best === 1) !== (want < 0.85)) continue;
+      const hi = 0, trap = best === 1; // Max: always lock in fixed
       const deals = [Object.assign({ kind: 'fixed', y1: fixed }, rd), Object.assign({ kind: 'var', y1: v1 }, rd)];
       return Object.assign(rd, { seed, kind: trap ? 'trap' : 'notrap', deals, best, hi, sig: [fed, normal, infl, unemp, amt, fixed, v1].join('-') });
     }
@@ -1381,7 +1387,7 @@ const LEVEL_9 = (() => {
       { t: `Loan ${money(rd.amt)}`, v: String(rd.amt) },
       { t: `Inflation ${pct0(rd.infl)} (target 2%)`, v: String(rd.infl) },
       { t: `Unemployment ${pct0(rd.unemp)} (normal ${pct0(rd.normal)})`, v: String(rd.unemp) },
-      { t: 'Year 2: raise +1.5%, hold 0, cut −1%', v: '0.015' }
+      { t: 'Year 2: raise +0.5%, hold 0, cut −0.5%', v: '0.005' }
     ],
     table: rd => ({ head: ['Loan', 'Year 1', 'Year 2', 'Interest'],
       rows: rd.deals.map((d, i) => [['Fixed', 'Variable'][i] + (i === rd.best ? ' (best)' : ''), pct0(d.y1), pct0(i === 0 ? rd.fixed : rd.v1 + moveOf(rd)), money2(cost(rd, i))]),
@@ -1483,14 +1489,14 @@ const LEVEL_10 = (() => {
 
 /* =====================================================================
    LEVEL 11: City budget office, Manhattan (Module 11: tax-equivalent yield)
-   One muni and two taxable bonds; a 32% tax bracket; Pass is 3% savings.
+   One NY muni and two corporate bonds; a 43% combined tax rate (32% federal + about 11% NY state and city); Pass is 3% savings.
    ===================================================================== */
 const LEVEL_11 = (() => {
-  const K = { TAX: 0.32, SAVE: 0.03, GAP: 0.003, INVEST_MARGIN: 0.003, PASS_MARGIN: 0.003, PASS_SHARE: 0.25 };
+  const K = { TAX: 0.43, SAVE: 0.03, GAP: 0.003, INVEST_MARGIN: 0.003, PASS_MARGIN: 0.003, PASS_SHARE: 0.25 };
   const tey = d => d.y / (1 - K.TAX * (1 - d.taxed));
   const L = {
-    introMango: 'A city worker in the 32% tax bracket wants to buy a bond.',
-    introMango2: 'Muni bonds skip federal tax. Taxable bonds do not.',
+    introMango: 'A city worker pays 32% federal tax, plus about 11% NY state and city.',
+    introMango2: 'NY munis skip all three taxes. Corporate bonds pay all three: 43% combined.',
     move: 'Compare a muni with taxable bonds using the tax-equivalent yield.',
     introMax: 'My feed says highest yield wins. Taxes are somebody else’s problem.',
     lead: 'Compare every bond on a pre-tax basis. Buy the best, or Pass.',
@@ -1510,11 +1516,11 @@ const LEVEL_11 = (() => {
     copyBtn: 'Copy to other bonds', copied: 'Copied to the other bonds.', copyNeedRow: "Write the formula in a bond's row first.",
     copyTyped: 'This formula uses typed numbers. The copy will not change for each bond.',
     locked: "This cell holds the bond's numbers.",
-    hint: ['Tax-equivalent yield = muni yield ÷ (1 − tax rate)', 'One formula for every row: =yield / (1 − 0.32 × muni)'],
+    hint: ['Tax-equivalent yield = muni yield ÷ (1 − tax rate)', 'One formula for every row: =yield / (1 − 0.43 × muni)'],
     words: [
-      ['Muni bond:', 'a city or state bond. Its interest skips federal tax.'],
+      ['Muni bond:', 'a city or state bond. NY munis skip federal, state and city tax.'],
       ['Muni:', '1 if the bond is a muni, 0 if it is taxed.'],
-      ['Federal tax only:', 'this game leaves out state and city taxes.']
+      ['Combined tax rate:', '32% federal + about 11% NY state and city = 43%.']
     ],
     max: {
       goodNoTrap: 'Highest yield, like my feed said.',
@@ -1530,7 +1536,7 @@ const LEVEL_11 = (() => {
       goodTrap: ["Max's shortcut: taking numbers at face value.", 'A muni pays less but keeps it all. Compare after tax.'],
       goodPass: ["Max's shortcut: taking numbers at face value.", 'After tax, no bond beat 3% savings.'],
       goodNumWrong: ["Max's shortcut: skipping the math.", 'A good pick still needs a number to prove it.'],
-      poorMax: ["Max's shortcut: taking numbers at face value.", 'Taxes take a third of a taxable bond’s yield.'],
+      poorMax: ["Max's shortcut: taking numbers at face value.", 'Taxes take over 40% of a corporate bond’s yield.'],
       poorOther: ["Max's shortcut: trusting a tip.", 'Only the tax-equivalent yield compares munis to taxable bonds.'],
       poorPass: ["Max's shortcut: overconfidence.", 'Max was sure without checking. One bond beat savings after tax.']
     },
@@ -1575,11 +1581,11 @@ const LEVEL_11 = (() => {
     head: { A1: 'Bond', B1: 'Yield', C1: 'Muni' },
     facts: d => [String(d.y), String(1 - d.taxed)],
     card: d => ({ sub: d.taxed ? 'Corporate (taxed)' : 'Muni (tax-free)', lines: [`Yield ${pct0(d.y)}`, d.taxed ? 'Muni: no' : 'Muni: yes'], aria: `${d.taxed ? 'corporate, taxed' : 'muni, tax-free'}, yield ${pct0(d.y)}` }),
-    chips: [{ t: 'Tax rate 32%', v: '0.32' }, { t: 'Savings 3%', v: '0.03' }],
+    chips: [{ t: 'Combined tax rate 43%', v: '0.43' }, { t: 'Savings 3%', v: '0.03' }],
     table: rd => ({ head: ['Bond', 'Yield', 'Muni', 'Pre-tax equal'],
       rows: rd.deals.map((d, i) => [NAMES[i] + (i === rd.best ? ' (best)' : ''), pct0(d.y), d.taxed ? 'no' : 'yes', pct(tey(d))]),
       extra: ['Savings', '3%', 'no', '3.00%'] }),
-    solve: r => `=B${r}/(1-0.32*C${r})`
+    solve: r => `=B${r}/(1-0.43*C${r})`
   });
 })();
 

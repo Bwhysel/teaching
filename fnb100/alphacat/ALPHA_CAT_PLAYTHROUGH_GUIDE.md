@@ -22,7 +22,7 @@ Generated from the game file on Dec 12, 2026, so the lines below match what stud
 - [ ] Any line that reads wrong, confusing or try-hard for CUNY students
 - [ ] Max's "my feed" lines: repetitive after 14 levels?
 - [ ] Any level where your number was right but the game said no
-- [ ] Three unverified facts: Level 6 loan terms, Level 9 Fed rule and move sizes, Level 11 muni tax
+- [ ] Level 6 says federal loans first; Level 9 uses 0.5-point Fed moves; Level 11 uses a 43% combined rate (check the NY and NYC rates)
 - [ ] The ending, the money-move list, the reflection, and the results screen students submit
 - [ ] Type a name on the title screen: Mango greets you on Level 1, again at the Level 8 break, and Ms. Chen uses it at the end
 - [ ] The help line ("Email your professor") on the title, ending and results screens
@@ -81,7 +81,7 @@ Generated from the game file on Dec 12, 2026, so the lines below match what stud
 
 ### 6. Financial aid office, Manhattan
 
-- **Mango:** A student must borrow $10,000. Three private lenders made offers. Each offer has its own rate and length.
+- **Mango:** A student hit the federal loan limit and still needs $10,000. Borrow federal loans first. They usually cost less and offer more protections.
 - **Decision:** Pick the loan with the least total interest.
 - **Formula (Mango's hint):** Monthly payment: =PMT(rate ÷ 12, months, -10000) / Total interest = payment × months − 10,000
 - **Max's shortcut:** My feed says smallest payment wins. Future you can worry later.
@@ -111,7 +111,7 @@ Generated from the game file on Dec 12, 2026, so the lines below match what stud
 - **Mango:** Mango needs a 2-year loan for new coolers. Interest only, paid yearly. Fixed stays put. Variable follows the Fed in year 2.
 - **Decision:** Predict the Fed from the data. Then pick the cheaper loan for Mango.
 - **Formula (Mango's hint):** Raise: inflation above 2%, unemployment at or below normal. / Cut: unemployment above normal, inflation at or below 2%. Otherwise: hold. / Total interest = amount × year 1 rate + amount × year 2 rate
-- **Max's shortcut:** Prices are up? My feed says rates will soar. Lock in fixed.
+- **Max's shortcut:** My feed says rates only go up. Always lock in fixed.
 - **Money move:** Read inflation and jobs to predict the Fed's next move.
 - **Notes:**
 
@@ -126,9 +126,9 @@ Generated from the game file on Dec 12, 2026, so the lines below match what stud
 
 ### 11. City budget office, Manhattan
 
-- **Mango:** A city worker in the 32% tax bracket wants to buy a bond. Muni bonds skip federal tax. Taxable bonds do not.
+- **Mango:** A city worker pays 32% federal tax, plus about 11% NY state and city. NY munis skip all three taxes. Corporate bonds pay all three: 43% combined.
 - **Decision:** Compare every bond on a pre-tax basis. Buy the best, or Pass.
-- **Formula (Mango's hint):** Tax-equivalent yield = muni yield ÷ (1 − tax rate) / One formula for every row: =yield / (1 − 0.32 × muni)
+- **Formula (Mango's hint):** Tax-equivalent yield = muni yield ÷ (1 − tax rate) / One formula for every row: =yield / (1 − 0.43 × muni)
 - **Max's shortcut:** My feed says highest yield wins. Taxes are somebody else’s problem.
 - **Money move:** Compare a muni with taxable bonds using the tax-equivalent yield.
 - **Notes:**
