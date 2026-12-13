@@ -14,6 +14,7 @@ Newest first. Each entry says what changed, why, and who decided it.
 | Level 14: market return stated as 10% (was a 6% premium). Hint: 0.04 + beta × (0.10 − 0.04) | Brett: say the market's overall return, not the premium |
 | Receipt: "$560 of $560" with no "points" | Brett: just show dollars |
 | Results: screenshot instructions moved to the top, above "Your results" | Brett |
+| Every Max shortcut now names a real bias, plain words first: e.g. "trusting a tip (authority bias)", "blaming what the videos always mention (availability bias)". "Skipping the math" is gone: when a student picks right but misses the number, the Why shows that level's own bias | Brett: name every bias. "Skipping the math" wasn't a bias and blamed Max for the student's slip |
 | Levels 9, 12, 13 rechecked: 5,000 random rounds each, recomputed independently; all matched | Brett got them wrong and asked to confirm the math |
 
 ## Dec 13, 2026: plain-English pass on every line

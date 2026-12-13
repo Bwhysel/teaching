@@ -554,13 +554,13 @@ const LEVEL_1 = (() => {
       poorPass: 'You passed? My feed loved one of those deals.'
     },
     why: {
-      goodNoTrap: ["Max's shortcut: picking the biggest gain.", 'It worked this time. It will not always work.'],
-      goodTrap: ["Max's shortcut: answering an easier question.", 'Max asked which gain is biggest, not which yearly rate is biggest.'],
-      goodPass: ["Max's shortcut: action bias.", 'Max thinks doing something beats doing nothing, even when nothing is best.'],
-      goodNumWrong: ["Max's shortcut: skipping the math.", 'A good pick still needs a number to prove it.'],
-      poorHpr: ["Max's shortcut: answering an easier question.", 'Max asked which gain is biggest, not which yearly rate is biggest.'],
-      poorOther: ["Max's shortcut: trusting a tip.", 'A tip skips the yearly rate. Checking every deal does not.'],
-      poorPass: ["Max's shortcut: overconfidence.", 'Max is sure without checking. Checking every deal finds the good one.']
+      goodNoTrap: ["Max's shortcut: picking the biggest gain (attribute substitution).", 'It worked this time. It will not always work.'],
+      goodTrap: ["Max's shortcut: answering an easier question (attribute substitution).", 'Max asked which gain is biggest, not which yearly rate is biggest.'],
+      goodPass: ["Max's shortcut: doing something beats doing nothing (action bias).", 'Max thinks doing something beats doing nothing, even when nothing is best.'],
+      goodNumWrong: ["Max's shortcut: picking the biggest gain (attribute substitution).", 'A good pick still needs a number to prove it.'],
+      poorHpr: ["Max's shortcut: answering an easier question (attribute substitution).", 'Max asked which gain is biggest, not which yearly rate is biggest.'],
+      poorOther: ["Max's shortcut: trusting a tip (authority bias).", 'A tip skips the yearly rate. Checking every deal does not.'],
+      poorPass: ["Max's shortcut: sure without checking (overconfidence).", 'Max is sure without checking. Checking every deal finds the good one.']
     },
     mango: {
       good: "Good pick. Members earn more, and Mango's loan gets closer.",
@@ -747,13 +747,13 @@ const LEVEL_2 = (() => {
       poorPass: 'You passed on a safe loan? My feed never passes.'
     },
     why: {
-      goodNoTrap: ["Max's shortcut: judging by the headline number.", 'It worked this time. Profit and cash happened to match.'],
-      goodTrap: ["Max's shortcut: judging by the headline number.", 'The biggest profit was still waiting for clients to pay.'],
-      goodPass: ["Max's shortcut: action bias.", 'Max lends even when no firm has the cash to repay.'],
-      goodNumWrong: ["Max's shortcut: skipping the math.", 'A good pick still needs a number to prove it.'],
-      poorMax: ["Max's shortcut: judging by the headline number.", 'Profit counts sales not yet paid. A loan needs cash.'],
-      poorOther: ["Max's shortcut: trusting a tip.", 'Only cash flow shows who can pay next month.'],
-      poorPass: ["Max's shortcut: overconfidence.", 'Max was sure without checking. Checking every firm finds the good one.']
+      goodNoTrap: ["Max's shortcut: judging by the headline number (salience bias).", 'It worked this time. Profit and cash happened to match.'],
+      goodTrap: ["Max's shortcut: judging by the headline number (salience bias).", 'The biggest profit was still waiting for clients to pay.'],
+      goodPass: ["Max's shortcut: doing something beats doing nothing (action bias).", 'Max lends even when no firm has the cash to repay.'],
+      goodNumWrong: ["Max's shortcut: judging by the headline number (salience bias).", 'A good pick still needs a number to prove it.'],
+      poorMax: ["Max's shortcut: judging by the headline number (salience bias).", 'Profit counts sales not yet paid. A loan needs cash.'],
+      poorOther: ["Max's shortcut: trusting a tip (authority bias).", 'Only cash flow shows who can pay next month.'],
+      poorPass: ["Max's shortcut: sure without checking (overconfidence).", 'Max was sure without checking. Checking every firm finds the good one.']
     },
     mango: {
       good: 'Good pick. The loan was paid on time.',
@@ -832,11 +832,11 @@ const LEVEL_3 = (() => {
       poorOther: 'The videos said margin. You went another way.'
     },
     why: {
-      goodNoTrap: ["Max's shortcut: comparing numbers without a benchmark.", 'It worked this time. Margin really was the weak lever.'],
-      goodTrap: ["Max's shortcut: comparing numbers without a benchmark.", 'A margin looks small next to turnover. Only the industry average shows what is low.'],
-      goodNumWrong: ["Max's shortcut: skipping the math.", 'A good pick still needs a number to prove it.'],
-      poorMax: ["Max's shortcut: comparing numbers without a benchmark.", 'Margins are always small numbers. Compare each lever to its own average.'],
-      poorOther: ["Max's shortcut: trusting a tip.", 'Only the comparison with the industry shows the weak lever.']
+      goodNoTrap: ["Max's shortcut: blaming what the videos always mention (availability bias).", 'It worked this time. Margin really was the weak lever.'],
+      goodTrap: ["Max's shortcut: blaming what the videos always mention (availability bias).", 'A margin looks small next to turnover. Only the industry average shows what is low.'],
+      goodNumWrong: ["Max's shortcut: blaming what the videos always mention (availability bias).", 'A good pick still needs a number to prove it.'],
+      poorMax: ["Max's shortcut: blaming what the videos always mention (availability bias).", 'Margins are always small numbers. Compare each lever to its own average.'],
+      poorOther: ["Max's shortcut: trusting a tip (authority bias).", 'Only the comparison with the industry shows the weak lever.']
     },
     mango: {
       good: 'Right lever. The shop fixed it, and the loan went through.',
@@ -934,11 +934,11 @@ const LEVEL_4 = (() => {
       poorOther: 'My feed said biggest check. You went another way.'
     },
     why: {
-      goodNoTrap: ["Max's shortcut: money illusion.", 'It worked this time. The biggest check was also worth the most.'],
-      goodTrap: ["Max's shortcut: money illusion.", 'Max compares dollars from different years as if they were the same.'],
-      goodNumWrong: ["Max's shortcut: skipping the math.", 'A good pick still needs a number to prove it.'],
-      poorMax: ["Max's shortcut: money illusion.", 'A dollar years from now is worth less than a dollar today.'],
-      poorOther: ["Max's shortcut: trusting a tip.", 'Only present value compares payments made at different times.']
+      goodNoTrap: ["Max's shortcut: treating future dollars like today's (money illusion).", 'It worked this time. The biggest check was also worth the most.'],
+      goodTrap: ["Max's shortcut: treating future dollars like today's (money illusion).", 'Max compares dollars from different years as if they were the same.'],
+      goodNumWrong: ["Max's shortcut: treating future dollars like today's (money illusion).", 'A good pick still needs a number to prove it.'],
+      poorMax: ["Max's shortcut: treating future dollars like today's (money illusion).", 'A dollar years from now is worth less than a dollar today.'],
+      poorOther: ["Max's shortcut: trusting a tip (authority bias).", 'Only present value compares payments made at different times.']
     },
     mango: {
       good: 'Good pick. The member got the most value.',
@@ -1007,11 +1007,11 @@ const LEVEL_5 = (() => {
       poorOther: 'My feed said highest rate. You went another way.'
     },
     why: {
-      goodNoTrap: ["Max's shortcut: answering an easier question.", 'It worked this time. The highest rate also had a big enough deposit.'],
-      goodTrap: ["Max's shortcut: answering an easier question.", 'Max asked which rate is biggest, not which plan arrives first.'],
-      goodNumWrong: ["Max's shortcut: skipping the math.", 'A good pick still needs a number to prove it.'],
-      poorMax: ["Max's shortcut: answering an easier question.", 'A bigger deposit can beat a bigger rate. Both matter.'],
-      poorOther: ["Max's shortcut: trusting a tip.", 'Only the years for each plan show which arrives first.']
+      goodNoTrap: ["Max's shortcut: answering an easier question (attribute substitution).", 'It worked this time. The highest rate also had a big enough deposit.'],
+      goodTrap: ["Max's shortcut: answering an easier question (attribute substitution).", 'Max asked which rate is biggest, not which plan arrives first.'],
+      goodNumWrong: ["Max's shortcut: answering an easier question (attribute substitution).", 'A good pick still needs a number to prove it.'],
+      poorMax: ["Max's shortcut: answering an easier question (attribute substitution).", 'A bigger deposit can beat a bigger rate. Both matter.'],
+      poorOther: ["Max's shortcut: trusting a tip (authority bias).", 'Only the years for each plan show which arrives first.']
     },
     mango: {
       good: 'Good pick. The down payment arrived first.',
@@ -1087,11 +1087,11 @@ const LEVEL_6 = (() => {
       poorOther: 'My feed said smallest payment. You went another way.'
     },
     why: {
-      goodNoTrap: ["Max's shortcut: present bias.", 'It worked this time. The smallest payment also cost least.'],
-      goodTrap: ["Max's shortcut: present bias.", 'Max looks at this month only. Long loans pay interest for years.'],
-      goodNumWrong: ["Max's shortcut: skipping the math.", 'A good pick still needs a number to prove it.'],
-      poorMax: ["Max's shortcut: present bias.", 'A small payment stretched over many years adds up.'],
-      poorOther: ["Max's shortcut: trusting a tip.", 'Only total interest compares loans of different lengths.']
+      goodNoTrap: ["Max's shortcut: only this month matters (present bias).", 'It worked this time. The smallest payment also cost least.'],
+      goodTrap: ["Max's shortcut: only this month matters (present bias).", 'Max looks at this month only. Long loans pay interest for years.'],
+      goodNumWrong: ["Max's shortcut: only this month matters (present bias).", 'A good pick still needs a number to prove it.'],
+      poorMax: ["Max's shortcut: only this month matters (present bias).", 'A small payment stretched over many years adds up.'],
+      poorOther: ["Max's shortcut: trusting a tip (authority bias).", 'Only total interest compares loans of different lengths.']
     },
     mango: {
       good: 'Good pick. The student paid the least interest.',
@@ -1167,13 +1167,13 @@ const LEVEL_7 = (() => {
       poorPass: 'You stayed in New York? My feed liked the rate abroad.'
     },
     why: {
-      goodNoTrap: ["Max's shortcut: money illusion.", 'It worked this time. The biggest rate also beat its inflation.'],
-      goodTrap: ["Max's shortcut: money illusion.", 'High rates often come with high inflation. Only the real rate counts.'],
-      goodPass: ["Max's shortcut: money illusion.", 'Big rates abroad were eaten by prices. New York kept more buying power.'],
-      goodNumWrong: ["Max's shortcut: skipping the math.", 'A good pick still needs a number to prove it.'],
-      poorMax: ["Max's shortcut: money illusion.", 'A 12% rate with 10% inflation buys only about 2% more.'],
-      poorOther: ["Max's shortcut: trusting a tip.", 'Only the real rate shows what the money will buy.'],
-      poorPass: ["Max's shortcut: overconfidence.", 'Max was sure without checking. One account beat New York.']
+      goodNoTrap: ["Max's shortcut: treating future dollars like today's (money illusion).", 'It worked this time. The biggest rate also beat its inflation.'],
+      goodTrap: ["Max's shortcut: treating future dollars like today's (money illusion).", 'High rates often come with high inflation. Only the real rate counts.'],
+      goodPass: ["Max's shortcut: treating future dollars like today's (money illusion).", 'Big rates abroad were eaten by prices. New York kept more buying power.'],
+      goodNumWrong: ["Max's shortcut: treating future dollars like today's (money illusion).", 'A good pick still needs a number to prove it.'],
+      poorMax: ["Max's shortcut: treating future dollars like today's (money illusion).", 'A 12% rate with 10% inflation buys only about 2% more.'],
+      poorOther: ["Max's shortcut: trusting a tip (authority bias).", 'Only the real rate shows what the money will buy.'],
+      poorPass: ["Max's shortcut: sure without checking (overconfidence).", 'Max was sure without checking. One account beat New York.']
     },
     mango: {
       good: 'Good pick. The savings bought more each year.',
@@ -1250,11 +1250,11 @@ const LEVEL_8 = (() => {
       poorOther: 'Locking in? My feed said roll over. You went another way.'
     },
     why: {
-      goodNoTrap: ["Max's shortcut: comparing the wrong numbers.", 'Max was right by luck. Max never found the forward rate.'],
-      goodTrap: ["Max's shortcut: comparing the wrong numbers.", 'Beating the 2-year rate is not enough. The forecast must beat the forward rate.'],
-      goodNumWrong: ["Max's shortcut: skipping the math.", 'A good choice still needs a number to prove it.'],
-      poorMax: ["Max's shortcut: comparing the wrong numbers.", 'Year 1 earns less when you roll over. Year 2 must make that up.'],
-      poorOther: ["Max's shortcut: trusting a tip.", 'Only the forward rate shows if the forecast is high enough.']
+      goodNoTrap: ["Max's shortcut: comparing the wrong numbers (attribute substitution).", 'Max was right by luck. Max never found the forward rate.'],
+      goodTrap: ["Max's shortcut: comparing the wrong numbers (attribute substitution).", 'Beating the 2-year rate is not enough. The forecast must beat the forward rate.'],
+      goodNumWrong: ["Max's shortcut: comparing the wrong numbers (attribute substitution).", 'A good choice still needs a number to prove it.'],
+      poorMax: ["Max's shortcut: comparing the wrong numbers (attribute substitution).", 'Year 1 earns less when you roll over. Year 2 must make that up.'],
+      poorOther: ["Max's shortcut: trusting a tip (authority bias).", 'Only the forward rate shows if the forecast is high enough.']
     },
     mango: {
       good: "Good choice. The saver's money grew the most.",
@@ -1343,11 +1343,11 @@ const LEVEL_9 = (() => {
       poorOther: 'My feed said fixed. You went another way.'
     },
     why: {
-      goodNoTrap: ["Max's shortcut: trusting a tip.", 'It worked this time. Max still ignored the Fed data and the cost.'],
-      goodTrap: ["Max's shortcut: trusting a tip.", 'Rates do not only go up. The data and the cost said variable.'],
-      goodNumWrong: ["Max's shortcut: skipping the math.", 'A good choice still needs a number to prove it.'],
-      poorMax: ["Max's shortcut: trusting a tip.", 'Fixed is not always safer. Only the total interest shows which costs less.'],
-      poorOther: ["Max's shortcut: trusting a tip.", 'Predict the Fed, then add up the interest for each loan.']
+      goodNoTrap: ["Max's shortcut: trusting a tip (authority bias).", 'It worked this time. Max still ignored the Fed data and the cost.'],
+      goodTrap: ["Max's shortcut: trusting a tip (authority bias).", 'Rates do not only go up. The data and the cost said variable.'],
+      goodNumWrong: ["Max's shortcut: trusting a tip (authority bias).", 'A good choice still needs a number to prove it.'],
+      poorMax: ["Max's shortcut: trusting a tip (authority bias).", 'Fixed is not always safer. Only the total interest shows which costs less.'],
+      poorOther: ["Max's shortcut: trusting a tip (authority bias).", 'Predict the Fed, then add up the interest for each loan.']
     },
     mango: {
       good: 'Good pick. Mango paid the least interest. New coolers are humming.',
@@ -1450,13 +1450,13 @@ const LEVEL_10 = (() => {
       poorPass: 'You passed? My feed found a bargain in there.'
     },
     why: {
-      goodNoTrap: ["Max's shortcut: answering an easier question.", 'It worked this time. The biggest coupon was also underpriced.'],
-      goodTrap: ["Max's shortcut: answering an easier question.", 'Max asked which coupon is biggest, not which price is lowest for the value.'],
-      goodPass: ["Max's shortcut: action bias.", 'Max buys something every time, even when everything costs too much.'],
-      goodNumWrong: ["Max's shortcut: skipping the math.", 'A good pick still needs a number to prove it.'],
-      poorMax: ["Max's shortcut: answering an easier question.", 'High coupons are priced high. Compare value to price.'],
-      poorOther: ["Max's shortcut: trusting a tip.", 'Only value minus price shows a bargain.'],
-      poorPass: ["Max's shortcut: overconfidence.", 'Max was sure without checking. One bond was a bargain.']
+      goodNoTrap: ["Max's shortcut: answering an easier question (attribute substitution).", 'It worked this time. The biggest coupon was also underpriced.'],
+      goodTrap: ["Max's shortcut: answering an easier question (attribute substitution).", 'Max asked which coupon is biggest, not which price is lowest for the value.'],
+      goodPass: ["Max's shortcut: doing something beats doing nothing (action bias).", 'Max buys something every time, even when everything costs too much.'],
+      goodNumWrong: ["Max's shortcut: answering an easier question (attribute substitution).", 'A good pick still needs a number to prove it.'],
+      poorMax: ["Max's shortcut: answering an easier question (attribute substitution).", 'High coupons are priced high. Compare value to price.'],
+      poorOther: ["Max's shortcut: trusting a tip (authority bias).", 'Only value minus price shows a bargain.'],
+      poorPass: ["Max's shortcut: sure without checking (overconfidence).", 'Max was sure without checking. One bond was a bargain.']
     },
     mango: {
       good: 'Good buy. The credit union paid less than the bond was worth.',
@@ -1540,13 +1540,13 @@ const LEVEL_11 = (() => {
       poorPass: 'You chose savings? One bond beat it.'
     },
     why: {
-      goodNoTrap: ["Max's shortcut: taking numbers at face value.", 'It worked this time. The highest yield won even after taxes.'],
-      goodTrap: ["Max's shortcut: taking numbers at face value.", 'A muni pays less, but you keep all of it. Compare after tax.'],
-      goodPass: ["Max's shortcut: taking numbers at face value.", 'After tax, no bond beat 3% savings.'],
-      goodNumWrong: ["Max's shortcut: skipping the math.", 'A good pick still needs a number to prove it.'],
-      poorMax: ["Max's shortcut: taking numbers at face value.", 'Taxes take over 40% of a corporate bond’s yield.'],
-      poorOther: ["Max's shortcut: trusting a tip.", 'Only the tax-equivalent yield compares munis to taxable bonds.'],
-      poorPass: ["Max's shortcut: overconfidence.", 'Max was sure without checking. One bond beat savings after tax.']
+      goodNoTrap: ["Max's shortcut: seeing the yield, not the taxes (salience bias).", 'It worked this time. The highest yield won even after taxes.'],
+      goodTrap: ["Max's shortcut: seeing the yield, not the taxes (salience bias).", 'A muni pays less, but you keep all of it. Compare after tax.'],
+      goodPass: ["Max's shortcut: seeing the yield, not the taxes (salience bias).", 'After tax, no bond beat 3% savings.'],
+      goodNumWrong: ["Max's shortcut: seeing the yield, not the taxes (salience bias).", 'A good pick still needs a number to prove it.'],
+      poorMax: ["Max's shortcut: seeing the yield, not the taxes (salience bias).", 'Taxes take over 40% of a corporate bond’s yield.'],
+      poorOther: ["Max's shortcut: trusting a tip (authority bias).", 'Only the tax-equivalent yield compares munis to taxable bonds.'],
+      poorPass: ["Max's shortcut: sure without checking (overconfidence).", 'Max was sure without checking. One bond beat savings after tax.']
     },
     mango: {
       good: 'Good pick. The worker kept the most after taxes.',
@@ -1641,13 +1641,13 @@ const LEVEL_12 = (() => {
       poorPass: 'You passed? My feed found a bargain in there.'
     },
     why: {
-      goodNoTrap: ["Max's shortcut: buying the exciting story.", 'It worked this time. The exciting stock was also cheap.'],
-      goodTrap: ["Max's shortcut: buying the exciting story.", 'A great dividend or fast growth is already in the price.'],
-      goodPass: ["Max's shortcut: action bias.", 'Max buys every time, even when every stock costs too much.'],
-      goodNumWrong: ["Max's shortcut: skipping the math.", 'A good pick still needs a number to prove it.'],
-      poorMax: ["Max's shortcut: buying the exciting story.", 'Great company, too pricey. Compare value to price.'],
-      poorOther: ["Max's shortcut: trusting a tip.", 'Only value compared to price shows a bargain.'],
-      poorPass: ["Max's shortcut: overconfidence.", 'Max was sure without checking. One stock was a bargain.']
+      goodNoTrap: ["Max's shortcut: buying the exciting story (narrative fallacy).", 'It worked this time. The exciting stock was also cheap.'],
+      goodTrap: ["Max's shortcut: buying the exciting story (narrative fallacy).", 'A great dividend or fast growth is already in the price.'],
+      goodPass: ["Max's shortcut: doing something beats doing nothing (action bias).", 'Max buys every time, even when every stock costs too much.'],
+      goodNumWrong: ["Max's shortcut: buying the exciting story (narrative fallacy).", 'A good pick still needs a number to prove it.'],
+      poorMax: ["Max's shortcut: buying the exciting story (narrative fallacy).", 'Great company, too pricey. Compare value to price.'],
+      poorOther: ["Max's shortcut: trusting a tip (authority bias).", 'Only value compared to price shows a bargain.'],
+      poorPass: ["Max's shortcut: sure without checking (overconfidence).", 'Max was sure without checking. One stock was a bargain.']
     },
     mango: {
       good: 'Good buy. The fund paid less than the stock was worth.',
@@ -1723,11 +1723,11 @@ const LEVEL_13 = (() => {
       poorOther: 'My feed said highest return. You went another way.'
     },
     why: {
-      goodNoTrap: ["Max's shortcut: overconfidence.", 'It worked this time. The top return also had the least risk per point.'],
-      goodTrap: ["Max's shortcut: overconfidence.", 'Max ignores risk. The family asked for the least risk per point.'],
-      goodNumWrong: ["Max's shortcut: skipping the math.", 'A good pick still needs a number to prove it.'],
-      poorMax: ["Max's shortcut: overconfidence.", 'More return often brings even more risk. Divide to compare.'],
-      poorOther: ["Max's shortcut: trusting a tip.", 'Only the coefficient of variation answers the family’s question.']
+      goodNoTrap: ["Max's shortcut: sure without checking (overconfidence).", 'It worked this time. The top return also had the least risk per point.'],
+      goodTrap: ["Max's shortcut: sure without checking (overconfidence).", 'Max ignores risk. The family asked for the least risk per point.'],
+      goodNumWrong: ["Max's shortcut: sure without checking (overconfidence).", 'A good pick still needs a number to prove it.'],
+      poorMax: ["Max's shortcut: sure without checking (overconfidence).", 'More return often brings even more risk. Divide to compare.'],
+      poorOther: ["Max's shortcut: trusting a tip (authority bias).", 'Only the coefficient of variation answers the family’s question.']
     },
     mango: {
       good: 'Good pick. The family slept well, and the savings grew.',
@@ -1802,13 +1802,13 @@ const LEVEL_14 = (() => {
       poorPass: 'You passed? My feed found a bargain in there.'
     },
     why: {
-      goodNoTrap: ["Max's shortcut: chasing return, ignoring risk.", 'It worked this time. The top return also beat its risk.'],
-      goodTrap: ["Max's shortcut: chasing return, ignoring risk.", 'High beta needs a high return. Max skipped that check.'],
-      goodPass: ["Max's shortcut: action bias.", 'Max buys every time, even when no stock beats its risk.'],
-      goodNumWrong: ["Max's shortcut: skipping the math.", 'A good pick still needs a number to prove it.'],
-      poorMax: ["Max's shortcut: chasing return, ignoring risk.", 'A big expected return can still fall below the line.'],
-      poorOther: ["Max's shortcut: trusting a tip.", 'Only expected minus required shows which stock is cheap.'],
-      poorPass: ["Max's shortcut: overconfidence.", 'Max was sure without checking. One stock sat above the line.']
+      goodNoTrap: ["Max's shortcut: chasing return, ignoring risk (overconfidence).", 'It worked this time. The top return also beat its risk.'],
+      goodTrap: ["Max's shortcut: chasing return, ignoring risk (overconfidence).", 'High beta needs a high return. Max skipped that check.'],
+      goodPass: ["Max's shortcut: doing something beats doing nothing (action bias).", 'Max buys every time, even when no stock beats its risk.'],
+      goodNumWrong: ["Max's shortcut: chasing return, ignoring risk (overconfidence).", 'A good pick still needs a number to prove it.'],
+      poorMax: ["Max's shortcut: chasing return, ignoring risk (overconfidence).", 'A big expected return can still fall below the line.'],
+      poorOther: ["Max's shortcut: trusting a tip (authority bias).", 'Only expected minus required shows which stock is cheap.'],
+      poorPass: ["Max's shortcut: sure without checking (overconfidence).", 'Max was sure without checking. One stock sat above the line.']
     },
     mango: {
       good: 'Good buy. The club earned more than its risk required.',
