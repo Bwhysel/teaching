@@ -8,6 +8,7 @@ Newest first. Each entry says what changed, why, and who decided it.
 |---|---|
 | Read all 681 student-facing lines. Rewrote about 20 that were unclear or awkward, e.g. "Earn members $280, and…" → "Earn $280 for members. Then…"; "jobs plenty" → "plenty of jobs"; "the story stock" → "buying the exciting story"; "Risk-free pays 4%" → "Safe Treasury bills pay 4%"; Level 12 hint now gives the gap formula | Brett: copy must be clear English, not strange jargon |
 | The 14 "the [lender/desk/shop] needs your number. No [loan/trade] this time." lines are now one plain line: "Right pick, but your number was off. No points this time." | The old wording was confusing, e.g. "the shop needs your number" |
+| Max's Level 1 opener: "My feed says this deal pays 90% a year" → "My feed says just pick the deal with the biggest gain. Easy money." Level 2: "Lend to the biggest" → "Lend to the most profitable firm." | Brett: the 90% line named a deal not yet shown, with a number that matched nothing |
 | Level 9 rule on screen now includes "Otherwise: hold." Receipt shows "Levels right" on its own row | Found in the student-eye review |
 
 ## Dec 13, 2026: Max keeps the suit

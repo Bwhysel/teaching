@@ -39,7 +39,7 @@ Generated from the game file on Dec 12, 2026, so the lines below match what stud
 - **Mango:** Three small deals want members' money. Or pass, and it goes to an index fund. It earns 8% a year. A deal must beat that to be worth it.
 - **Decision:** Invest in the best deal, or pass and earn 8% in an index fund.
 - **Formula (Mango's hint):** Holding period return = (sell − buy) ÷ buy / Annualized return = (1 + holding period return) ^ (12 ÷ months) − 1
-- **Max's shortcut:** My feed says this deal pays 90% a year. Easy money.
+- **Max's shortcut:** My feed says just pick the deal with the biggest gain. Easy money.
 - **Money move:** Compare returns as yearly rates, and against what you could earn anyway.
 - **Notes:**
 
@@ -48,7 +48,7 @@ Generated from the game file on Dec 12, 2026, so the lines below match what stud
 - **Mango:** Catering firms bill offices and get paid 30 days later. The credit union will lend to one firm, or to none.
 - **Decision:** Each firm owes $6,000 in cash next month. Lend to the strongest cash flow.
 - **Formula (Mango's hint):** Operating cash flow = net income + depreciation − increase in receivables
-- **Max's shortcut:** My feed says profit is everything. Lend to the biggest.
+- **Max's shortcut:** My feed says profit is everything. Lend to the most profitable firm.
 - **Money move:** Profit is not cash. Check cash flow before you lend.
 - **Notes:**
 
