@@ -17,7 +17,16 @@ When a standard conflicts with a game's specific needs, flag the conflict and as
 1. Attach this file to your Agent session. Do not summarize it — give Agent the full file.
 2. Write a short brief: learning objectives, a rough setting idea, a rough mechanic idea.
 3. Agent proposes narrative, mechanic, and how each objective maps to a game moment. Confirm before any code is written.
-4. Agent builds, tests, and reports. See Section 11.
+4. **Settle the gameplay before any code** (Alpha Cat changed answer entry, the formula bar, labels and the ending pages after levels were built, and each change meant re-coding every level):
+   - Write a one-page gameplay spec: what the student sees, taps and types on one level, what counts as right, scoring, the ending, and exactly what they submit for credit.
+   - Mock up one level and the final page on paper or as a picture (no code). Play it through in your head.
+   - Decide how students enter answers (tap, type, formula) before building levels.
+   - Decide the final page and what students submit before building levels.
+   - Settle names early (levels vs. stops, deals) so text doesn't need a sweep later.
+   - Check each level's balance on paper or with a quick simulation (for example, how often a shortcut wins) before building screens.
+   - Approve the spec, then build all levels in one batch.
+5. Agent builds, tests, and reports. See Section 11.
+6. Brett plays the whole game once, collects all notes, answers the open questions, then the Agent makes one coding batch (not fix-as-you-go). See Section 14.
 
 ---
 
@@ -25,7 +34,9 @@ When a standard conflicts with a game's specific needs, flag the conflict and as
 
 - **Single HTML file.** No external dependencies, no CDN links, no separate CSS or JS files.
 - **No Excel, no external tools.** All calculation happens in the game.
-- **Mobile-first.** Designed for a phone screen; must also work on laptop.
+- **Works offline, no outside links.** No links or requests to other sites from the game.
+- **No email address or personal details** of the instructor anywhere in the file.
+- **Mobile-first.** Designed for a phone screen; must also work on laptop. Readable at 360px wide, big tap targets (44px), no sideways scrolling.
 - **System sans-serif fonts only.** `font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif`
 - **No frameworks.** Vanilla HTML/CSS/JS unless the game brief explicitly specifies otherwise.
 - **Score submission via screenshot.** Results page must display a clean, legible score summary suitable for a Brightspace submission.
@@ -39,11 +50,11 @@ When a standard conflicts with a game's specific needs, flag the conflict and as
 
 Every game has exactly these three layers:
 
-**Start page** — Establishes narrative, stakes, and character. No learning objectives listed. Role-appropriate framing only.
+**Start page** — Establishes narrative, stakes, and character. No learning objectives listed. Role-appropriate framing only. **Asks for the student's name, and the name is required** to start (it goes on the results).
 
 **Game** — One or more rounds or scenes. Structure varies by game. See Section 4.
 
-**Results page** — Shows final score, a short performance comment, and screenshot/submission instructions. Percentage display optional. No grade language.
+**Results page** — **One final page** with the student's name and a results box to screenshot. Shows final score and a short performance comment (it may use the student's first name). No separate ending page that could be screenshotted by mistake. No empty name box at the end. Percentage display optional. No grade language.
 
 A game may have more than one **stage** (for example, one per module). See Section 6.
 
@@ -73,7 +84,9 @@ These are principles, not rules. Apply judgment.
 
 **Humor is specific.** Jokes earn their place through the narrative, not despite it. Forced humor is worse than none.
 
-**Plain English, one word per idea.** Write the way a native speaker talks to a student who reads English as a second language. No idioms ("tops you up," "does not check the weather," "get loud about it"), no odd comparisons ("moves harder"), no stiff phrasing ("Everyone gets different luck"). Pick one word for each idea and use it everywhere: if the forecast says "return," the chart, the partner and the debrief say "return" too. Use "debt" on screen, and say once up front what kind of debt it is (for example, credit card debt). Read every visible line aloud before handoff.
+**Plain English, one word per idea.** Write the way a native speaker talks to a student who reads English as a second language. No idioms ("tops you up," "does not check the weather," "get loud about it"), no odd comparisons ("moves harder"), no stiff phrasing ("Everyone gets different luck"). Pick one word for each idea and use it everywhere: if the forecast says "return," the chart, the partner and the debrief say "return" too. Use "debt" on screen, and say once up front what kind of debt it is (for example, credit card debt). Keep lines short and use no AI jargon. Read every visible line aloud before handoff.
+
+**Ungendered NPCs.** Non-player characters are ungendered and use they/them.
 
 **Use the course's own terms.** When the module slides or the textbook name a concept, use that exact term in the game (for example, "Trade-Off Model," "Independence Hypothesis," "benefit of debt," "credit spread"), so students can connect the game to their reading, the lecture and the assignment. Define each term in plain English the first time it appears, then use it the same way everywhere. Plain English governs the sentences around the terms, not the terms themselves. Don't invent a paraphrase for a concept the course already names. If the game needs a term the course doesn't use, list it in the build report. (First used in Mango's Millions.)
 
@@ -233,6 +246,7 @@ For each profile, report the outcome (score or cash) and the label they receive.
 Run before handoff. Auto-remediate all failures before reporting results.
 
 - [ ] Scoring logic: all point values correct across all rounds
+- [ ] Independent math check: a separate script recomputes every answer over thousands of random rounds and matches the game, before students see it
 - [ ] Simulation: every choice path enumerated; best, safe-choice, and worst outcomes reported; best path follows the taught rule
 - [ ] Random results (if used): thousands of simulated runs with every strategy on the same results; the taught rule beats every simple strategy on average and never goes broke; tip rules hold; label shares reported for each student profile
 - [ ] Timer logic (if used): bonus awarded correctly; no negative scores possible
@@ -257,7 +271,14 @@ The spec stays constant. The brief captures only what changes:
 - Proposed setting and narrative
 - Core decision mechanic
 - How each objective maps to a game moment, and which objectives are left to assignments
-- Mango's role and reliability level for this game
+- Mango's role and reliability level for this game (Section 7)
+- Story and characters, or none
+- Hints, replays and their cost
+- Grading rule (percent right vs. points) and how it matches the assignment
+- Reflection question, or none (a reflection *moment*, Section 8, is still required)
+- Length: target play time, checked with a timing estimate before release
+
+Decide each of these per game. Don't assume the last game's answer.
 - Optional mechanics opted in (from Section 6)
 - Scenario research notes and sources
 - Any deliberate departures from this spec, with rationale
@@ -268,7 +289,7 @@ The spec stays constant. The brief captures only what changes:
 
 ## 13. Handoff Instructions for VS Code Agent
 
-1. Read `GAME_DESIGN_SYSTEM.md` fully before writing any code.
+1. Read `GAME_DESIGN_SYSTEM.md` fully before writing any code. Ask Brett's decisions one question at a time; make small calls yourself and mark them **[DEFAULT]**.
 2. Read the per-game brief fully before writing any code. If the brief and the current HTML file disagree, ask which one is current.
 3. Flag any conflict between the brief and the spec before proceeding.
 4. Build the game as a single HTML file.
@@ -285,6 +306,13 @@ The spec stays constant. The brief captures only what changes:
 3. Upload the file to decisionfish.com under the same name, so existing links and QR codes keep working.
 4. Replace the copy in OneDrive at `2. Areas > Coding`.
 
+**Release with less confusion** (from Alpha Cat):
+
+- Keep only two copies: the student file and a test copy. The test copy has shortcut buttons (do this step right, pick wrong, jump to an ending) so Brett can check the game without doing every calculation.
+- Send Brett one clearly named file to upload, once per release.
+- Release checklist: tests pass → upload → open the link on a phone → assignment text matches the page names in the game.
+- Brett does one full play-through, collects all notes, answers questions, then one coding batch (not fix-as-you-go).
+
 ---
 
-_Last updated: December 8, 2026 (added "No text highlighting"). Previously November 26, 2026 (added "Use the course's own terms" after Mango's Millions) and November 22, 2026 (Leverage Legends redesign: random results, plain English, publishing to `teaching`). Update this file when a new invariant pattern is established across two or more games; patterns marked "first used in" come from one game so far._
+_Last updated: December 15, 2026 (Alpha Cat lessons: settle gameplay before code, required name and one final page, offline with no outside links, ungendered NPCs, independent math check, per-game decisions, release with two copies). Previously December 8, 2026 (added "No text highlighting"). Previously November 26, 2026 (added "Use the course's own terms" after Mango's Millions) and November 22, 2026 (Leverage Legends redesign: random results, plain English, publishing to `teaching`). Update this file when a new invariant pattern is established across two or more games; patterns marked "first used in" come from one game so far._
