@@ -379,8 +379,8 @@ async function screenChecks(page, label, opts) {
     await page.fill('#reflText', 'When I compare a car loan and a store credit plan, the lengths are different, so the total cost is hard to compare. Annualized return turns each one into a yearly rate, so I can see which costs more per year. I could also use it to compare a savings account with a CD that lasts eighteen months.');
     await page.click('#btnReflDone');
     await page.waitForSelector('#results.on');
-    ok('results: the ending ($0, Not this time) sits at the top of the one final page', /Not this time/.test(await page.textContent('#eH')) && /Your results/.test(await page.textContent('#sH')));
-    ok('results: the ending comes before the screenshot line', await page.evaluate(() => !!(document.getElementById('eH').compareDocumentPosition(document.getElementById('shotLine')) & 4)));
+    ok('results: the ending ($0, Not this time) is on the one final page', /Not this time/.test(await page.textContent('#eH')) && /Your results/.test(await page.textContent('#sH')));
+    ok('results: the screenshot line comes first, then the ending', await page.evaluate(() => !!(document.getElementById('shotLine').compareDocumentPosition(document.getElementById('eH')) & 4)));
     await page.fill('#nameIn', 'Test Student');
     await page.click('#stars [data-n="4"]');
     const rc = await page.textContent('#receipt');
@@ -798,7 +798,7 @@ async function screenChecks(page, label, opts) {
     ok('reload: at the reflection, it comes back with the text kept', (await scr()) === 'reflect' && (await page.inputValue('#reflText')) === 'Half done here');
     await page.fill('#reflText', 'I would compare total interest on two car loans. The lower payment loan might cost more overall.'); await page.click('#btnReflDone');
     await page.reload(); await page.waitForTimeout(300);
-    ok('reload: at the results, the results and the ending come back', (await scr()) === 'results' && /job is yours/.test(await page.textContent('#eH')));
+    ok('reload: at the results, the results and the ending come back', (await scr()) === 'results' && /job is yours/.test(await page.textContent('#e1')));
     ok('reload: no script errors', page.errs.length === 0, page.errs.join(' | '));
     await page.close();
   }
