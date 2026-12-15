@@ -345,8 +345,12 @@ body:not(.kb) [tabindex="-1"]:focus { outline: none; }
 <section class="screen" id="results" aria-labelledby="sH">
   <div class="page">
     <div class="preview-tag" id="previewTag" hidden>PREVIEW: not saved</div>
+    <!-- One final page: screenshot line first, then the ending, then the receipt (students had screenshotted a separate ending page) -->
     <h2 id="sH" tabindex="-1">Your results</h2>
     <p id="shotLine"><a href="https://www.theverge.com/2019/11/8/20953522/how-to-take-screenshot-mac-windows-pc-iphone-android" target="_blank" rel="noopener">(Screenshot this and submit it for credit)</a></p>
+    <h3 id="eH" tabindex="-1"></h3>
+    <div class="say chen"><div class="who">Ms. Chen</div><p id="e1"></p></div><p id="e2"></p><p class="muted" id="e3"></p>
+    <div class="review" id="eReview" hidden><p id="eShort"></p><p class="muted" id="eStart"></p><ol class="moves" id="eMoves"></ol></div>
     <label for="nameIn" class="muted">Your name</label>
     <input class="name" id="nameIn" autocomplete="name">
     <div>
@@ -361,20 +365,6 @@ body:not(.kb) [tabindex="-1"]:focus { outline: none; }
   </div>
 </section>
 
-<!-- ENDING: after the reflection, before the results -->
-<section class="screen" id="ending" aria-labelledby="eH">
-  <div class="page">
-    <div class="preview-tag" id="endTag" hidden>PREVIEW: ending screen</div>
-    <div id="endScene"></div>
-    <h2 id="eH" tabindex="-1"></h2>
-    <div class="say chen"><div class="who">Ms. Chen</div><p id="e1"></p></div><p id="e2"></p><p class="muted" id="e3"></p>
-    <div class="review" id="eReview" hidden><p id="eShort"></p><p class="muted" id="eStart"></p><ol class="moves" id="eMoves"></ol><p class="muted helpline" id="eHelp"></p></div>
-    <div class="board" id="board" hidden></div>
-    <button class="ghost" id="btnMoves" aria-expanded="false" aria-controls="moves">See your 14 money moves</button>
-    <ol class="moves" id="moves" hidden></ol>
-    <div class="row"><button class="btn primary big" id="btnEndNext">Continue</button></div>
-  </div>
-</section>
 
 <div class="overlay" id="ovl" role="dialog" aria-modal="true" aria-labelledby="ovlH"><div class="card" id="ovlCard"></div></div>
 <div class="toast" id="toast" role="status"></div>
@@ -2534,7 +2524,7 @@ function nextLevel() {
     Object.assign(S, { lv: null, introStep: 0, guideDone: false, hintUsed: false, replaysUsed: 0 }); RD = null; save();
     return showIntro();
   }
-  showEnding();
+  showReflect();
 }
 function askReplay() {
   openOverlay(`<h2 id="ovlH">${esc(L.replayAsk)}</h2><p>${esc(L.replayAsk2)}</p><div class="row"><button class="btn" id="oNo">Not now</button><button class="btn primary" id="oYes">Play again</button></div>`, $('btnReplay'));
@@ -2559,16 +2549,11 @@ $('reflText').addEventListener('input', () => { S.reflection = $('reflText').val
 $('btnReflDone').onclick = () => { if (sentences($('reflText').value) < 2) return; S.reflDone = true; save(); showResults(); };
 // The ending depends only on total points against the hiring bar.
 const endingKind = () => ptsNow() >= C.BAR ? 'win' : 'lose';
-// The ending reuses the title scene: the bodega lit up for the job, dark for "not this time".
-function sceneFor(v) { const h = document.querySelector('#title .hero'); if (!h) return; const c = h.cloneNode(true); c.classList.toggle('lose', v !== 'win');
-  c.setAttribute('aria-label', v === 'win' ? "Mango's bodega, lit up and open" : "Mango's bodega, dark for now"); $('endScene').replaceChildren(c); }
 const firstName = () => (S.name || '').trim().split(/\s+/)[0].slice(0, 20);
 function setEnding(v) { const e = v === 'win' ? L.endWin : L.endLose; $('eH').textContent = e[0]; $('e1').textContent = e[1](firstName()); $('e2').textContent = e[2]; }
-function showEnding() {
-  const v = endingKind(); setEnding(v); sceneFor(v);
+function fillEnding(v) {
+  setEnding(v);
   $('e3').textContent = L.endWise[v];
-  const any = Object.values(S.recs).some(Boolean); $('board').hidden = !any; if (any) $('board').innerHTML = boardHTML();
-  $('moves').innerHTML = movesHTML(); $('moves').hidden = true; $('btnMoves').textContent = L.movesBtn; $('btnMoves').setAttribute('aria-expanded', 'false');
   react($('e1').parentNode, v === 'win' ? 'sparkle' : null); mood($('e1').parentNode, v === 'win' ? 'explain' : 'neutral');
   const lose = v === 'lose', pts = ptsNow(); $('eReview').hidden = !lose;
   if (lose) {
@@ -2576,11 +2561,8 @@ function showEnding() {
     const miss = LEVELS.filter(l => { const r = S.recs[l.id]; return !(r && r.correct && r.numOk); }).slice(0, 3);
     $('eStart').textContent = L.reviewStart; $('eStart').hidden = !miss.length;
     $('eMoves').innerHTML = miss.map(l => `<li><b>${esc(l.short)}:</b> ${esc(l.L.move)}</li>`).join('');
-    $('eHelp').textContent = L.helpEnd;
   }
-  show('ending'); if (v === 'win') confetti();
 }
-$('btnEndNext').onclick = () => S.reflDone ? showResults() : showReflect();
 function renderStars() {
   $('stars').innerHTML = [1, 2, 3, 4, 5].map(n => `<button class="${n <= S.rating ? 'on' : ''}" aria-pressed="${S.rating === n}" aria-label="${n} star${n > 1 ? 's' : ''}" data-n="${n}">${n <= S.rating ? '★' : '☆'}</button>`).join('');
   $('stars').querySelectorAll('button').forEach(b => b.onclick = () => { S.rating = +b.dataset.n; save(); renderStars(); renderReceipt(); $('stars').querySelector(`[data-n="${b.dataset.n}"]`).focus(); });
@@ -2612,10 +2594,12 @@ function renderReceipt() {
     <div><div class="muted">Your reflection</div><div class="refl">${esc(S.reflection || '—')}</div></div>`;
 }
 function showResults() {
+  const first = !S.resultsSeen, v = PREVIEW || endingKind();
   S.timing = false; S.resultsSeen = true; save();
+  fillEnding(v);
   $('nameIn').value = S.name; $('commentIn').value = S.comment;
   $('previewTag').hidden = !PREVIEW;
-  renderReceipt(); renderStars(); show('results');
+  renderReceipt(); renderStars(); show('results'); if (first && v === 'win' && !PREVIEW) confetti();
 }
 wireBar();
 $('nameTitle').addEventListener('input', () => { S.name = $('nameTitle').value; save(); });
@@ -2674,7 +2658,6 @@ function movesHTML() {
   return LEVELS.map(l => { const r = S.recs[l.id], got = r && r.correct && r.numOk; return `<li class="${got ? 'got' : ''}">${esc(l.L.move)}</li>`; }).join('');
 }
 $('btnReflMoves').onclick = () => { const m = $('reflMoves'); m.hidden = !m.hidden; $('btnReflMoves').setAttribute('aria-expanded', String(!m.hidden)); $('btnReflMoves').textContent = m.hidden ? L.movesBtn : L.movesHide; };
-$('btnMoves').onclick = () => { const m = $('moves'); m.hidden = !m.hidden; $('btnMoves').setAttribute('aria-expanded', String(!m.hidden)); $('btnMoves').textContent = m.hidden ? L.movesBtn : L.movesHide; };
 function showIntro() {
   $('introLine').innerHTML = lineHTML(LVL.id); $('introIcon').setAttribute('href', '#i-l' + LVL.id);
   const mt = L.MAX_TEXT_AT.includes(LVL.id); $('maxTextBox').hidden = !mt;
@@ -2698,7 +2681,7 @@ $('btnWords').onclick = openWords;
 $('btnCopy').onclick = copyDown;
 function resume() {
   if (S.resultsSeen) return showResults();
-  if (S.lv && S.lv.phase === 'done') { if (S.screen === 'reflect') return showReflect(); if (S.screen === 'ending') return showEnding(); return showResult(); }
+  if (S.lv && S.lv.phase === 'done') { if (S.screen === 'reflect' || S.screen === 'ending') return showReflect(); return showResult(); }
   if (S.lv) return showLevel();
   showIntro();
 }
@@ -2721,7 +2704,6 @@ function testSolve(wrong) {
     }
     if (lv.phase === 'number') { lv.typing = false; lv.cellPicked = true; LV.active = answerCol() + (ansRow(RD, lv.pick) + 2); renderDecide(); renderSheet(); return check(); }
   }
-  if (on('ending')) return $('btnEndNext').click();
   if (on('result')) { clearTimeout(holdT); $('btnCont').disabled = false; return $('btnCont').click(); }
   if (on('reflect')) {
     $('reflText').value = 'Test reflection one is here. Test reflection two is here.';
@@ -2729,7 +2711,7 @@ function testSolve(wrong) {
   }
 }
 function testEnding(v) {
-  setEnding(v); show('ending');
+  fillEnding(v); renderReceipt(); show('results');
 }
 function testBar() {
   document.body.classList.add('testing');
@@ -2777,8 +2759,7 @@ function boot() {
   $('titleLine').innerHTML = lineHTML(null);
   $('story1').textContent = L.story1; $('story2').textContent = L.story2(GAME_C.BAR); $('helpTitle').textContent = L.helpLine; $('resHelp').textContent = L.helpEnd; $('nameTitle').value = S.name; $('story3').textContent = L.story3; $('mangoHelp').textContent = L.mangoHelp;
   if (PREVIEW) {
-    setEnding(PREVIEW); sceneFor(PREVIEW); $('e3').textContent = L.endWise[PREVIEW]; $('moves').innerHTML = movesHTML(); $('endTag').hidden = false; $('btnEndNext').hidden = true;
-    show('ending'); return;
+    showResults(); return;
   }
   load(); useLevel(S.cur);
   if (S.lv) RD = genRound(S.lv.seed);

@@ -26,7 +26,7 @@ Generated from the game file on Dec 13, 2026, so the lines below match what stud
 - [ ] Stop 9: one formula with the "Follows Fed" column; the Fed move from the fact boxes
 - [ ] Stop 11: 43% combined rate (NYC 3.876% not yet confirmed from an official source)
 - [ ] The loan meter's members' bonus after $280
-- [ ] The ending, the money-move list, the reflection, and the results screen ("Screenshot this and submit it for credit")
+- [ ] The reflection (with the money-move list), then the one final page: "Your results", the screenshot link, the ending, and the receipt
 - [ ] Go or no-go for the student copy (now Level 1 only)
 
 ## Stops: decision, formula, Max's shortcut

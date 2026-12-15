@@ -2,6 +2,15 @@
 
 Newest first. Each entry says what changed, why, and who decided it.
 
+## Dec 15, 2026: One final page
+
+| Change | Why |
+|---|---|
+| The separate "You got the job / Not this time" page is gone. Its ending (Ms. Chen's line and, on a loss, the three money moves to start with) now sits on the results page, under "Your results" and the screenshot link, above the receipt | Brett: a student screenshotted the ending page instead of the results |
+| Ms. Chen's board removed; the receipt already shows stops right and Max's record | Brett: duplicated on the next page |
+| Order is now: last stop, reflection, results. The city picture on the ending page was dropped to keep the page short | [DEFAULT] |
+| Removed a duplicate "Questions about your result?" line on the losing page | Showed twice once the pages merged |
+
 ## Dec 13, 2026: Stop 9 one formula; released to students
 
 | Change | Why |

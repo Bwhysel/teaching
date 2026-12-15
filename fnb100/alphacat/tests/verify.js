@@ -366,12 +366,9 @@ async function screenChecks(page, label, opts) {
     await page.screenshot({ path: path.join(SHOTS, '05-result-replay-poor.png'), fullPage: true });
     await page.waitForTimeout(1000);
     await page.click('#btnCont');
-    await page.waitForSelector('#ending.on');
-    ok('ending: plays right after the last level, and $0 is below the bar (Not this time)', /Not this time/.test(await page.textContent('#ending')));
-    await screenChecks(page, 'ending after play');
-    await page.click('#btnEndNext');
     await page.waitForSelector('#reflect.on');
-    ok('reflection: comes after the ending and asks about a money move', /money move/.test(await page.textContent('#reflect')));
+    ok('ending: no separate ending page exists any more', !(await page.$('#ending')) && !(await page.$('#board')));
+    ok('reflection: comes right after the last stop and asks about a money move', /money move/.test(await page.textContent('#reflect')));
     await page.click('#btnReflMoves');
     ok('reflection: the money moves can be opened there', (await page.$$('#reflMoves li')).length > 0);
     await screenChecks(page, 'reflection');
@@ -382,6 +379,8 @@ async function screenChecks(page, label, opts) {
     await page.fill('#reflText', 'When I compare a car loan and a store credit plan, the lengths are different, so the total cost is hard to compare. Annualized return turns each one into a yearly rate, so I can see which costs more per year. I could also use it to compare a savings account with a CD that lasts eighteen months.');
     await page.click('#btnReflDone');
     await page.waitForSelector('#results.on');
+    ok('results: the ending ($0, Not this time) sits at the top of the one final page', /Not this time/.test(await page.textContent('#eH')) && /Your results/.test(await page.textContent('#sH')));
+    ok('results: the ending comes before the screenshot line', await page.evaluate(() => !!(document.getElementById('eH').compareDocumentPosition(document.getElementById('shotLine')) & 4)));
     await page.fill('#nameIn', 'Test Student');
     await page.click('#stars [data-n="4"]');
     const rc = await page.textContent('#receipt');
@@ -522,7 +521,7 @@ async function screenChecks(page, label, opts) {
     await page.click('#tSolve'); await page.click('#tWrong'); await page.click('#tSolve');
     await page.waitForSelector('#result.on');
     ok('test mode: "Pick wrong" gives a poor pick', /Pick: poor/.test(await page.textContent('#rLabels')));
-    await page.click('#tWin'); ok('test mode: Win ending button works', /job is yours/.test(await page.textContent('#ending')));
+    await page.click('#tWin'); ok('test mode: Win ending button works', /job is yours/.test(await page.textContent('#results')) && !!(await page.$('#results.on')));
     ok('test mode: no script errors', page.errs.length === 0, page.errs.join(' | '));
     await page.close();
     const p2 = await newPage(browser);
@@ -568,9 +567,9 @@ async function screenChecks(page, label, opts) {
     ok(`template: Level 2 right answer earns $40 (${(await page.textContent('#rPoints')).trim()})`, (await page.textContent('#rPoints')).trim() === '$40');
     ok('template: Level 2 result heading and table', /Stop 2 result/.test(await page.textContent('#rH')) && /Future value/.test(await page.$eval('#rDeals', e => e.innerHTML)));
     await page.waitForTimeout(1000); await page.click('#btnCont');
-    await page.waitForSelector('#ending.on');
-    ok('template: after the last built level comes the ending', true);
-    await page.click('#tSolve'); await page.waitForSelector('#reflect.on'); await page.click('#tSolve'); await page.waitForSelector('#results.on');
+    await page.waitForSelector('#reflect.on');
+    ok('template: after the last built level comes the reflection', true);
+    await page.click('#tSolve'); await page.waitForSelector('#results.on');
     const rc = await page.textContent('#receipt');
     const tiles = await page.$$eval('#receipt .tile', t => t.map(x => x.className));
     ok(`template: results total $80 with tiles 1 and 2 filled, 12 not built`, /\$80 of \$560/.test(rc) && tiles.filter(c => /right/.test(c)).length === 2 && tiles.filter(c => /nb/.test(c)).length === 12);
@@ -638,7 +637,7 @@ async function screenChecks(page, label, opts) {
   {
     for (const v of ['win', 'lose']) {
       const page = await newPage(browser, null, '?preview=' + v);
-      const t = await page.textContent('#ending');
+      const t = await page.textContent('#results');
       ok(`?preview=${v} shows the ${v} ending as plain text`, v === 'win' ? /job is yours/.test(t) : /Not this time/.test(t));
       await screenChecks(page, 'ending ' + v);
       await page.screenshot({ path: path.join(SHOTS, `08-ending-${v}.png`) });
@@ -791,26 +790,24 @@ async function screenChecks(page, label, opts) {
     await page.close();
   }
   {
-    // Reloads at the end of the game land where the student was: ending, reflection (text kept), results.
+    // Reloads at the end of the game land where the student was: reflection (text kept), results.
     const page = await newPage(browser, null, '#test', null, true);
     const scr = () => page.evaluate(() => [...document.querySelectorAll('.screen.on')].map(e => e.id).join());
-    for (let i = 0; i < 1500 && !(await page.$('#ending.on')); i++) { await page.click('#tSolve'); await page.waitForTimeout(10); }
-    await page.reload(); await page.waitForTimeout(300);
-    ok('reload: at the ending, the ending and its board come back', (await scr()) === 'ending' && (await page.$$('#board tbody tr')).length === 14);
-    await page.click('#btnEndNext'); await page.fill('#reflText', 'Half done here'); await page.reload(); await page.waitForTimeout(300);
+    for (let i = 0; i < 1500 && !(await page.$('#reflect.on')); i++) { await page.click('#tSolve'); await page.waitForTimeout(10); }
+    await page.fill('#reflText', 'Half done here'); await page.reload(); await page.waitForTimeout(300);
     ok('reload: at the reflection, it comes back with the text kept', (await scr()) === 'reflect' && (await page.inputValue('#reflText')) === 'Half done here');
     await page.fill('#reflText', 'I would compare total interest on two car loans. The lower payment loan might cost more overall.'); await page.click('#btnReflDone');
     await page.reload(); await page.waitForTimeout(300);
-    ok('reload: at the results, the results come back', (await scr()) === 'results');
+    ok('reload: at the results, the results and the ending come back', (await scr()) === 'results' && /job is yours/.test(await page.textContent('#eH')));
     ok('reload: no script errors', page.errs.length === 0, page.errs.join(' | '));
     await page.close();
   }
   {
-    // Delight features: the route strip, Max's texts at three milestones, Ms. Chen's board, the money moves.
+    // Delight features: the route strip, Max's texts at three milestones, the ending on the results page.
     const page = await newPage(browser, null, '#test', null, true);
     ok('route: the title shows 14 stops', (await page.$$('#titleLine .st')).length === 14);
     const seenText = {}, routeOk = [];
-    for (let i = 0; i < 1500 && !(await page.$('#ending.on')); i++) {
+    for (let i = 0; i < 1500 && !(await page.$('#reflect.on')); i++) {
       const st = await page.evaluate(() => ({ id: AC.LVL.id, intro: !!document.querySelector('#intro.on'), txt: !document.getElementById('maxTextBox').hidden,
         now: [...document.querySelectorAll('#introLine .st')].findIndex(e => e.classList.contains('now')), done: document.querySelectorAll('#introLine .st.right, #introLine .st.wrong').length }));
       if (st.intro && !(st.id in seenText)) { seenText[st.id] = st.txt; routeOk.push(st.now === st.id - 1 && st.done === st.id - 1); }
@@ -819,15 +816,12 @@ async function screenChecks(page, label, opts) {
     const texted = Object.keys(seenText).filter(k => seenText[k]).map(Number);
     ok(`Max texts: exactly at Levels 5, 9 and 13 (${texted.join(', ')})`, texted.join() === '5,9,13');
     ok('route: each intro marks its own stop and every earlier stop as done', routeOk.length === 14 && routeOk.every(Boolean));
-    const bd = await page.textContent('#board');
-    ok("ending: Ms. Chen's board lists all 14 levels with You and Max", (await page.$$('#board tbody tr')).length === 14 && /You: 14 of 14 right/.test(bd));
     const maxN = await page.evaluate(() => Object.values(AC.getState().recs).filter(r => r.maxRight).length);
-    ok(`ending: the board's Max count matches Max's real picks (${maxN})`, bd.includes(`Max's shortcut: ${maxN} of 14`));
-    await page.click('#btnMoves');
-    ok('ending: 14 money moves, all marked earned', (await page.$$('#moves li')).length === 14 && (await page.$$('#moves li.got')).length === 14);
-    ok('ending: the wise-feedback line shows', /Keep checking the math/.test(await page.textContent('#e3')));
-    await screenChecks(page, 'ending with board');
+    await page.click('#btnReflMoves');
+    ok('reflection: 14 money moves, all marked earned', (await page.$$('#reflMoves li')).length === 14 && (await page.$$('#reflMoves li.got')).length === 14);
     for (let i = 0; i < 6 && !(await page.$('#results.on')); i++) { await page.click('#tSolve'); await page.waitForTimeout(80); }
+    ok('results: the wise-feedback line shows with the ending', /Keep checking the math/.test(await page.textContent('#e3')));
+    await screenChecks(page, 'results with ending');
     ok("results: the receipt shows Max's record", (await page.textContent('#receipt')).replace(/\s/g, '').includes(`Max'sshortcut${maxN}of14right`));
     ok('delight: no script errors', page.errs.length === 0, page.errs.join(' | '));
     await page.close();
