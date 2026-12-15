@@ -103,7 +103,8 @@ function addTwoChoiceLevel() {
     wrongPick: rd => 1 - rd.best
   }];
 }
-async function toLevel(page) { await page.click('#btnStart'); await page.click('#btnIntroNext'); await page.click('#btnIntroNext'); }
+async function named(page) { if (await page.$('#title.on') && !(await page.inputValue('#nameTitle')).trim()) await page.fill('#nameTitle', 'Test Student'); }
+async function toLevel(page) { await named(page); await page.click('#btnStart'); await page.click('#btnIntroNext'); await page.click('#btnIntroNext'); }
 const round = page => page.evaluate(() => AC.getRound());
 async function revealAll(page) { for (let i = 0; i < 3; i++) await page.click(`.deal[data-i="${i}"]`); }
 async function typeFormula(page, ref, f) { await page.click(`button[data-ref="${ref}"]`); await page.keyboard.type(f); await page.keyboard.press('Enter'); }
@@ -297,6 +298,11 @@ async function screenChecks(page, label, opts) {
   {
     const page = await newPage(browser);
     await screenChecks(page, 'start 360x640'); await page.screenshot({ path: path.join(SHOTS, '01-start.png') });
+    ok('name: the first page asks for a name and does not mark it optional', /Your name \(it goes on your results\)/.test(await page.textContent('#title')) && !/optional/.test(await page.textContent('label[for=nameTitle]')));
+    await page.click('#btnStart');
+    ok('name: Start without a name stays put, says why, and puts the cursor in the name box', !!(await page.$('#title.on')) && /Type your name/.test(await page.textContent('#nameNeed')) && await page.evaluate(() => document.activeElement.id === 'nameTitle'));
+    await page.fill('#nameTitle', 'Ana Test');
+    ok('name: the warning goes away once a name is typed', await page.$eval('#nameNeed', e => e.hidden));
     await page.click('#btnStart'); await screenChecks(page, 'intro'); await page.click('#btnIntroNext'); await screenChecks(page, 'intro + Max');
     await page.click('#btnIntroNext');
     const lvl = await screenChecks(page, 'level 360x640 (start)');
@@ -381,7 +387,10 @@ async function screenChecks(page, label, opts) {
     await page.waitForSelector('#results.on');
     ok('results: the ending ($0, Not this time) is on the one final page', /Not this time/.test(await page.textContent('#eH')) && /Your results/.test(await page.textContent('#sH')));
     ok('results: the screenshot line comes first, then the ending', await page.evaluate(() => !!(document.getElementById('shotLine').compareDocumentPosition(document.getElementById('eH')) & 4)));
-    await page.fill('#nameIn', 'Test Student');
+    ok('results: no empty name box when the name was given at the start', await page.$eval('#nameBox', e => e.hidden));
+    ok("results: Ms. Chen's feedback uses the student's first name", /Not this time, Ana\./.test(await page.textContent('#e1')));
+    ok('results: the receipt shows the name', (await page.textContent('#receipt')).includes('Ana Test'));
+    ok('results: game feedback (stars, comment) is at the very bottom, after the receipt and Start over', await page.evaluate(() => { const f = document.querySelector('#results .feedback'); return !!(document.getElementById('receipt').compareDocumentPosition(f) & 4) && !!(document.getElementById('btnRestart').compareDocumentPosition(f) & 4) && !f.nextElementSibling; }));
     await page.click('#stars [data-n="4"]');
     const rc = await page.textContent('#receipt');
     const nb = await page.$$eval('#receipt .tile.nb', t => t.length), t1 = await page.getAttribute('#receipt .tile:first-child', 'aria-label');
@@ -554,7 +563,7 @@ async function screenChecks(page, label, opts) {
     ok('template: hint and replay reset for Level 2', await page.evaluate(() => !AC.getState().hintUsed && AC.getState().replaysUsed === 0));
     // reload mid-level: the game resumes in Level 2
     await page.reload(); await page.waitForTimeout(200);
-    if (await page.$('#title.on')) await page.click('#btnStart');
+    if (await page.$('#title.on')) { await named(page); await page.click('#btnStart'); }
     ok('template: reload resumes in Level 2', /Stop 2/.test(await page.textContent('#lvTitle')) && await page.$('#level.on'));
     // solve Level 2 by hand: reveal, formula, copy, pick, type a dollar answer
     await revealAll(page); await typeFormula(page, 'E2', '=B2*(1+C2)^D2'); await page.click('button[data-ref="E2"]'); await page.click('#btnCopy');
@@ -651,7 +660,7 @@ async function screenChecks(page, label, opts) {
       await page.close();
     }
     const page = await newPage(browser, null, '', null, true);
-    await page.focus('#btnStart'); await page.keyboard.press('Enter');
+    await named(page); await page.focus('#btnStart'); await page.keyboard.press('Enter');
     ok('keyboard: Start works with Enter', await page.$('#intro.on'));
     await page.focus('#btnIntroNext'); await page.keyboard.press('Enter'); await page.focus('#btnIntroNext'); await page.keyboard.press('Enter');
     await page.focus('.deal[data-i="0"]'); await page.keyboard.press('Enter');
@@ -768,6 +777,7 @@ async function screenChecks(page, label, opts) {
     // A keyboard-only student plays Level 1: Tab, Enter and typing only, no mouse and no scripted focus.
     const page = await newPage(browser, { viewport: { width: 1200, height: 800 } });
     const tabTo = async (fn, max = 150) => { for (let i = 0; i < max; i++) { await page.keyboard.press('Tab'); if (await page.evaluate(fn)) return true; } return false; };
+    await tabTo(() => document.activeElement.id === 'nameTitle'); await page.keyboard.type('Kim Lee');
     await tabTo(() => document.activeElement.id === 'btnStart'); await page.keyboard.press('Enter');
     await tabTo(() => document.activeElement.id === 'btnIntroNext'); await page.keyboard.press('Enter'); await page.keyboard.press('Enter');
     for (let i = 0; i < 3; i++) if (await tabTo(() => document.activeElement.classList.contains('deal') && !document.activeElement.classList.contains('shown'))) await page.keyboard.press('Enter');

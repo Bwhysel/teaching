@@ -189,6 +189,8 @@ body:not(.kb) [tabindex="-1"]:focus { outline: none; }
 .review { margin-top: 10px; padding: 10px 12px; border: 2px solid var(--ink); border-radius: 12px; background: var(--card); }
 .review #eShort { font-weight: 800; margin: 0 0 4px; }
 .helpline { margin-top: 10px; }
+.warnline { color: #b3261e; font-weight: 700; margin: 6px 0 0; }
+.feedback { margin-top: 18px; padding-top: 14px; border-top: 1px dashed #b9ad9c; display: grid; gap: 8px; }
 /* Long unbroken text (a name with no spaces) wraps instead of pushing the page sideways */
 .page p, .say p, .receipt .kv span, .receipt .refl { overflow-wrap: anywhere; }
 .fx-zzz text { font: 900 16px -apple-system, Segoe UI, sans-serif; fill: #3b5bdb; stroke: #fff; stroke-width: 3px; paint-order: stroke; animation: zzz 2.4s ease-in-out infinite; }
@@ -251,8 +253,9 @@ body:not(.kb) [tabindex="-1"]:focus { outline: none; }
     <p class="story" id="story2"></p>
     <p class="story" id="story3"></p>
     <p class="muted" id="mangoHelp"></p>
-    <label for="nameTitle" class="muted">Your name (optional)</label>
-    <input class="name" id="nameTitle" autocomplete="name" maxlength="60">
+    <label for="nameTitle" class="muted">Your name (it goes on your results)</label>
+    <input class="name" id="nameTitle" autocomplete="name" maxlength="60" required aria-describedby="nameNeed">
+    <p class="warnline" id="nameNeed" role="alert" hidden></p>
     <div class="row" style="justify-content:center">
       <button class="btn primary big" id="btnStart">Start</button>
     </div>
@@ -351,17 +354,18 @@ body:not(.kb) [tabindex="-1"]:focus { outline: none; }
     <h3 id="eH" tabindex="-1"></h3>
     <div class="say chen"><div class="who">Ms. Chen</div><p id="e1"></p></div><p id="e2"></p><p class="muted" id="e3"></p>
     <div class="review" id="eReview" hidden><p id="eShort"></p><p class="muted" id="eStart"></p><ol class="moves" id="eMoves"></ol></div>
-    <label for="nameIn" class="muted">Your name</label>
-    <input class="name" id="nameIn" autocomplete="name">
-    <div>
+    <div id="nameBox" hidden><label for="nameIn" class="muted">Your name (it goes on your results)</label>
+    <input class="name" id="nameIn" autocomplete="name" maxlength="60"></div>
+    <div class="receipt" id="receipt"></div>
+    <p class="muted helpline" id="resHelp"></p>
+    <div class="row"><button class="ghost" id="btnRestart">Start over with new numbers</button></div>
+    <!-- Feedback on the game sits at the very bottom (Brett) -->
+    <div class="feedback">
       <div class="muted">How much did you like Alpha Cat?</div>
       <div class="stars" id="stars" role="group" aria-label="Rating, 1 to 5 stars"></div>
+      <label for="commentIn" class="muted">Comment (optional)</label>
+      <textarea id="commentIn" style="min-height:70px"></textarea>
     </div>
-    <label for="commentIn" class="muted">Comment (optional)</label>
-    <textarea id="commentIn" style="min-height:70px"></textarea>
-    <p class="muted helpline" id="resHelp"></p>
-    <div class="receipt" id="receipt"></div>
-    <div class="row"><button class="ghost" id="btnRestart">Start over with new numbers</button></div>
   </div>
 </section>
 
@@ -427,6 +431,7 @@ const GAME_L = {
   restartAsk2: 'Your points, answers and reflection will be erased.',
   restartAsk3: 'Every stop gets new numbers. Your receipt will show that you started over.',
   hi: n => `Hi, ${n}!`,
+  nameNeed: 'Type your name to start. It goes on your results.',
   NAP_AT: 8,
   nap: n => `Halfway${n ? ', ' + n : ''}! Mango is taking a nap. Stretch and drink some water.`,
   napSaved: 'Your progress is saved. Come back anytime.',
@@ -2597,12 +2602,12 @@ function showResults() {
   const first = !S.resultsSeen, v = PREVIEW || endingKind();
   S.timing = false; S.resultsSeen = true; save();
   fillEnding(v);
-  $('nameIn').value = S.name; $('commentIn').value = S.comment;
+  $('nameIn').value = S.name; $('commentIn').value = S.comment; if (!(S.name || '').trim()) $('nameBox').hidden = false;
   $('previewTag').hidden = !PREVIEW;
   renderReceipt(); renderStars(); show('results'); if (first && v === 'win' && !PREVIEW) confetti();
 }
 wireBar();
-$('nameTitle').addEventListener('input', () => { S.name = $('nameTitle').value; save(); });
+$('nameTitle').addEventListener('input', () => { S.name = $('nameTitle').value; save(); if (S.name.trim()) $('nameNeed').hidden = true; });
 $('nameIn').addEventListener('input', () => { S.name = $('nameIn').value; save(); const n = $('rcName'); if (n) n.textContent = S.name || 'Name: —'; });
 $('commentIn').addEventListener('input', () => { S.comment = $('commentIn').value; save(); const c = $('rcComment'); if (c) c.textContent = S.comment ? 'Comment: ' + S.comment : ''; });
 
@@ -2621,6 +2626,8 @@ function askRestart(opener) {
 $('btnRestart').onclick = () => askRestart($('btnRestart'));
 $('btnRestartTitle').onclick = () => askRestart($('btnRestartTitle'));
 $('btnStart').onclick = () => {
+  // A name is required: it goes on the results students screenshot.
+  if (!(S.name || '').trim()) { $('nameNeed').textContent = L.nameNeed; $('nameNeed').hidden = false; $('nameTitle').focus(); return; }
   if (!S.timing && !S.resultsSeen) { S.timing = true; lastTick = performance.now(); }
   if (S.lv) return resume();
   S.introStep = 0; save(); showIntro();
@@ -2693,7 +2700,7 @@ function testFill() {
 function testSolve(wrong) {
   const on = id => $(id).classList.contains('on');
   if (on('ovl')) closeOverlay();
-  if (on('title')) return $('btnStart').click();
+  if (on('title')) { if (!(S.name || '').trim()) { $('nameTitle').value = 'Test Student'; $('nameTitle').dispatchEvent(new Event('input')); } return $('btnStart').click(); }
   if (on('intro')) return $('btnIntroNext').click();
   if (on('level')) {
     const lv = S.lv, filled = lv.revealed.every(Boolean) && (lv.cells[answerCol() + '2'] || '')[0] === '=';

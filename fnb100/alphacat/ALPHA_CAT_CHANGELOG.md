@@ -10,6 +10,9 @@ Newest first. Each entry says what changed, why, and who decided it.
 | Ms. Chen's board removed; the receipt already shows stops right and Max's record | Brett: duplicated on the next page |
 | Order is now: last stop, reflection, results. The city picture on the ending page was dropped to keep the page short | [DEFAULT] |
 | Removed a duplicate "Questions about your result?" line on the losing page | Showed twice once the pages merged |
+| Name is required on the first page ("Your name (it goes on your results)"). Start without a name shows "Type your name to start." The final page has no name box (it appears only for an old save with no name) | Brett: no empty box at the end |
+| Ms. Chen's ending line uses the first name ("You checked every deal, Ana.") | Brett |
+| Rating and comment moved to the very bottom of the final page, below the receipt | Brett |
 
 ## Dec 13, 2026: Stop 9 one formula; released to students
 
