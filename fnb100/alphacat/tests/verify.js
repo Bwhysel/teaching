@@ -386,7 +386,7 @@ async function screenChecks(page, label, opts) {
     await page.click('#btnReflDone');
     await page.waitForSelector('#results.on');
     ok('results: the ending ($0, Not this time) is on the one final page', /Not this time/.test(await page.textContent('#eH')) && /Your results/.test(await page.textContent('#sH')));
-    ok('results: the screenshot line comes first, then the ending', await page.evaluate(() => !!(document.getElementById('shotLine').compareDocumentPosition(document.getElementById('eH')) & 4)));
+    ok('results: on a loss, the money moves to start with sit below the results box', await page.evaluate(() => !document.getElementById('eReview').hidden && !!(document.getElementById('receipt').compareDocumentPosition(document.getElementById('eReview')) & 4)));
     ok('results: no empty name box when the name was given at the start', await page.$eval('#nameBox', e => e.hidden));
     ok("results: Ms. Chen's feedback uses the student's first name", /Not this time, Ana\./.test(await page.textContent('#e1')));
     ok('results: the receipt shows the name', (await page.textContent('#receipt')).includes('Ana Test'));
@@ -407,7 +407,7 @@ async function screenChecks(page, label, opts) {
     ok(`results: the box to screenshot fits on one phone screen (${Math.round(rh)} px <= 640)`, rh <= 640);
     await screenChecks(page, 'results 360x640');
     await page.screenshot({ path: path.join(SHOTS, '06-results.png'), fullPage: true });
-    ok('results: "(Screenshot this and submit it for credit)" links to screenshot help', /theverge\.com/.test(await page.getAttribute('#shotLine a', 'href')) && /Screenshot this and submit it for credit/.test(await page.textContent('#shotLine')));
+    ok('results: no screenshot line on the final page', !(await page.$('#shotLine')) && !/Screenshot this/.test(await page.textContent('#results')));
     ok('UI run 4a: no script errors', page.errs.length === 0, page.errs.join(' | '));
     await page.close();
   }
@@ -670,7 +670,7 @@ async function screenChecks(page, label, opts) {
     const html = fs.readFileSync(path.resolve(__dirname, '..', 'fnb100-mod15-alphacat.html'), 'utf8');
     const VERGE = 'href="https://www.theverge.com/2019/11/8/20953522/how-to-take-screenshot-mac-windows-pc-iphone-android"';
     const htmlNoHelp = html.replace(VERGE, ''); // the one allowed outside link: screenshot help, opened in a new tab
-    ok('single file: no external src/href/import/url() (except the screenshot help link)', html.includes(VERGE) && !/(src|href)\s*=\s*["'](https?:)?\/\//i.test(htmlNoHelp) && !/@import|url\(\s*["']?https?:/i.test(htmlNoHelp));
+    ok('single file: no external src/href/import/url(), no outside links at all', !html.includes(VERGE) && !/(src|href)\s*=\s*["'](https?:)?\/\//i.test(htmlNoHelp) && !/@import|url\(\s*["']?https?:/i.test(htmlNoHelp));
     ok('privacy: no email address or mailto link in the game', !/[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[a-z]{2,}|mailto:/i.test(html));
   ok('art: inline SVG plus embedded images only (no outside image links), no audio', !/AudioContext/i.test(html) && !/(href|src)="https?:/i.test(html.replace(/href="https:\/\/www\.theverge\.com[^"]*"/, '')) && !/<img[^>]*src="(?!\$\{FACES|data:)/i.test(html) && /<svg class="sprite"/.test(html));
     const us = await page.evaluate(() => getComputedStyle(document.body).userSelect);

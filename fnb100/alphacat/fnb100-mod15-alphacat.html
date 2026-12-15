@@ -348,15 +348,14 @@ body:not(.kb) [tabindex="-1"]:focus { outline: none; }
 <section class="screen" id="results" aria-labelledby="sH">
   <div class="page">
     <div class="preview-tag" id="previewTag" hidden>PREVIEW: not saved</div>
-    <!-- One final page: screenshot line first, then the ending, then the receipt (students had screenshotted a separate ending page) -->
+    <!-- One final page: the ending, then the receipt, then (on a loss) the money moves to start with (students had screenshotted a separate ending page) -->
     <h2 id="sH" tabindex="-1">Your results</h2>
-    <p id="shotLine"><a href="https://www.theverge.com/2019/11/8/20953522/how-to-take-screenshot-mac-windows-pc-iphone-android" target="_blank" rel="noopener">(Screenshot this and submit it for credit)</a></p>
     <h3 id="eH" tabindex="-1"></h3>
     <div class="say chen"><div class="who">Ms. Chen</div><p id="e1"></p></div><p id="e2"></p><p class="muted" id="e3"></p>
-    <div class="review" id="eReview" hidden><p id="eShort"></p><p class="muted" id="eStart"></p><ol class="moves" id="eMoves"></ol></div>
     <div id="nameBox" hidden><label for="nameIn" class="muted">Your name (it goes on your results)</label>
     <input class="name" id="nameIn" autocomplete="name" maxlength="60"></div>
     <div class="receipt" id="receipt"></div>
+    <div class="review" id="eReview" hidden><p id="eShort"></p><p class="muted" id="eStart"></p><ol class="moves" id="eMoves"></ol></div>
     <p class="muted helpline" id="resHelp"></p>
     <div class="row"><button class="ghost" id="btnRestart">Start over with new numbers</button></div>
     <!-- Feedback on the game sits at the very bottom (Brett) -->

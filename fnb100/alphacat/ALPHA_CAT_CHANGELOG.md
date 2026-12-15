@@ -13,6 +13,8 @@ Newest first. Each entry says what changed, why, and who decided it.
 | Name is required on the first page ("Your name (it goes on your results)"). Start without a name shows "Type your name to start." The final page has no name box (it appears only for an old save with no name) | Brett: no empty box at the end |
 | Ms. Chen's ending line uses the first name ("You checked every deal, Ana.") | Brett |
 | Rating and comment moved to the very bottom of the final page, below the receipt | Brett |
+| Removed "(Screenshot this and submit it for credit)" from the final page; the game now has no outside links | Brett |
+| On a loss, the "You earned $0 ... Start with these money moves" box now sits below the results box (which holds the reflection) | Brett |
 
 ## Dec 13, 2026: Stop 9 one formula; released to students
 
