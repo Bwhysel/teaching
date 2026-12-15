@@ -39,7 +39,7 @@ When a standard conflicts with a game's specific needs, flag the conflict and as
 - **Mobile-first.** Designed for a phone screen; must also work on laptop. Readable at 360px wide, big tap targets (44px), no sideways scrolling.
 - **System sans-serif fonts only.** `font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif`
 - **No frameworks.** Vanilla HTML/CSS/JS unless the game brief explicitly specifies otherwise.
-- **Score submission via screenshot.** Results page must display a clean, legible score summary suitable for a Brightspace submission.
+- **Score submission via screenshot.** Results page must display a clean, legible score summary suitable for a Brightspace submission. The assignment text, not the game, tells students what to screenshot and submit.
 - **Web Audio API** is available for sound if the game calls for it — not required.
 - **Tunable numbers in one place.** Every number a teacher might change (returns, prices, costs, timers, unlock rounds, tip prices) lives in one constants block at the top of the file.
 - **No text highlighting.** Turn off text selection on every game screen with CSS (`user-select: none`, plus `-webkit-user-select` and `-webkit-touch-callout: none` for iPhone). This makes it harder to copy problems into another tool. Text inputs and the reflection box stay selectable so students can edit what they type. Screen-reader labels are unaffected. Do not block the clipboard itself. (Decided Dec 8, 2026, for Alpha Cat; applies to every game.)
@@ -147,7 +147,6 @@ Default scale: **5 or 10 points per decision**, based on demonstrated understand
 - **Report the best, the safe-choice, and the worst outcome** in the debrief so students can place their result.
 - **Going broke ends the run.** Show the debrief anyway, then offer to play again. No silent restarts or forgiven debt.
 - **Games with random results** (see Section 6): compare the student with the best strategy *in the same random results*, so the comparison is about choices. The receipt names the best strategy in plain words and what it would have made ("In your seasons, that would have made $2,510"). Known limitation: an outcome-based label can still reward a lucky gamble, so grade on completion or reflection, not on the label.
-- **Screenshot help:** the "take a screenshot" line has an ⓘ with steps for iPhone, Android, Windows, Mac and Chromebook.
 
 ---
 
@@ -253,7 +252,7 @@ Run before handoff. Auto-remediate all failures before reporting results.
 - [ ] Screen flow: every path from start to results is reachable; no dead ends
 - [ ] Mango: wrong-advice tells present and legible; fallacy labels render correctly
 - [ ] Reflection moment: fires correctly; cannot be skipped unintentionally, including by fast tapping
-- [ ] Results page: score displays correctly; screenshot instructions present
+- [ ] Results page: score and name display correctly; no outside links
 - [ ] Accessibility: tap targets ≥ 44px; contrast passes AA; no content lost if fonts don't load; keyboard focus kept after each change
 - [ ] Reading load: words per decision screen and phone screens of scrolling measured at 360px
 - [ ] Layout: no sideways scrolling at 320px and 360px
